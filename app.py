@@ -1,5 +1,5 @@
 """
-AchieveHire / AscendCareer - Dedicated AI-Powered Voice Interview & Career Simulation Platform
+AchieveHire - Dedicated AI-Powered Voice Interview & Career Simulation Platform
 Main Streamlit Application Entrypoint
 """
 
@@ -8,7 +8,7 @@ from modules.landing.ui import render_landing
 
 # Page Configuration
 st.set_page_config(
-    page_title="AscendCareer | AI Interview Preparation Platform",
+    page_title="AchieveHire | AI Interview Preparation Platform",
     page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="collapsed",

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-AchieveHire / AscendCareer — Real-Time Voice & AI Bridge Server
+AchieveHire — Real-Time Voice & AI Bridge Server
 Provides a high-speed local HTTP bridge for browser Web Speech API turn-taking
 and optional Ollama local LLM integration with automatic fallback.
 

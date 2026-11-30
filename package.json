@@ -1,13 +1,13 @@
 {
-  "name": "ascendcareer",
+  "name": "achievehire",
   "version": "2.0.0",
-  "description": "AscendCareer — Dedicated AI-Powered Live Voice Interview & Multi-Persona Panel Simulation Platform",
+  "description": "AchieveHire — Dedicated AI-Powered Live Voice Interview & Multi-Persona Panel Simulation Platform",
   "private": true,
   "author": "Alankrita Pal",
   "license": "MIT",
   "scripts": {
     "dev": "node server.js",
-    "build": "echo 'AscendCareer production build successful'",
+    "build": "echo 'AchieveHire production build successful'",
     "start": "node server.js"
   },
   "keywords": [
@@ -16,7 +16,6 @@
     "voice-interview",
     "ai-panel",
     "mock-interviews",
-    "ascendcareer",
     "achievehire"
   ],
   "dependencies": {

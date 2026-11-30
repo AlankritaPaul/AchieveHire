@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="assets/achievehire_banner.gif" alt="AscendCareer — AI-Powered Voice Interview & Career Readiness Platform" width="100%" />
+  <img src="assets/achievehire_banner.gif" alt="AchieveHire — AI-Powered Voice Interview & Career Readiness Platform" width="100%" />
 
   <br/><br/>
 
@@ -28,19 +28,19 @@
 
 ## 🌟 Overview
 
-<img src="assets/logo.png" align="right" width="150" alt="AscendCareer Logo" />
+<img src="assets/logo.png" align="right" width="150" alt="AchieveHire Logo" />
 
-**AscendCareer** is an intelligent, specialized platform built exclusively for realistic **AI voice interviews and multi-persona hiring simulations**. 
+**AchieveHire** is an intelligent, specialized platform built exclusively for realistic **AI voice interviews and multi-persona hiring simulations**. 
 
-The platform is dedicated 100% to preparing candidates for high-stakes technical, behavioral, and managerial hiring rounds under authentic interview conditions. By combining real-time spoken voice synthesis, microphone transcription, multi-interviewer cross-examination, and adaptive seniority ladders, AscendCareer bridges the gap between theoretical knowledge and real-world interview performance.
+The platform is dedicated 100% to preparing candidates for high-stakes technical, behavioral, and managerial hiring rounds under authentic interview conditions. By combining real-time spoken voice synthesis, microphone transcription, multi-interviewer cross-examination, and adaptive seniority ladders, AchieveHire bridges the gap between theoretical knowledge and real-world interview performance.
 
-> ### 📌 **Important Clarification: AscendCareer prepares you for opportunities; it does not guarantee job or interview selection.**
+> ### 📌 **Important Clarification: AchieveHire prepares you for opportunities; it does not guarantee job or interview selection.**
 
 ---
 
 ## 🚀 Core Interview Modes
 
-AscendCareer provides three distinct, high-impact interview engines designed for every stage of your preparation cycle:
+AchieveHire provides three distinct, high-impact interview engines designed for every stage of your preparation cycle:
 
 ### 1. 💼 Job-Related Progressive Interview (6 Rounds)
 A complete, structured 6-round hiring simulation calibrated directly to your target job role and company:
@@ -77,7 +77,7 @@ A rapid, high-pressure drill designed for candidates with interviews scheduled t
 
 ## 👥 Multi-Persona Interview Panels
 
-Real hiring decisions are rarely made by one person. AscendCareer simulates authentic multi-interviewer panel dynamics:
+Real hiring decisions are rarely made by one person. AchieveHire simulates authentic multi-interviewer panel dynamics:
 
 | Persona | Focus Area | Questioning Style |
 | :--- | :--- | :--- |
