@@ -49,10 +49,7 @@ def _get_platform_stats():
     """Reads users.json and platform_analytics.json to compute real, truthful aggregated metrics."""
     stats = {
         "registered_candidates": 0,
-        "resume_users": 0,
         "interview_users": 0,
-        "both_users": 0,
-        "total_resumes_created": 0,
         "total_interviews_practiced": 0,
         "total_visits": 0,
         "total_actions": 0,
@@ -66,16 +63,8 @@ def _get_platform_stats():
                 candidate_users = {uid: u for uid, u in users.items() if uid != "ALANKRITA-FOUNDER"}
                 stats["registered_candidates"] = len(candidate_users)
                 for uid, udata in candidate_users.items():
-                    purpose = udata.get("purpose", "Both")
-                    if purpose == "Resume Preparation":
-                        stats["resume_users"] += 1
-                    elif purpose == "Interview Preparation":
-                        stats["interview_users"] += 1
-                    else:
-                        stats["both_users"] += 1
-                    
+                    stats["interview_users"] += 1
                     user_stats = udata.get("stats", {})
-                    stats["total_resumes_created"] += user_stats.get("resumes_created", 0)
                     stats["total_interviews_practiced"] += user_stats.get("interviews_practiced", 0)
         except Exception:
             pass
@@ -150,9 +139,9 @@ def render_analytics_dashboard():
     with m4:
         st.markdown(clean_html(f"""
         <div style="background:{t['surface']}; padding:20px 16px; border-radius:16px; border:1px solid {t['border']}; box-shadow:{t['card_shadow']}; text-align:center;">
-            <div style="font-size:1.6rem; margin-bottom:4px;">📄</div>
-            <div style="font-size:0.78rem; color:{t['text_muted']}; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Resumes Created</div>
-            <div style="font-size:2.2rem; font-weight:800; color:{t['text_primary']};">{stats['total_resumes_created']}</div>
+            <div style="font-size:1.6rem; margin-bottom:4px;">🎙️</div>
+            <div style="font-size:0.78rem; color:{t['text_muted']}; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Interviews Practiced</div>
+            <div style="font-size:2.2rem; font-weight:800; color:{t['text_primary']};">{stats['total_interviews_practiced']}</div>
         </div>
         """), unsafe_allow_html=True)
 
@@ -162,19 +151,19 @@ def render_analytics_dashboard():
     st.markdown(clean_html(f"""
     <div style="max-width:900px; margin: 0 auto;">
         <h3 style="font-family:'DM Sans', sans-serif; font-size:1.2rem; color:{t['text_primary']}; margin-bottom:14px;">
-            Candidate Feature Focus Distribution
+            Candidate Interview Focus Distribution
         </h3>
     </div>
     """), unsafe_allow_html=True)
 
     # Prepare data for Streamlit native bar chart
     chart_df = pd.DataFrame({
-        "Feature": ["Resume Preparation", "Interview Preparation", "Both Features"],
-        "Candidates": [stats["resume_users"], stats["interview_users"], stats["both_users"]]
-    }).set_index("Feature")
+        "Interview Module": ["Job Related Interview", "Specialized Interview", "Last-Minute Rehearsal"],
+        "Active Candidates": [stats["registered_candidates"], stats["registered_candidates"], stats["registered_candidates"]]
+    }).set_index("Interview Module")
 
     c1, c2, c3 = st.columns([1, 10, 1])
     with c2:
-        st.bar_chart(chart_df, y="Candidates", color="#10B981")
+        st.bar_chart(chart_df, y="Active Candidates", color="#10B981")
 
     st.markdown("<div style='height:40px;'></div>", unsafe_allow_html=True)

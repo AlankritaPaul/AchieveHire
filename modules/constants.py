@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Constants, taxonomy, and suggested datasets for AchieveHire Resume Guide.
+Constants, taxonomy, and suggested datasets for AchieveHire Interview Engine.
 """
 
 SUGGESTED_JOB_ROLES = [

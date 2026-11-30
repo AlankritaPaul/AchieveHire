@@ -1,5 +1,5 @@
 """
-AchieveHire - Comprehensive Voice-Based Interview Preparation & Career-Readiness Platform
+AchieveHire / AscendCareer - Dedicated AI-Powered Voice Interview & Career Simulation Platform
 Main Streamlit Application Entrypoint
 """
 
@@ -8,8 +8,8 @@ from modules.landing.ui import render_landing
 
 # Page Configuration
 st.set_page_config(
-    page_title="AchieveHire | AI Career & Interview Readiness",
-    page_icon="🚀",
+    page_title="AscendCareer | AI Interview Preparation Platform",
+    page_icon="🎙️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -54,9 +54,6 @@ def main():
 
     # ── Authentication Guard for Core Platform Features ───────────────────────
     PROTECTED_SCREENS = {
-        "resume_create": "Resume Create & Builder",
-        "resume_analysis": "Resume Analysis & Audit",
-        "resume_saved": "My Saved Resumes",
         "interview_specialized": "Specialized Voice Interview",
         "interview_job": "Job Related Voice Interview",
         "interview_last_minute": "Last-Minute Preparation Interview",
@@ -79,31 +76,6 @@ def main():
     elif screen == "signin":
         from modules.auth.signin_ui import render_signin_flow
         render_signin_flow()
-
-    # ── Resume Create Flow ────────────────────────────────────────────────────
-    elif screen == "resume_create":
-        from modules.landing.ui import THEMES
-        from modules.navigation.panel import render_navigation_drawer, render_top_nav_bar
-        from modules.resume_guide.ui_builder import render_create_resume_flow
-        t = THEMES[st.session_state.get("ac_theme", "light")]
-        render_navigation_drawer(t)
-        render_top_nav_bar(t, title="Resume › Resume Create")
-        render_create_resume_flow()
-
-    # ── Resume Analysis Flow ──────────────────────────────────────────────────
-    elif screen == "resume_analysis":
-        from modules.landing.ui import THEMES
-        from modules.navigation.panel import render_navigation_drawer, render_top_nav_bar
-        from modules.resume_guide.ui_analysis import render_resume_analysis_flow
-        t = THEMES[st.session_state.get("ac_theme", "light")]
-        render_navigation_drawer(t)
-        render_top_nav_bar(t, title="Resume › Resume Analysis")
-        render_resume_analysis_flow()
-
-    # ── Multiple Saved Resumes Flow ──────────────────────────────────────────
-    elif screen == "resume_saved":
-        from modules.resume_guide.ui_saved import render_saved_resumes_screen
-        render_saved_resumes_screen()
 
     # ── Specialized Interview Flow ────────────────────────────────────────────
     elif screen == "interview_specialized":
@@ -181,8 +153,9 @@ def _render_main_app():
         app_mode = st.radio(
             "Navigation",
             options=[
-                "📄 Resume Guide",
-                "🎙️ Voice Interview (Stage 1-6)",
+                "🎙️ Job-Related Voice Interview (Rounds 1-6)",
+                "🎯 Specialized Technical Interview",
+                "⚡ Last-Minute Intensive Rehearsal",
                 "📈 Preparation Analytics",
                 "🌐 Public Career Profile"
             ],
@@ -204,11 +177,15 @@ def _render_main_app():
             st.rerun()
 
     # Route navigation
-    if app_mode == "📄 Resume Guide":
-        from modules.resume_guide.ui import render_resume_guide
-        render_resume_guide()
-    elif app_mode == "🎙️ Voice Interview (Stage 1-6)":
-        st.info("🎙️ **Voice Interview Simulator**: Real-time microphone-driven conversational engine across progressive Levels 1-6 will be activated in the upcoming milestone.")
+    if app_mode == "🎙️ Job-Related Voice Interview (Rounds 1-6)":
+        from modules.interview.job_related_ui import render_job_related_interview
+        render_job_related_interview()
+    elif app_mode == "🎯 Specialized Technical Interview":
+        from modules.interview.specialized_ui import render_specialized_interview
+        render_specialized_interview()
+    elif app_mode == "⚡ Last-Minute Intensive Rehearsal":
+        from modules.interview.last_minute_ui import render_last_minute_interview
+        render_last_minute_interview()
     elif app_mode == "📈 Preparation Analytics":
         st.info("📈 **Preparation Analytics**: Historical progress, weakness tracking, and readiness metrics dashboard.")
     elif app_mode == "🌐 Public Career Profile":

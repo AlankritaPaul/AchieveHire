@@ -2,7 +2,7 @@
 """
 AchieveHire — Dedicated Privacy Section
 Provides transparent, detailed explanation of personal information protection,
-resume handling, uploaded document storage, zero unauthorized sharing, and account deletion.
+candidate profile data, interview practice recordings, zero unauthorized sharing, and account deletion.
 """
 
 import streamlit as st
@@ -38,7 +38,7 @@ def render_privacy_page():
                 Our Privacy Pledge
             </div>
             <div style="font-size:0.94rem; color:{t['text_secondary']}; line-height:1.7;">
-                AchieveHire does not sell, monetize, or disclose candidate resumes, personal profiles, or interview recordings to third parties or recruiters without explicit candidate authorization. Your data belongs exclusively to you.
+                AchieveHire does not sell, monetize, or disclose candidate interview recordings, personal evaluations, or performance scorecards to third parties or recruiters without explicit candidate authorization. Your data belongs exclusively to you.
             </div>
         </div>
     </div>

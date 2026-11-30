@@ -124,14 +124,14 @@ class TestLastMinutePreparationInterview(unittest.TestCase):
         q_hing, _ = generate_last_minute_questions(MODE_SPECIALIZED, "Python", language="Hinglish")
         self.assertIn("introduce yourself", q_hing[0].question_text.lower())
 
-        # 3. Job Related questions with Resume
-        resume = {"skills": ["Python", "Kubernetes", "PostgreSQL"], "experience": "3 years backend"}
+        # 3. Job Related questions with Profile
+        profile = {"skills": ["Python", "Kubernetes", "PostgreSQL"], "experience": "3 years backend"}
         job_qs, _ = generate_last_minute_questions(
             MODE_JOB_RELATED,
             topic="Senior Software Engineer",
             company="Google",
             language="English",
-            resume=resume,
+            candidate_profile=profile,
         )
         self.assertEqual(job_qs[0].question_text, "Please introduce yourself.")
         self.assertEqual(len(job_qs), 6)

@@ -2133,32 +2133,32 @@ def _render_hero(t: dict):
         <p style="margin:24px auto 0; max-width:680px;
                   font-family:'DM Sans','Inter',system-ui,sans-serif;
                   font-size:1.22rem; color:{t['text_secondary']}; line-height:1.90; font-weight: 500;">
-            A comprehensive, AI-powered career-readiness platform — build, analyse, and refine
-            your resume with smart suggestions, and prepare for interviews with realistic
-            voice-to-voice practice, multi-persona panels, and adaptive difficulty.
+            A dedicated, AI-powered live voice interview simulation platform — master target role
+            expectations, company hiring benchmarks, and high-pressure technical rounds through
+            authentic voice-to-voice dialogues, multi-persona panels, and adaptive 6-stage progression.
         </p>
 
         <!-- Right-Side Perpendicular Oval Length Boxes -->
         <div class="ac-right-features-rail">
             <div class="ac-feature-oval-pill">
-                <span class="ac-feature-oval-icon">📄</span>
-                <span class="ac-feature-oval-text">Resume Analysis</span>
-            </div>
-            <div class="ac-feature-oval-pill">
-                <span class="ac-feature-oval-icon">🏗️</span>
-                <span class="ac-feature-oval-text">Resume Builder</span>
-            </div>
-            <div class="ac-feature-oval-pill">
                 <span class="ac-feature-oval-icon">🎙️</span>
-                <span class="ac-feature-oval-text">Voice Interviews</span>
+                <span class="ac-feature-oval-text">Live Voice AI</span>
+            </div>
+            <div class="ac-feature-oval-pill">
+                <span class="ac-feature-oval-icon">🎯</span>
+                <span class="ac-feature-oval-text">Role &amp; Company Rehearsals</span>
             </div>
             <div class="ac-feature-oval-pill">
                 <span class="ac-feature-oval-icon">👥</span>
                 <span class="ac-feature-oval-text">Multi-Panel Simulations</span>
             </div>
             <div class="ac-feature-oval-pill">
+                <span class="ac-feature-oval-icon">⚡</span>
+                <span class="ac-feature-oval-text">Last-Minute Prep</span>
+            </div>
+            <div class="ac-feature-oval-pill">
                 <span class="ac-feature-oval-icon">📊</span>
-                <span class="ac-feature-oval-text">Progress Analytics</span>
+                <span class="ac-feature-oval-text">Readiness Analytics</span>
             </div>
             <div class="ac-feature-oval-pill">
                 <span class="ac-feature-oval-icon">🏆</span>
@@ -2266,7 +2266,7 @@ def render_landing() -> dict:
     from modules.navigation.panel import render_navigation_drawer
     render_navigation_drawer(t)
 
-    # ── Auth Required Pop-up Dialog Check (Only triggered when accessing protected Resume / Interview) ──
+    # ── Auth Required Pop-up Dialog Check (Only triggered when accessing protected Interview features) ──
     if st.session_state.get("auth_popup_open", False):
         feature_name = st.session_state.get("auth_popup_feature", "this feature")
         st.session_state["auth_popup_open"] = False

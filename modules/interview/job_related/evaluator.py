@@ -272,7 +272,7 @@ def generate_round_evaluation(
         next_name = next_cfg.get("name", "Next Round")
         what_to_practise_next.append(f"Review core system design principles and distributed failure recovery before attempting {next_name}.")
         what_to_practise_next.append(f"Practice active listening for multi-interviewer panels where 2-3 interviewers ask questions alternately.")
-        what_to_practise_next.append(f"Formulate deeper resume examples illustrating high-pressure decision-making and cross-functional leadership.")
+        what_to_practise_next.append(f"Formulate deeper real-world engineering project examples illustrating high-pressure decision-making and cross-functional leadership.")
     else:
         what_to_practise_next.append(f"Continue refining executive presentation skills and enterprise technology strategy for {company}.")
         what_to_practise_next.append("Maintain an ongoing catalogue of high-stakes engineering incident narratives.")

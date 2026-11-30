@@ -2,7 +2,7 @@
 """
 AchieveHire — Job Related Voice Interview Module
 Independent 6-Round context-driven interview engine based on:
-Target Job Role + Target Company + Candidate Resume + Real Interactive Voice.
+Target Job Role + Target Company + Real Interactive Voice.
 """
 
 from modules.interview.job_related.models import (

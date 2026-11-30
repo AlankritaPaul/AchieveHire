@@ -22,18 +22,9 @@ from typing import Dict, Any
 from modules.auth.user_service import get_current_user
 
 
-def get_candidate_stored_resume(user_id: str) -> Dict[str, Any]:
-    """Retrieves the candidate's actual stored resume data from AchieveHire without inventing facts."""
-    builder_model = st.session_state.get("resume_builder_model")
-    if builder_model and hasattr(builder_model, "data") and any(builder_model.data.values()):
-        return builder_model.data
-
+def get_candidate_stored_profile(user_id: str) -> Dict[str, Any]:
+    """Retrieves candidate profile context without external dependencies."""
     current_user = get_current_user()
-    if current_user and current_user.get("resumes"):
-        latest = current_user["resumes"][-1]
-        if isinstance(latest, dict):
-            return latest
-
     if current_user:
         return {
             "full_name": current_user.get("name", "Candidate"),
@@ -46,7 +37,6 @@ def get_candidate_stored_resume(user_id: str) -> Dict[str, Any]:
             "projects": "",
             "education": "",
         }
-
     return {}
 
 
@@ -57,7 +47,7 @@ def render_job_interview_setup(on_start_round_callback=None):
     user_id = st.session_state.get("user_id", "guest")
 
     session = load_job_interview_session(user_id)
-    stored_resume = get_candidate_stored_resume(user_id)
+    stored_profile = get_candidate_stored_profile(user_id)
 
     st.markdown(clean_html(f"""
     <div style="max-width:980px; margin: 16px auto 20px; padding: 0 16px;">
@@ -216,7 +206,7 @@ def render_job_interview_setup(on_start_round_callback=None):
                                     target_role=effective_role,
                                     target_company=effective_company,
                                     language=effective_lang,
-                                    resume_snapshot=stored_resume,
+                                    candidate_profile=stored_profile,
                                 )
                                 st.session_state["job_active_round_num"] = r_num
                                 st.session_state["job_view_mode"] = "live"

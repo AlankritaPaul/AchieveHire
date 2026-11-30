@@ -58,15 +58,15 @@ class TestAuthAndUserIdService(unittest.TestCase):
         self.assertNotEqual(user_id_1, user_id_2)
 
     def test_user_registration_and_purpose_options(self):
-        """Verify user registration with intended purposes: Resume Preparation, Interview Preparation, Both."""
-        self.assertIn("Resume Preparation", PURPOSE_OPTIONS)
+        """Verify user registration with intended purposes: Interview Preparation, Technical Role Rehearsal, Comprehensive Voice Interview."""
         self.assertIn("Interview Preparation", PURPOSE_OPTIONS)
-        self.assertIn("Both", PURPOSE_OPTIONS)
+        self.assertIn("Technical Role Rehearsal", PURPOSE_OPTIONS)
+        self.assertIn("Comprehensive Voice Interview", PURPOSE_OPTIONS)
 
-        # Register User A (Resume Preparation)
-        user_a = register_user("User Alpha", "Resume Preparation")
+        # Register User A (Technical Role Rehearsal)
+        user_a = register_user("User Alpha", "Technical Role Rehearsal")
         self.assertEqual(user_a["name"], "User Alpha")
-        self.assertEqual(user_a["purpose"], "Resume Preparation")
+        self.assertEqual(user_a["purpose"], "Technical Role Rehearsal")
         self.assertEqual(len(user_a["user_id"]), 8)
         self.assertTrue(user_a["user_id"][:4] == "USER" and user_a["user_id"][4:].isdigit())
 
@@ -76,13 +76,13 @@ class TestAuthAndUserIdService(unittest.TestCase):
         self.assertEqual(user_b["purpose"], "Interview Preparation")
         self.assertNotEqual(user_a["user_id"], user_b["user_id"])
 
-        # Register User C (Both)
-        user_c = register_user("User Gamma", "Both")
-        self.assertEqual(user_c["purpose"], "Both")
+        # Register User C (Comprehensive Voice Interview)
+        user_c = register_user("User Gamma", "Comprehensive Voice Interview")
+        self.assertEqual(user_c["purpose"], "Comprehensive Voice Interview")
 
     def test_user_data_isolation(self):
         """Verify User A data and User B data are kept completely separate."""
-        user_a = register_user("Candidate A", "Resume Preparation")
+        user_a = register_user("Candidate A", "Technical Role Rehearsal")
         user_b = register_user("Candidate B", "Interview Preparation")
 
         id_a = user_a["user_id"]
@@ -101,10 +101,10 @@ class TestAuthAndUserIdService(unittest.TestCase):
 
     def test_active_user_session_and_signout(self):
         """Verify session state tracks active user ID and clears on sign out."""
-        user = register_user("Session User", "Both")
+        user = register_user("Session User", "Interview Preparation")
         self.assertEqual(st.session_state["user_id"], user["user_id"])
         self.assertEqual(st.session_state["username"], "Session User")
-        self.assertEqual(st.session_state["user_purpose"], "Both")
+        self.assertEqual(st.session_state["user_purpose"], "Interview Preparation")
         self.assertTrue(st.session_state["is_signed_in"])
 
         sign_out()
@@ -115,7 +115,7 @@ class TestAuthAndUserIdService(unittest.TestCase):
         """Verify candidate account & ID are persisted on disk and auto-restored, only cleared on explicit sign out."""
         from modules.auth.user_service import restore_session_from_disk, clear_active_session
 
-        user = register_user("Persistent Candidate", "Both")
+        user = register_user("Persistent Candidate", "Interview Preparation")
         uid = user["user_id"]
 
         # Simulate browser reload / session reset: reset in-memory st.session_state

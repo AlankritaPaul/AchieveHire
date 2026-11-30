@@ -1,6 +1,6 @@
 /**
  * AchieveHire - Persistent Client-Side State Manager
- * Ensures User ID, candidate profile, resumes, and interview scorecards are permanently stored.
+ * Ensures User ID, candidate profile, and interview scorecards are permanently stored.
  * The system NEVER forgets the user on reload or restart.
  */
 class StateManager {
@@ -40,10 +40,9 @@ class StateManager {
         this.emit('userChanged', userRecord);
     }
 
-    generateUserId(purpose = 'Both') {
-        const prefix = purpose === 'Resume Preparation' ? 'RES' : purpose === 'Interview Preparation' ? 'INT' : 'CAND';
+    generateUserId(purpose = 'Interview Preparation') {
         const randomNum = Math.floor(1000 + Math.random() * 9000);
-        return `${prefix}${randomNum}`;
+        return `INT${randomNum}`;
     }
 
     createAccount(name, purpose) {
@@ -51,12 +50,11 @@ class StateManager {
         const newUser = {
             user_id: userId,
             name: name || 'Candidate',
-            purpose: purpose,
+            purpose: purpose || 'Interview Preparation',
             created_at: new Date().toISOString(),
-            headline: `Candidate · ${purpose}`,
+            headline: `Candidate · Interview Preparation`,
             email: `${userId.toLowerCase()}@achievehire.ai`,
             location: 'India',
-            resumes: [],
             interview_attempts: []
         };
         this.saveUser(newUser);
@@ -85,34 +83,6 @@ class StateManager {
         delete registry[userId];
         localStorage.setItem(this.USERS_REGISTRY_KEY, JSON.stringify(registry));
         this.signOut();
-    }
-
-    // ── Resumes Management (Multiple Resumes) ──────────────────────────────────
-
-    saveResume(resumeObj) {
-        if (!this.currentUser) return false;
-        if (!this.currentUser.resumes) this.currentUser.resumes = [];
-        
-        const resumeId = resumeObj.id || `RES-${Date.now()}`;
-        const newResume = {
-            ...resumeObj,
-            id: resumeId,
-            updated_at: new Date().toISOString()
-        };
-
-        const existingIdx = this.currentUser.resumes.findIndex(r => r.id === resumeId);
-        if (existingIdx >= 0) {
-            this.currentUser.resumes[existingIdx] = newResume;
-        } else {
-            this.currentUser.resumes.push(newResume);
-        }
-
-        this.saveUser(this.currentUser);
-        return resumeId;
-    }
-
-    getResumes() {
-        return (this.currentUser && this.currentUser.resumes) ? this.currentUser.resumes : [];
     }
 
     // ── Attempt History Management ────────────────────────────────────────────

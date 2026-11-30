@@ -1,6 +1,6 @@
 /**
  * AchieveHire - Job Related Interview Module
- * 6 Progressive Rounds with Multi-Persona Panel & Stored Resume Integration
+ * 6 Progressive Rounds with Multi-Persona Panel & Real-Time Technical Simulation
  */
 
 const JOB_PANEL_MEMBERS = [
@@ -25,15 +25,13 @@ class JobRelatedInterviewManager {
         this.jobRole = '';
         this.company = '';
         this.language = 'English';
-        this.resumeData = null;
         this.roundAnswers = [];
     }
 
-    startSession(role, company, language, candidateResume) {
+    startSession(role, company, language) {
         this.jobRole = role || 'Software Engineer';
         this.company = company || 'Technology Company';
         this.language = language || 'English';
-        this.resumeData = candidateResume || null;
         this.currentRound = 1;
         this.currentQuestionIdx = 0;
         this.roundAnswers = [];

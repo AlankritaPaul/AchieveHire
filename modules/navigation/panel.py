@@ -367,13 +367,12 @@ def render_top_nav_bar(t: dict, title: str = "", show_signin: bool = False, show
 def render_navigation_drawer(t: dict):
     """
     Renders the modern, clean, slide-out navigation panel when nav_open is True.
-    Contains:
-    1. Resume (collapsible: Resume Create, Resume Analysis)
-    2. Interview (collapsible: Specialized Interview, Job Related Interview)
-    3. User Profile Area (circular avatar with + sign, username, click to view full profile)
-    4. Privacy
-    5. Terms and Conditions
-    6. Brand Status Element (refined circular jewel, non-guarantee)
+    Dedicated 100% to Interview Preparation:
+    1. Interview Modes (Job Related Interview, Specialized Technical Interview, Last-Minute Rehearsal)
+    2. User Profile Area (circular avatar with + sign, username, click to view full profile)
+    3. Privacy
+    4. Terms and Conditions
+    5. Brand Status Element (refined circular jewel, non-guarantee)
     """
     if not st.session_state.get("nav_open", False):
         return
@@ -382,12 +381,9 @@ def render_navigation_drawer(t: dict):
     username = st.session_state.get("username", "Candidate")
 
     # Expand/collapse states (default to expanded)
-    if "nav_resume_open" not in st.session_state:
-        st.session_state["nav_resume_open"] = True
     if "nav_interview_open" not in st.session_state:
         st.session_state["nav_interview_open"] = True
 
-    resume_open = st.session_state["nav_resume_open"]
     interview_open = st.session_state["nav_interview_open"]
     is_dark = (t.get("bg") == "#0D0F1A") or (st.session_state.get("ac_theme") == "dark")
     neon_green = "#4ADE80" if is_dark else t["text_muted"]
@@ -526,7 +522,6 @@ def render_navigation_drawer(t: dict):
     }}
 
     /* Prevent Streamlit default focus/active layout shifts for all nav buttons */
-    .st-key-nav_cat_resume button:focus, .st-key-nav_cat_resume button:active,
     .st-key-nav_cat_interview button:focus, .st-key-nav_cat_interview button:active,
     div[class*="st-key-nav_sub_"] button:focus, div[class*="st-key-nav_sub_"] button:active,
     div[class*="st-key-nav_btn_"] button:focus, div[class*="st-key-nav_btn_"] button:active {{
@@ -535,7 +530,6 @@ def render_navigation_drawer(t: dict):
         border-width: 1px !important;
     }}
     /* Category Accordion Header Buttons */
-    .st-key-nav_cat_resume button,
     .st-key-nav_cat_interview button {{
         background: {t["surface2"]} !important;
         border: 1px solid {t["border"]} !important;
@@ -552,16 +546,12 @@ def render_navigation_drawer(t: dict):
         margin-bottom: 4px !important;
         transition: all 0.18s ease !important;
     }}
-    .st-key-nav_cat_resume button:hover,
     .st-key-nav_cat_interview button:hover {{
         border-color: {t["accent"]} !important;
         background: {t["accent_soft"]} !important;
     }}
 
     /* Indented Sub-option Buttons */
-    .st-key-nav_sub_resume_create button,
-    .st-key-nav_sub_resume_analysis button,
-    .st-key-nav_sub_resume_saved button,
     .st-key-nav_sub_interview_spec button,
     .st-key-nav_sub_interview_job button,
     .st-key-nav_sub_interview_last_minute button {{
@@ -578,9 +568,6 @@ def render_navigation_drawer(t: dict):
         margin: 2px 0 2px 8px !important;
         transition: all 0.15s ease !important;
     }}
-    .st-key-nav_sub_resume_create button:hover,
-    .st-key-nav_sub_resume_analysis button:hover,
-    .st-key-nav_sub_resume_saved button:hover,
     .st-key-nav_sub_interview_spec button:hover,
     .st-key-nav_sub_interview_job button:hover,
     .st-key-nav_sub_interview_last_minute button:hover {{
@@ -676,13 +663,7 @@ def render_navigation_drawer(t: dict):
         </div>
         """), unsafe_allow_html=True)
 
-        st.markdown(clean_html(f'<div class="ac-nav-category-title">Core Preparation</div>'), unsafe_allow_html=True)
-
-        # ── 1. Resume Category (Collapsible) ──
-        resume_icon = "▾" if resume_open else "▸"
-        if st.button(f"📄  Resume  {resume_icon}", key="nav_cat_resume", use_container_width=True):
-            st.session_state["nav_resume_open"] = not resume_open
-            st.rerun()
+        st.markdown(clean_html(f'<div class="ac-nav-category-title">Voice Interview Suite</div>'), unsafe_allow_html=True)
 
         def _guard_nav_access(feature_name: str, target_screen: str):
             if st.session_state.get("user_id"):
@@ -695,26 +676,18 @@ def render_navigation_drawer(t: dict):
                 st.session_state["nav_open"] = False
                 st.rerun()
 
-        if resume_open:
-            if st.button("📝  Resume Create", key="nav_sub_resume_create", use_container_width=True):
-                _guard_nav_access("Resume Create & Builder", "resume_create")
-            if st.button("🔍  Resume Analysis", key="nav_sub_resume_analysis", use_container_width=True):
-                _guard_nav_access("Resume Analysis & Audit", "resume_analysis")
-            if st.button("📂  My Saved Resumes", key="nav_sub_resume_saved", use_container_width=True):
-                _guard_nav_access("My Saved Resumes", "resume_saved")
-
-        # ── 2. Interview Category (Collapsible) ──
+        # ── Interview Navigation Options ──
         interview_icon = "▾" if interview_open else "▸"
-        if st.button(f"🎙️  Interview  {interview_icon}", key="nav_cat_interview", use_container_width=True):
+        if st.button(f"🎙️  Interview Modules  {interview_icon}", key="nav_cat_interview", use_container_width=True):
             st.session_state["nav_interview_open"] = not interview_open
             st.rerun()
 
         if interview_open:
-            if st.button("🎯  Specialized Interview", key="nav_sub_interview_spec", use_container_width=True):
-                _guard_nav_access("Specialized Voice Interview", "interview_specialized")
-            if st.button("💼  Job Related Interview", key="nav_sub_interview_job", use_container_width=True):
+            if st.button("💼  Job Related Interview (Rounds 1-6)", key="nav_sub_interview_job", use_container_width=True):
                 _guard_nav_access("Job Related Voice Interview", "interview_job")
-            if st.button("⚡  Last-Minute Preparation", key="nav_sub_interview_last_minute", use_container_width=True):
+            if st.button("🎯  Specialized Technical Interview", key="nav_sub_interview_spec", use_container_width=True):
+                _guard_nav_access("Specialized Voice Interview", "interview_specialized")
+            if st.button("⚡  Last-Minute Intensive Rehearsal", key="nav_sub_interview_last_minute", use_container_width=True):
                 _guard_nav_access("Last-Minute Preparation Interview", "interview_last_minute")
 
         user_id = st.session_state.get("user_id")

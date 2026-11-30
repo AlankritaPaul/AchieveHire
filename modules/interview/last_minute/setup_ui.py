@@ -3,7 +3,7 @@
 AchieveHire — Last-Minute Preparation Setup UI
 Allows user to:
 1. Select Mode: Last-Minute Specialized Preparation vs Last-Minute Job Related Preparation
-2. Configure specialization, role, company, language, and resume
+2. Configure specialization, role, company, and language
 3. View permanent Attempt History and attempt-over-attempt score progression
 4. Launch the 30-minute intensive session
 """
@@ -27,7 +27,7 @@ from modules.interview.job_related.models import (
     SUGGESTED_JOB_ROLES,
     SUGGESTED_COMPANIES,
 )
-from modules.interview.job_related.setup_ui import get_candidate_stored_resume
+from modules.interview.job_related.setup_ui import get_candidate_stored_profile
 
 
 @st.dialog("💡 Preparation Strategy Advisory")
@@ -65,7 +65,7 @@ def render_last_minute_setup():
     user_id = st.session_state.get("user_id") or "GUEST"
 
     attempts = load_user_attempts(user_id)
-    stored_resume = get_candidate_stored_resume(user_id)
+    stored_profile = get_candidate_stored_profile(user_id)
 
     # Header Branding
     st.markdown(clean_html(f"""
@@ -141,7 +141,7 @@ def render_last_minute_setup():
                             Last-Minute Prep for Job Related
                         </h3>
                         <p style="font-size:0.90rem; color:{t['text_secondary']}; line-height:1.55; margin:0;">
-                            For target company roles. Choose or write your job role and target company with verified resume integration and a 3-interviewer company panel.
+                            For target company roles. Choose or write your job role and target company with deep role-specific questions and a 3-interviewer company panel.
                         </p>
                     </div>
                 </div>
@@ -244,8 +244,8 @@ def render_last_minute_setup():
 
                     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
                     with st.container(border=True):
-                        st.markdown(f"<div style='font-weight:700; font-size:0.85rem; color:{t['accent']};'>📄 Resume Integration Active</div>", unsafe_allow_html=True)
-                        st.markdown(f"<div style='font-size:0.82rem; color:{t['text_secondary']};'>Using verified candidate resume for <strong>{user_id}</strong>. Questions will probe genuine skills and past projects.</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='font-weight:700; font-size:0.85rem; color:{t['accent']};'>🎯 Targeted Calibration Active</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='font-size:0.82rem; color:{t['text_secondary']};'>Calibrating challenging technical drills and high-pressure follow-ups tailored to <strong>{effective_topic}</strong> at <strong>{effective_company}</strong>.</div>", unsafe_allow_html=True)
 
             st.markdown("<div style='height:20px;'></div>", unsafe_allow_html=True)
 
@@ -257,7 +257,7 @@ def render_last_minute_setup():
                     st.session_state["lm_active_topic"] = effective_topic
                     st.session_state["lm_active_company"] = effective_company
                     st.session_state["lm_active_language"] = chosen_lang
-                    st.session_state["lm_resume_snapshot"] = stored_resume
+                    st.session_state["lm_profile_snapshot"] = stored_profile
 
                     # Check level completion before starting
                     is_completed, req_cnt, level_label = check_level_completion(user_id, chosen_mode)

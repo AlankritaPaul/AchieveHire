@@ -100,7 +100,7 @@ def create_banner():
         (start_x + int(624 * SCALE), tag_y + int(24 * SCALE), 0.4),   # .
     ]
 
-    # 5. Monospace Feature Pills (Smart Resume • Realistic Interviews • Detailed Feedback)
+    # 5. Monospace Feature Pills (Live Voice AI • Realistic Interviews • Detailed Feedback)
     def draw_doc_icon(d, cx, cy, s=int(10 * SCALE), color=(56, 189, 248)):
         x0, y0 = cx - s*0.6, cy - s*0.8
         x1, y1 = cx + s*0.6, cy + s*0.8
@@ -129,7 +129,7 @@ def create_banner():
     pills_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     pdraw = ImageDraw.Draw(pills_layer)
     pills_data = [
-        (draw_doc_icon, 'Smart Resume', (56, 189, 248)),
+        (draw_mic_icon, 'Live Voice AI', (56, 189, 248)),
         (draw_mic_icon, 'Realistic Interviews', (245, 158, 11)),
         (draw_chart_icon, 'Detailed Feedback', (52, 211, 153))
     ]

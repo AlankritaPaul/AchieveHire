@@ -3,7 +3,7 @@
 AchieveHire — Job Related Interview Storage & Persistence
 Provides persistent, per-candidate storage for:
 - Target Job Role, Target Company, Selected Language
-- Stored resume snapshot
+- Candidate profile context
 - Per-round completion status, scores, time taken, question-by-question evaluations
 - Sequential round progression locking (cannot skip rounds)
 - Data isolation: candidate data is strictly isolated by user_id
@@ -52,7 +52,7 @@ def initialize_job_interview_session(
     target_role: str,
     target_company: str,
     language: str,
-    resume_snapshot: Dict[str, Any],
+    candidate_profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Initializes or resets a job interview session for a candidate."""
     now_iso = datetime.now().isoformat()
@@ -61,7 +61,7 @@ def initialize_job_interview_session(
         "target_role": target_role.strip(),
         "target_company": target_company.strip(),
         "language": language,  # Strictly "English", "Hindi", or "Hinglish"
-        "resume_snapshot": resume_snapshot or {},
+        "candidate_profile": candidate_profile or {},
         "active_round": 1,
         "completed_rounds": [],
         "round_evaluations": {},

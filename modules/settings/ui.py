@@ -113,7 +113,7 @@ def render_settings_page():
                 Preparation &amp; Interview Reminders
             </div>
             <div style="font-size:0.84rem; color:{t['text_secondary']}; line-height:1.5;">
-                Receive on-screen and browser notifications for scheduled practice sessions and pending resume reviews.
+                Receive on-screen and browser notifications for scheduled practice sessions and pending interview reviews.
             </div>
             """, unsafe_allow_html=True)
         with col_n2:
@@ -133,7 +133,7 @@ def render_settings_page():
                 Milestone &amp; Readiness Score Alerts
             </div>
             <div style="font-size:0.84rem; color:{t['text_secondary']}; line-height:1.5;">
-                Get notified when your resume alignment score updates or when interview level evaluations are ready.
+                Get notified when your interview round scores update or when level evaluations are ready.
             </div>
             """, unsafe_allow_html=True)
         with col_m2:
@@ -242,7 +242,7 @@ def render_settings_page():
                         Delete Account &amp; Associated Data
                     </h3>
                     <div style="font-size:0.84rem; color:{t['text_secondary']}; line-height:1.5;">
-                        Permanently remove your candidate profile, unique User ID, saved resumes, and interview evaluations. This action cannot be undone.
+                        Permanently remove your candidate profile, unique User ID, session recordings, and interview evaluations. This action cannot be undone.
                     </div>
                 </div>
             </div>

@@ -2,7 +2,7 @@
 """
 AchieveHire — Frequently Asked Questions (FAQ) Section
 Provides clear, authoritative answers regarding platform workflow,
-resume creation, analysis accuracy, account controls, pricing, and interview practice.
+voice interview simulation, multi-panel scoring, account controls, and pricing.
 """
 
 import streamlit as st
@@ -14,42 +14,42 @@ FAQ_ITEMS = [
     {
         "number": "1",
         "q": "How does AchieveHire work?",
-        "a": "AchieveHire is a career-preparation platform designed to help candidates prepare for opportunities through resume creation, resume analysis, and interview practice. Users can create and manage their professional profile, prepare a job-oriented resume, review and improve their resume, and practise interviews based on their selected career goals.",
+        "a": "AchieveHire is an intelligent, voice-first interview preparation platform designed specifically to train candidates for real-world hiring rounds. Candidates select their target job role, target company, or technical specialization, and participate in authentic spoken interviews with AI interviewer panels.",
     },
     {
         "number": "2",
-        "q": "How do I create a resume?",
-        "a": "Go to the Resume section and select Resume Create. Enter your professional information, education, qualifications, skills, projects, experience, and other relevant details. You can choose from the available resume templates and customise your information before generating your resume.",
+        "q": "What interview modes are available?",
+        "a": "AchieveHire features three dedicated interview engines: 1) Job Related 6-Stage Progressive Interview, tailored to your exact target role and company; 2) Specialized Technical Voice Interview, focusing on core programming languages and system design; and 3) 30-Minute Last-Minute Intensive Rehearsal for rapid preparation under real clock pressure.",
     },
     {
         "number": "3",
-        "q": "Can I edit my resume after creating it?",
-        "a": "Yes. Your resume remains under your control. You can update, edit, add, or remove information whenever required. Changes to your personal or professional information should not require creating a completely new account.",
+        "q": "How does live voice synthesis and speech recognition work?",
+        "a": "The platform uses the Web Speech API to conduct authentic voice-to-voice dialogues. Interviewer questions and live reactions are spoken aloud, while your answers are transcribed in real-time as you speak into your microphone and auto-submitted upon pausing.",
     },
     {
         "number": "4",
-        "q": "How does Resume Analysis work?",
-        "a": "Resume Analysis reviews the information actually provided in your resume. It identifies areas that are well-presented and areas that may need improvement. AchieveHire does not assume or invent missing projects, skills, education, experience, achievements, or other information. If important information is missing, you may be asked to provide that information before an improvement can be suggested.",
+        "q": "What is the 6-Stage Progressive Ladder?",
+        "a": "The 6-stage progressive ladder advances from Level 1 (Icebreakers & Fundamentals) through Level 2 (Core Competencies), Level 3 (Project & Architecture Dissection), Level 4 (Cross-Domain Problem Solving), Level 5 (Executive Stress Testing), up to Level 6 (Full Panel Final Simulation). Each level unlocks sequentially as you demonstrate competence.",
     },
     {
         "number": "5",
         "q": "Can I delete my account?",
-        "a": "Yes. You can request or initiate account deletion through the Account or Privacy section, depending on the available account controls. Account deletion should be clearly communicated before the final confirmation so that you understand what will happen to your account and associated data.",
+        "a": "Yes. You can request or initiate account deletion through the Account or Privacy section. Account deletion permanently removes your profile, User ID, and interview evaluations.",
     },
     {
         "number": "6",
-        "q": "What happens to my resume and profile after account deletion?",
-        "a": "When an account is deleted, your associated profile and resume data will be handled according to AchieveHire's Privacy Policy and applicable data-retention requirements. Information that is no longer required should be deleted according to the platform's stated deletion process. Any information that must be retained for legitimate legal or security purposes will be handled according to the Privacy Policy.",
+        "q": "What happens to my interview data after account deletion?",
+        "a": "When an account is deleted, your associated profile and interview history are completely wiped according to AchieveHire's Privacy Policy. Data belongs exclusively to you and is never sold or shared.",
     },
     {
         "number": "7",
         "q": "Is AchieveHire free?",
-        "a": "Yes. AchieveHire is designed as a free career-preparation platform. Any feature that may require payment in the future must be clearly identified before a user is asked to pay.",
+        "a": "Yes. AchieveHire is completely free for candidate practice.",
     },
     {
         "number": "8",
-        "q": "How does Interview Practice work?",
-        "a": "Interview Practice allows candidates to practise interviews based on their selected job role and company-related preferences. Depending on the selected interview mode, the experience may include realistic interview questions, multiple interviewer perspectives or voices, and structured practice designed to help candidates prepare more effectively. The system should not present practice results as guaranteed predictions of actual interview outcomes.",
+        "q": "Does AchieveHire guarantee a job or interview selection?",
+        "a": "No. AchieveHire is a rigorous preparation platform. Its interview evaluations, scores, and performance feedback are designed to strengthen your preparation, but do not guarantee hiring outcomes.",
     },
 ]
 

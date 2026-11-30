@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AchieveHire — AI-Powered Intelligent Resume Suite & Multi-Persona Interview Acceleration Platform</title>
+    <title>AscendCareer — Dedicated AI-Powered Live Voice Interview & Multi-Persona Simulation Platform</title>
     <link rel="stylesheet" href="css/achievehire.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,9 +25,8 @@
         </div>
 
         <nav class="ah-nav-links">
-            <button class="ah-nav-btn" data-nav="view-resume">📄 Resume Guide</button>
-            <button class="ah-nav-btn" data-nav="view-specialized">🎙️ Specialized Prep</button>
             <button class="ah-nav-btn" data-nav="view-job">💼 Job Related</button>
+            <button class="ah-nav-btn" data-nav="view-specialized">🎙️ Specialized Prep</button>
             <button class="ah-nav-btn primary" data-nav="view-last-minute">⚡ Last-Minute Prep</button>
             <button class="ah-nav-btn" id="theme-toggle-btn">🌙 Dark</button>
             <div id="nav-user-container"></div>
@@ -45,7 +44,7 @@
                 </div>
                 <div class="ah-tagline-cursive">Achieve with Preparation</div>
                 <p class="ah-welcome-sub">
-                    Where Preparation Meets Opportunity. Practice real-world interviews with intelligent AI panels and optimize your ATS resume for high-impact roles.
+                    Where Preparation Meets Opportunity. Practice real-world live voice interviews with intelligent AI panels calibrated specifically for your target role and company.
                 </p>
                 <div>
                     <button class="ah-nav-btn primary" style="padding: 12px 28px; font-size: 1.05rem;" data-nav="view-last-minute">
@@ -57,7 +56,7 @@
             <!-- Core Principle Block -->
             <div class="ah-principle-card">
                 <h3 style="color: var(--text-primary); margin-bottom: 8px; font-size: 1.15rem;">💡 Core Principle</h3>
-                AchieveHire aims to bridge the gap between preparation and real-world professional opportunities. Behind every resume is a person with a different journey, background, skill set, strengths, goals, and challenges. Career preparation should recognise that individuality rather than treating every candidate the same. AchieveHire provides realistic practice, personalised guidance, honest feedback, and continuous improvement to help users understand their strengths, identify areas for growth, and present their genuine abilities with clarity. The platform is built around preparation rather than promises—it does not guarantee a job or selection, but helps users become better prepared for the opportunities they pursue.
+                AchieveHire aims to bridge the gap between preparation and real-world professional opportunities. Behind every candidate is a person with a different journey, background, skill set, strengths, goals, and challenges. Interview preparation should recognise that individuality rather than treating every candidate the same. AchieveHire provides realistic practice, personalised guidance, honest feedback, and continuous improvement to help users understand their strengths, identify areas for growth, and present their genuine abilities with clarity. The platform is built around preparation rather than promises—it does not guarantee a job or selection, but helps users become better prepared for the opportunities they pursue.
             </div>
 
             <!-- Important Clarification Banner -->
@@ -66,14 +65,14 @@
             </div>
 
             <!-- Feature Cards Grid -->
-            <div class="ah-grid-3" style="margin-top: 32px;">
+            <div class="ah-grid-2" style="margin-top: 32px;">
                 <div class="ah-card">
-                    <div style="font-size: 2.2rem; margin-bottom: 12px;">📄</div>
-                    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">Intelligent Resume Suite</h3>
+                    <div style="font-size: 2.2rem; margin-bottom: 12px;">💼</div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">Job-Related Interview</h3>
                     <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.55; margin-bottom: 18px;">
-                        Analyze your resume with our multi-factor ATS engine or build a brand-new resume using 6 proven ATS-tailored industry templates.
+                        Face a multi-member executive panel across 6 progressive rounds calibrated specifically for your target job role and company.
                     </p>
-                    <button class="ah-nav-btn" data-nav="view-resume" style="width: 100%;">Open Resume Guide →</button>
+                    <button class="ah-nav-btn" data-nav="view-job" style="width: 100%;">Start 6-Round Ladder →</button>
                 </div>
 
                 <div class="ah-card">
@@ -84,52 +83,10 @@
                     </p>
                     <button class="ah-nav-btn" data-nav="view-specialized" style="width: 100%;">Start 4-Level Ladder →</button>
                 </div>
-
-                <div class="ah-card">
-                    <div style="font-size: 2.2rem; margin-bottom: 12px;">💼</div>
-                    <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">Job-Related Interview</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.55; margin-bottom: 18px;">
-                        Face a 3-member executive panel across 6 progressive rounds calibrated specifically for your target job role and company.
-                    </p>
-                    <button class="ah-nav-btn" data-nav="view-job" style="width: 100%;">Start 6-Round Ladder →</button>
-                </div>
             </div>
         </section>
 
-        <!-- ── VIEW 2: RESUME GUIDE ───────────────────────────────────── -->
-        <section id="view-resume" class="ah-view">
-            <header style="margin-bottom: 24px;">
-                <h2 style="font-size: 1.8rem; font-weight: 800;">Intelligent Resume Suite</h2>
-                <p style="color: var(--text-secondary);">ATS Analysis & Multi-Template Resume Builder.</p>
-            </header>
-
-            <div class="ah-grid-2">
-                <div class="ah-card">
-                    <h3 style="margin-bottom: 12px;">🔍 Scan & Analyze Resume</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Paste resume text below for immediate ATS alignment audit and verb strength check.</p>
-                    <textarea id="resume-input-text" rows="8" placeholder="Paste your resume text here..." style="width:100%; padding:12px; border:1px solid var(--border-color); border-radius:8px; font-family:var(--font-main); font-size:0.9rem; margin-bottom:14px;"></textarea>
-                    <button class="ah-nav-btn primary" id="btn-run-ats-audit" style="width: 100%;">Audit ATS Compatibility</button>
-                    <div id="ats-audit-results" style="margin-top: 16px;"></div>
-                </div>
-
-                <div class="ah-card">
-                    <h3 style="margin-bottom: 12px;">🛠️ Create ATS Resume</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Select an ATS-optimized template calibrated for senior recruiters.</p>
-                    <select id="select-resume-template" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-bottom:14px; font-size:0.95rem;">
-                        <option value="classic_executive">Classic Executive (Single Column)</option>
-                        <option value="modern_minimalist">Modern Minimalist (High ATS Score)</option>
-                        <option value="tech_lead">Tech Lead / System Architect</option>
-                        <option value="compact_technical">Compact Technical</option>
-                        <option value="elegant_academic">Elegant Academic</option>
-                        <option value="creative_professional">Creative Professional</option>
-                    </select>
-                    <button class="ah-nav-btn" id="btn-render-template-preview" style="width:100%;">Preview Selected Template</button>
-                    <div id="template-preview-mount" style="margin-top: 16px;"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── VIEW 3: SPECIALIZED PREPARATION ────────────────────────── -->
+        <!-- ── VIEW 2: SPECIALIZED PREPARATION ────────────────────────── -->
         <section id="view-specialized" class="ah-view">
             <header style="margin-bottom: 24px;">
                 <h2 style="font-size: 1.8rem; font-weight: 800;">Specialized Preparation (4 Levels)</h2>
@@ -164,7 +121,7 @@
         <section id="view-job" class="ah-view">
             <header style="margin-bottom: 24px;">
                 <h2 style="font-size: 1.8rem; font-weight: 800;">Job-Related Interview (6 Rounds)</h2>
-                <p style="color: var(--text-secondary);">Multi-Persona Interview Panel with Verified Candidate Resume Integration.</p>
+                <p style="color: var(--text-secondary);">Multi-Persona Interview Panel with Adaptive Role & Domain Questions.</p>
             </header>
 
             <div class="ah-card" style="max-width: 640px; margin: 0 auto;">
@@ -205,7 +162,7 @@
                 <div class="ah-card">
                     <div style="font-size: 2rem; margin-bottom: 8px;">💼</div>
                     <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">Last-Minute Job Related Preparation</h3>
-                    <p style="color: var(--text-secondary); font-size: 0.90rem; margin-bottom: 16px;">Target role and company simulation with a multi-interviewer panel and resume alignment.</p>
+                    <p style="color: var(--text-secondary); font-size: 0.90rem; margin-bottom: 16px;">Target role and company simulation with a multi-interviewer panel and deep technical questioning.</p>
                     <button class="ah-nav-btn primary" id="btn-lm-start-job" style="width: 100%;">Prepare for Job Related (30 Min) →</button>
                 </div>
             </div>
@@ -324,17 +281,17 @@
         <div class="ah-modal">
             <h3 class="ah-modal-title">🔐 Candidate Access & Registration</h3>
             <p class="ah-modal-body" id="auth-notice-text">
-                Generate your unique permanent User ID to access the Resume Suite and Interview Panels.
+                Generate your unique permanent User ID to access the AI Voice Interview Panels.
             </p>
             <form id="form-register">
                 <label style="font-weight: 700; display: block; margin-bottom: 6px;">Your Full Name</label>
                 <input type="text" id="input-candidate-name" placeholder="e.g. Alankrita Pal" required style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-bottom:14px;">
 
-                <label style="font-weight: 700; display: block; margin-bottom: 6px;">Preparation Purpose</label>
+                <label style="font-weight: 700; display: block; margin-bottom: 6px;">Preparation Focus</label>
                 <select id="select-purpose" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-bottom:20px;">
-                    <option value="Both">Both (Resume & Interview Preparation)</option>
-                    <option value="Resume Preparation">Resume Preparation Only</option>
-                    <option value="Interview Preparation">Interview Preparation Only</option>
+                    <option value="Interview Preparation">Interview Preparation (Role & Company Simulation)</option>
+                    <option value="Specialized Technical">Specialized Technical AI Interview</option>
+                    <option value="Last-Minute Rehearsal">Last-Minute Intensive Rehearsal</option>
                 </select>
 
                 <div class="ah-modal-footer">
@@ -376,7 +333,6 @@
     <!-- ── Script Modules ─────────────────────────────────────────────── -->
     <script src="js/state.js"></script>
     <script src="js/speech_engine.js"></script>
-    <script src="js/resume_engine.js"></script>
     <script src="js/interview_specialized.js"></script>
     <script src="js/interview_job_related.js"></script>
     <script src="js/interview_last_minute.js"></script>

@@ -44,9 +44,8 @@ class TestNavigationStructure(unittest.TestCase):
 
     def test_navigation_hierarchy_rule(self):
         """
-        Verify that Resume contains Resume Create and Resume Analysis,
-        Interview contains Specialized Interview and Job Related Interview,
-        and neither mixes the two or embeds role/company in branding.
+        Verify that Interview contains Specialized Interview and Job Related Interview,
+        and neither mixes domains or embeds role/company in branding.
         """
         from modules.interview.specialized_ui import SPECIALIZED_DOMAINS
         from modules.interview.job_related_ui import INTERVIEW_ROUNDS
@@ -70,13 +69,13 @@ class TestNavigationStructure(unittest.TestCase):
         # 1. Check all 8 FAQ items are present
         self.assertEqual(len(FAQ_ITEMS), 8)
         self.assertEqual(FAQ_ITEMS[0]["q"], "How does AchieveHire work?")
-        self.assertEqual(FAQ_ITEMS[1]["q"], "How do I create a resume?")
-        self.assertEqual(FAQ_ITEMS[2]["q"], "Can I edit my resume after creating it?")
-        self.assertEqual(FAQ_ITEMS[3]["q"], "How does Resume Analysis work?")
+        self.assertEqual(FAQ_ITEMS[1]["q"], "What interview modes are available?")
+        self.assertEqual(FAQ_ITEMS[2]["q"], "How does live voice synthesis and speech recognition work?")
+        self.assertEqual(FAQ_ITEMS[3]["q"], "What is the 6-Stage Progressive Ladder?")
         self.assertEqual(FAQ_ITEMS[4]["q"], "Can I delete my account?")
-        self.assertEqual(FAQ_ITEMS[5]["q"], "What happens to my resume and profile after account deletion?")
+        self.assertEqual(FAQ_ITEMS[5]["q"], "What happens to my interview data after account deletion?")
         self.assertEqual(FAQ_ITEMS[6]["q"], "Is AchieveHire free?")
-        self.assertEqual(FAQ_ITEMS[7]["q"], "How does Interview Practice work?")
+        self.assertEqual(FAQ_ITEMS[7]["q"], "Does AchieveHire guarantee a job or interview selection?")
 
         # 2. Terms & Conditions does NOT contain Account Deletion
         terms_sections = [s for s in PRIVACY_SECTIONS if "Terms" in s["title"]]
@@ -87,7 +86,7 @@ class TestNavigationStructure(unittest.TestCase):
         # 3. FAQ contains Account Deletion (Q5 & Q6)
         faq_q_titles = [item["q"] for item in FAQ_ITEMS]
         self.assertIn("Can I delete my account?", faq_q_titles)
-        self.assertIn("What happens to my resume and profile after account deletion?", faq_q_titles)
+        self.assertIn("What happens to my interview data after account deletion?", faq_q_titles)
 
         # 4. Render functions are callable
         self.assertTrue(callable(render_faq_page))

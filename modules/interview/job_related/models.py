@@ -89,7 +89,7 @@ JOB_ROUNDS_CONFIG: Dict[int, Dict[str, Any]] = {
         "interviewer_count": 1,
         "interviewer_seniority": "Initial / Early Interviewer",
         "first_question": "Please introduce yourself.",
-        "description": "Foundational interview covering personal background, introductory role knowledge, and initial resume review.",
+        "description": "Foundational interview covering personal background, introductory role knowledge, and communication poise.",
         "questions_count": 5,
     },
     2: {
@@ -113,7 +113,7 @@ JOB_ROUNDS_CONFIG: Dict[int, Dict[str, Any]] = {
         "interviewer_count": 2,
         "interviewer_seniority": "Experienced Domain Specialists",
         "first_question": None,
-        "description": "Deep resume dissection, project contributions, technical decisions, and past problem-solving scenarios.",
+        "description": "Deep technical project dissection, system contributions, architecture decisions, and past problem-solving scenarios.",
         "questions_count": 6,
     },
     4: {
@@ -232,7 +232,7 @@ class JobInterviewSession:
     target_role: str
     target_company: str
     language: str  # Strictly "English", "Hindi", or "Hinglish"
-    resume_snapshot: Dict[str, Any]
+    candidate_profile: Dict[str, Any] = field(default_factory=dict)
     active_round: int = 1
     completed_rounds: List[int] = field(default_factory=list)
     round_evaluations: Dict[int, Dict[str, Any]] = field(default_factory=dict)

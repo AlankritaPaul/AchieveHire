@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 AchieveHire — Candidate Sign In & User ID Generation UI
-Flow: Sign In → Enter Name → Select Resume Preparation / Interview Preparation / Both → Generate Unique User ID.
+Flow: Sign In → Enter Name → Select Interview Preparation Focus → Generate Unique User ID.
 """
 
 import streamlit as st
@@ -198,7 +198,7 @@ def _render_user_id_success_card(user: dict, t: dict):
                     🔒 Data Isolation &amp; Privacy:
                 </div>
                 <div style="font-size:0.82rem; color:{t['text_secondary']}; line-height:1.45;">
-                    All resume drafts, evaluations, and mock interview attempts are strictly saved under <strong>{user_id}</strong>.
+                    All live interview recordings, scorecard reports, and performance evaluations are strictly saved under <strong>{user_id}</strong>.
                 </div>
             </div>
 
@@ -212,15 +212,8 @@ def _render_user_id_success_card(user: dict, t: dict):
     c1, c2 = st.columns([50, 50])
 
     with c1:
-        if purpose == "Resume Preparation":
-            next_label = "📝 Start Resume"
-            target_screen = "resume_create"
-        elif purpose == "Interview Preparation":
-            next_label = "🎙️ Start Interview"
-            target_screen = "interview_specialized"
-        else:
-            next_label = "🚀 Enter Workspace"
-            target_screen = "resume_create"
+        next_label = "🎙️ Start Job Interview"
+        target_screen = "interview_job"
 
         if st.button(next_label, type="primary", use_container_width=True, key="btn_continue_to_prep"):
             st.session_state["just_generated_user"] = None

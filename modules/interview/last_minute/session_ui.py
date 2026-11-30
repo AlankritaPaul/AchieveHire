@@ -35,14 +35,14 @@ from modules.interview.last_minute.audio_ui import (
 )
 
 
-def _init_lm_live_session(mode: str, topic: str, company: str, lang: str, resume: dict):
+def _init_lm_live_session(mode: str, topic: str, company: str, lang: str, profile: dict = None):
     """Initializes in-memory state for the 30-minute intensive interview."""
     questions, panel = generate_last_minute_questions(
         mode=mode,
         topic=topic,
         company=company,
         language=lang,
-        resume=resume,
+        candidate_profile=profile or {},
     )
     st.session_state["lm_questions"] = questions
     st.session_state["lm_panel"] = panel
@@ -62,11 +62,11 @@ def render_last_minute_live_session():
     topic = st.session_state.get("lm_active_topic", "Technical Core")
     company = st.session_state.get("lm_active_company", "Technology Solutions")
     lang = st.session_state.get("lm_active_language", "English")
-    resume = st.session_state.get("lm_resume_snapshot", {})
+    profile = st.session_state.get("lm_profile_snapshot", {})
 
     # Initialize session if not active
     if "lm_questions" not in st.session_state:
-        _init_lm_live_session(mode, topic, company, lang, resume)
+        _init_lm_live_session(mode, topic, company, lang, profile)
 
     questions: List[LastMinuteQuestionRecord] = st.session_state["lm_questions"]
     panel: List[LastMinutePanelMember] = st.session_state["lm_panel"]
@@ -112,7 +112,7 @@ def render_last_minute_live_session():
 
         st.markdown("<div style='max-width:400px; margin:0 auto;'>", unsafe_allow_html=True)
         if st.button("📊  View 30-Minute Rehearsal Scorecard →", type="primary", use_container_width=True, key="btn_view_lm_rep_thankyou"):
-            _finalize_lm_session(mode, topic, company, lang, resume, questions, elapsed_sec, user_id)
+            _finalize_lm_session(mode, topic, company, lang, profile, questions, elapsed_sec, user_id)
             st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
         return
@@ -278,14 +278,14 @@ def render_last_minute_live_session():
             st.rerun()
 
 
-def _finalize_lm_session(mode: str, topic: str, company: str, lang: str, resume: dict, questions: list, elapsed_sec: int, user_id: str):
+def _finalize_lm_session(mode: str, topic: str, company: str, lang: str, profile: dict, questions: list, elapsed_sec: int, user_id: str):
     """Synthesizes evaluation, permanently saves the attempt under the user's account, and transitions to report."""
     config = {
         "mode": mode,
         "topic": topic,
         "company": company,
         "language": lang,
-        "resume_summary": bool(resume),
+        "profile_summary": bool(profile),
     }
     evaluation = synthesize_attempt_evaluation(
         mode=mode,

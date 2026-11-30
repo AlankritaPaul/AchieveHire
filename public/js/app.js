@@ -40,8 +40,8 @@ function setupNavigation() {
 }
 
 function navigateTo(screenId) {
-    // Guard check: Resume Guide and Interviews require authenticated User ID
-    const protectedScreens = ['view-resume', 'view-specialized', 'view-job', 'view-last-minute'];
+    // Guard check: Interview modules require authenticated User ID
+    const protectedScreens = ['view-specialized', 'view-job', 'view-last-minute'];
     if (protectedScreens.includes(screenId) && !window.state.currentUser) {
         openAuthModal('Please sign in or create an account with a unique User ID to access this feature.');
         return;

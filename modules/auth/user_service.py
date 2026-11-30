@@ -2,7 +2,7 @@
 """
 AchieveHire — Unique User Identity & Multi-User Isolation Service
 Ensures unique User ID generation based on candidate name + unique number,
-and strictly separates user resume information, interview attempts, progress, and reports.
+and strictly separates user interview attempts, progress, and reports.
 """
 
 import json
@@ -20,9 +20,9 @@ USERS_FILE = DATA_DIR / "users.json"
 SESSION_FILE = DATA_DIR / "active_session.json"
 
 PURPOSE_OPTIONS = [
-    "Resume Preparation",
     "Interview Preparation",
-    "Both"
+    "Technical Role Rehearsal",
+    "Comprehensive Voice Interview"
 ]
 
 
@@ -154,15 +154,12 @@ def register_user(name: str, purpose: str) -> dict:
         "bio": f"Registered for {purpose} on AchieveHire.",
         "profile_pic": None,
         "stats": {
-            "resumes_created": 0,
-            "resumes_analyzed": 0,
             "interviews_practiced": 0,
         },
         "settings": {
             "notif_prep_enabled": True,
             "notif_milestones_enabled": True,
         },
-        "resumes": [],
         "interview_attempts": [],
         "reports": [],
     }
@@ -197,15 +194,12 @@ def ensure_founder_user_record(purpose: str = "Both") -> dict:
             "bio": "Founder of AchieveHire. Dedicated to helping candidates achieve career excellence.",
             "profile_pic": None,
             "stats": {
-                "resumes_created": 0,
-                "resumes_analyzed": 0,
                 "interviews_practiced": 0,
             },
             "settings": {
                 "notif_prep_enabled": True,
                 "notif_milestones_enabled": True,
             },
-            "resumes": [],
             "interview_attempts": [],
             "reports": [],
         }
@@ -239,31 +233,6 @@ def update_user_record(user_id: str, updates: dict) -> Optional[dict]:
         if "profile_pic" in updates:
             st.session_state["user_profile_pic"] = updates["profile_pic"]
     return users[user_id]
-
-
-def save_user_resume(user_id: str, resume_data: dict) -> str:
-    """Saves a new resume under user profile, supporting multiple resumes per candidate."""
-    users = _ensure_data_store()
-    if user_id not in users:
-        return ""
-    if "resumes" not in users[user_id] or not isinstance(users[user_id]["resumes"], list):
-        users[user_id]["resumes"] = []
-
-    res_id = resume_data.get("id") or f"RES-{datetime.now().strftime('%Y%m%d%H%M%S')}-{len(users[user_id]['resumes']) + 1}"
-    resume_data["id"] = res_id
-    resume_data["saved_at"] = datetime.now().strftime("%B %d, %Y at %I:%M %p")
-    users[user_id]["resumes"].append(resume_data)
-    users[user_id]["stats"]["resumes_created"] = len(users[user_id]["resumes"])
-    _save_all_users(users)
-    return res_id
-
-
-def get_user_resumes(user_id: str) -> List[dict]:
-    """Retrieves all saved resumes for the candidate."""
-    users = _ensure_data_store()
-    if user_id in users:
-        return users[user_id].get("resumes", [])
-    return []
 
 
 def save_user_settings(user_id: Optional[str], settings_dict: dict) -> None:

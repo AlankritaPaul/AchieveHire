@@ -5,7 +5,7 @@ Generates dynamic questions for the 30-minute intensive session:
 Progression: Introduction ('Please introduce yourself.') → Easy → Moderate → Hard
 Supports:
 - Last-Minute Specialized Preparation (Dynamic technical questions per specialization)
-- Last-Minute Job Related Preparation (Role + Company + Resume context)
+- Last-Minute Job Related Preparation (Role + Company context)
 """
 
 from typing import Dict, List, Any, Tuple
@@ -22,13 +22,13 @@ def generate_last_minute_questions(
     topic: str,
     company: str = "Technology Solutions",
     language: str = "English",
-    resume: Dict[str, Any] = None,
+    candidate_profile: Dict[str, Any] = None,
 ) -> Tuple[List[LastMinuteQuestionRecord], List[LastMinutePanelMember]]:
     """Constructs a 6-question intensive 30-minute interview progression."""
     panel = generate_last_minute_panel(mode, topic, company)
     clean_topic = topic.strip() if topic else "Technical Core"
     clean_company = company.strip() if company else "Technology Solutions"
-    resume = resume or {}
+    profile = candidate_profile or {}
     lang = language if language in ["English", "Hindi", "Hinglish"] else "English"
 
     questions: List[LastMinuteQuestionRecord] = []
@@ -122,9 +122,9 @@ def generate_last_minute_questions(
         )
 
     else:
-        # Job Related Trajectory (Role + Company + Resume + Difficulty)
-        # Extract genuine resume skills/projects
-        skills_raw = resume.get("skills", "") or "software design"
+        # Job Related Trajectory (Role + Company + Difficulty)
+        # Extract candidate technical skills/projects
+        skills_raw = profile.get("skills", "") or "software design"
         if isinstance(skills_raw, list):
             skills_clean = skills_raw[0] if skills_raw else "core architecture"
         elif isinstance(skills_raw, str):
@@ -145,7 +145,7 @@ def generate_last_minute_questions(
                 better_possible_answer="I practice test-driven principles with automated unit and integration tests in CI/CD, conduct detailed peer code reviews focusing on edge cases, and ensure clean API documentation for long-term maintainability.",
             )
         )
-        # Q3: Moderate - Resume Project Dissection
+        # Q3: Moderate - Project Architecture Dissection
         questions.append(
             LastMinuteQuestionRecord(
                 question_id="lm_q3_job_mod_proj",

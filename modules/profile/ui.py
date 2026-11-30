@@ -36,7 +36,7 @@ def render_user_profile():
         user_email = st.session_state.get("user_email", "candidate@achievehire.ai")
         user_headline = st.session_state.get("user_headline", "Candidate · Career Readiness")
         user_location = st.session_state.get("user_location", "India")
-        user_bio = st.session_state.get("user_bio", "Focused on rigorous interview preparation, resume refinement, and career readiness.")
+        user_bio = st.session_state.get("user_bio", "Focused on rigorous voice interview simulation, technical mastery, and career readiness.")
     else:
         username = current_user.get("name", "Candidate")
         user_purpose = current_user.get("purpose", "Both")
@@ -162,7 +162,7 @@ def render_user_profile():
                     </div>
                 </div>
                 <div style="font-size:0.88rem; color:{t['text_secondary']}; line-height:1.6; margin-bottom:12px;">
-                    Your account is tied to <strong>{user_id}</strong>. All your resumes, interview recordings, and score reports are isolated from other candidates.
+                    Your account is tied to <strong>{user_id}</strong>. All your interview recordings, level completions, and scorecard evaluations are strictly isolated from other candidates.
                 </div>
                 """, unsafe_allow_html=True)
                 if st.button("🔄  Switch Account / Generate New ID", use_container_width=True, key="prof_btn_switch_id"):

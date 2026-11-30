@@ -75,7 +75,7 @@ def generate_panel_for_round(job_role: str, company: str, round_num: int) -> Lis
                 title=f"Staff {clean_role} & Domain Lead, {clean_company}",
                 department="Platform & Domain Excellence",
                 avatar_emoji="👨‍🔬",
-                focus_area="Resume Project Dissection, Technical Decisions, and Root-Cause Reasoning",
+                focus_area="Technical Project Dissection, Architecture Decisions, and Root-Cause Reasoning",
                 voice_name="hi-IN-Standard-B",
                 voice_gender="Male",
             ),

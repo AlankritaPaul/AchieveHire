@@ -38,12 +38,12 @@ def _init_live_round_state(round_num: int, user_id: str) -> None:
     role = session.get("target_role", "Software Engineer")
     company = session.get("target_company", "Google")
     lang = session.get("language", "English")
-    resume = session.get("resume_snapshot", {})
+    profile = session.get("candidate_profile", {})
 
     questions, panel = generate_round_questions(
         job_role=role,
         company=company,
-        resume=resume,
+        candidate_profile=profile,
         language=lang,
         round_num=round_num,
     )

@@ -3,7 +3,7 @@
 AchieveHire — Job Related Voice Interview Main UI Router
 Manages the complete lifecycle of the Job Related Interview module:
 1. Overview Page (Vertical flow, branding, single continuous session rule)
-2. Setup Page (Job Role, Company, Language [STRICTLY 3], Resume inspection, Round selection)
+2. Setup Page (Job Role, Company, Language [STRICTLY 3], Round selection)
 3. Live Room (Voice-first, questions NOT displayed as text, multi-interviewer rotation, timer, controls)
 4. Post-Round Report & Final Overall Report (Question breakdown, criteria chart with stamp, roadmap, PDF download)
 """
@@ -25,7 +25,7 @@ INTERVIEW_ROUNDS = [
         "id": "round_1",
         "title": "Round 1: Foundational & Behavioral (STAR)",
         "icon": "👥",
-        "desc": "Personal background, introductory role knowledge, and initial resume review.",
+        "desc": "Personal background, introductory role knowledge, and communication poise.",
     },
     {
         "id": "round_2",
@@ -37,7 +37,7 @@ INTERVIEW_ROUNDS = [
         "id": "round_3",
         "title": "Round 3: Situational & Project Problem Solving",
         "icon": "💡",
-        "desc": "Resume project dissection, technical decisions, root-cause reasoning.",
+        "desc": "Technical project dissection, architecture decisions, root-cause reasoning.",
     },
     {
         "id": "round_4",

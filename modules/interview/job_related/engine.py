@@ -5,12 +5,12 @@ Generates and manages dynamic questions, panel interactions, follow-ups,
 and professional interviewer reactions based on:
 1. Target Job Role (e.g., Software Engineer, Product Manager, Data Scientist)
 2. Target Company (e.g., Google, Microsoft, Amazon, Infosys, etc.)
-3. Real Candidate Resume Data (Education, Skills, Projects, Work Experience, Achievements)
+3. Candidate Profile & Technical Context
 4. Selected Language (Strictly English, Hindi, Hinglish)
 5. Progressive 6-Round Structure:
    - Round 1: Easy, 1 interviewer. Question 1 strictly: 'Please introduce yourself.'
    - Round 2: Moderate, 2 interviewers. Job competencies and workflows.
-   - Round 3: Moderate, 2 interviewers. Resume project dissection & follow-ups.
+   - Round 3: Moderate, 2 interviewers. Project architecture dissection & follow-ups.
    - Round 4: Hard, 3 interviewers. Scalability, architectural trade-offs, practical reasoning.
    - Round 5: Hard, 3 interviewers. Edge cases, incident management, cross-functional leadership.
    - Round 6: Final, 4 interviewers. Comprehensive panel evaluation + closing 'Do you have any questions for us?'
@@ -97,12 +97,12 @@ REACTIONS_REDIRECT = {
 }
 
 
-def _extract_resume_elements(resume: Dict[str, Any]) -> Dict[str, Any]:
-    """Extracts genuine resume components without fabricating missing information."""
-    if not isinstance(resume, dict):
+def _extract_profile_elements(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Extracts candidate profile components without fabricating missing information."""
+    if not isinstance(profile, dict):
         return {"skills": [], "projects": [], "experience": [], "education": []}
 
-    skills_raw = resume.get("skills", "") or resume.get("tech_skills_raw", "")
+    skills_raw = profile.get("skills", "") or profile.get("tech_skills_raw", "")
     if isinstance(skills_raw, str):
         skills = [s.strip() for s in skills_raw.replace("\n", ",").split(",") if s.strip()]
     elif isinstance(skills_raw, list):
@@ -112,12 +112,12 @@ def _extract_resume_elements(resume: Dict[str, Any]) -> Dict[str, Any]:
 
     # Projects
     projects = []
-    project_entries = resume.get("project_entries", [])
+    project_entries = profile.get("project_entries", [])
     if isinstance(project_entries, list):
         for p in project_entries:
             if isinstance(p, dict) and (p.get("title") or p.get("description")):
                 projects.append(p.get("title") or p.get("description", "")[:40])
-    raw_projects = resume.get("projects", "")
+    raw_projects = profile.get("projects", "")
     if isinstance(raw_projects, str) and raw_projects.strip():
         for line in raw_projects.split("\n"):
             line_clean = line.strip(" -*#\t")
@@ -126,12 +126,12 @@ def _extract_resume_elements(resume: Dict[str, Any]) -> Dict[str, Any]:
 
     # Experience
     experience = []
-    exp_entries = resume.get("experience_entries", [])
+    exp_entries = profile.get("experience_entries", [])
     if isinstance(exp_entries, list):
         for e in exp_entries:
             if isinstance(e, dict) and (e.get("job_title") or e.get("company")):
                 experience.append(f"{e.get('job_title', 'Role')} at {e.get('company', 'Organization')}")
-    raw_exp = resume.get("experience", "")
+    raw_exp = profile.get("experience", "")
     if isinstance(raw_exp, str) and raw_exp.strip():
         for line in raw_exp.split("\n"):
             line_clean = line.strip(" -*#\t")
@@ -140,12 +140,12 @@ def _extract_resume_elements(resume: Dict[str, Any]) -> Dict[str, Any]:
 
     # Education
     education = []
-    edu_entries = resume.get("education_entries", [])
+    edu_entries = profile.get("education_entries", [])
     if isinstance(edu_entries, list):
         for edu in edu_entries:
             if isinstance(edu, dict) and edu.get("degree"):
                 education.append(f"{edu.get('degree')} from {edu.get('institution', 'University')}")
-    raw_edu = resume.get("education", "")
+    raw_edu = profile.get("education", "")
     if isinstance(raw_edu, str) and raw_edu.strip():
         for line in raw_edu.split("\n"):
             line_clean = line.strip(" -*#\t")
@@ -163,21 +163,24 @@ def _extract_resume_elements(resume: Dict[str, Any]) -> Dict[str, Any]:
 def generate_round_questions(
     job_role: str,
     company: str,
-    resume: Dict[str, Any],
-    language: str,
-    round_num: int,
+    candidate_profile: Optional[Dict[str, Any]] = None,
+    language: str = "English",
+    round_num: int = 1,
     prior_performance: Optional[Dict[str, Any]] = None,
+    **kwargs,
 ) -> Tuple[List[JobQuestionRecord], List[PanelMember]]:
     """
     Constructs contextual questions for the given round matching:
     - Target Job Role & Company
-    - Real candidate resume (projects, skills, experience)
+    - Real candidate profile (projects, skills, experience)
     - Strictly follows round difficulty and seniority progression
     - Round 1 Question 1 is strictly 'Please introduce yourself.'
     - Multi-interviewer alternating question distribution
     """
+    if candidate_profile is None and "profile" in kwargs:
+        candidate_profile = kwargs["profile"]
     panel = generate_panel_for_round(job_role, company, round_num)
-    res_info = _extract_resume_elements(resume)
+    profile_info = _extract_profile_elements(candidate_profile or {})
     cfg = JOB_ROUNDS_CONFIG.get(round_num, JOB_ROUNDS_CONFIG[1])
     target_count = cfg.get("questions_count", 5)
 
@@ -199,7 +202,7 @@ def generate_round_questions(
         lead = _next_interviewer()
         intro_q = "Please introduce yourself."
         if lang == "Hindi":
-            intro_q = "Kripya is question ka clear aur structured javab dijiye."
+            intro_q = "कृपया अपना संक्षिप्त परिचय दीजिए।"
         elif lang == "Hinglish":
             intro_q = "Please introduce yourself aur apne academic tatha technical background ke baare mein brief bataiye."
 
@@ -237,7 +240,7 @@ def generate_round_questions(
 
         # Question 3: Core foundational skill or education
         m3 = _next_interviewer()
-        highlight_skill = res_info["skills"][0] if res_info["skills"] else "core programming"
+        highlight_skill = profile_info["skills"][0] if profile_info["skills"] else "core programming"
         q3_text = f"Looking at the requirements for a {clean_role}, how do you evaluate your proficiency with {highlight_skill} in practical implementations?"
         if lang == "Hindi":
             q3_text = f"Kripya is question ka clear aur structured javab dijiye."
@@ -256,9 +259,9 @@ def generate_round_questions(
             )
         )
 
-        # Question 4: Resume Project or Academic Initiative
+        # Question 4: Technical Project or Academic Initiative
         m4 = _next_interviewer()
-        proj_name = res_info["projects"][0] if res_info["projects"] else "your primary technical project"
+        proj_name = profile_info["projects"][0] if profile_info["projects"] else "your primary technical project"
         q4_text = f"Could you walk me through {proj_name}? What was your specific individual contribution?"
         if lang == "Hindi":
             q4_text = f"Kripya is question ka clear aur structured javab dijiye."
@@ -338,17 +341,17 @@ def generate_round_questions(
                 better_possible_answer="I assign unique idempotent transaction keys to every incoming event, store message states in an atomic store, and implement dead-letter queues with exponential backoff retries to guarantee at-least-once delivery without side effects.",
             ),
             JobQuestionRecord(
-                question_id="r2_q3_resume_skills",
+                question_id="r2_q3_core_skills",
                 interviewer_id=lead.id,
                 interviewer_name=lead.name,
                 interviewer_title=lead.title,
                 question_text=(
-                    f"Your resume mentions experience with {res_info['skills'][0] if res_info['skills'] else 'core architectures'}. What is a significant performance bottleneck you faced with it, and how did you resolve it?"
+                    f"In your work with {profile_info['skills'][0] if profile_info['skills'] else 'core system architectures'}, what is a significant performance bottleneck you faced, and how did you resolve it?"
                     if lang == "English"
                     else (
                         f"Kripya is question ka clear aur structured javab dijiye."
                         if lang == "Hindi"
-                        else f"Aapke resume mein {res_info['skills'][0] if res_info['skills'] else 'technical skills'} mentioned hai. Usme aapne koi real performance issue ya bottleneck kaise identify aur resolve kiya?"
+                        else f"Apne projects mein {profile_info['skills'][0] if profile_info['skills'] else 'technical skills'} par kaam karte waqt aapne koi real performance issue ya bottleneck kaise identify aur resolve kiya?"
                     )
                 ),
                 correct_explanation="Demonstrates profiling methodology, identifying CPU/memory or I/O constraints, and quantifying the performance gain.",
@@ -407,12 +410,12 @@ def generate_round_questions(
             ),
         ]
 
-    # ── Round 3: Moderate — Project Dissection & Resume Deep Dive (2 Interviewers)
+    # ── Round 3: Moderate — Project Dissection & Technical Deep Dive (2 Interviewers)
     elif round_num == 3:
         specialist1 = _next_interviewer()
         specialist2 = _next_interviewer()
-        primary_proj = res_info["projects"][0] if res_info["projects"] else "your primary system project"
-        second_proj = res_info["projects"][1] if len(res_info["projects"]) > 1 else "another technical implementation"
+        primary_proj = profile_info["projects"][0] if profile_info["projects"] else "your primary system project"
+        second_proj = profile_info["projects"][1] if len(profile_info["projects"]) > 1 else "another technical implementation"
 
         questions = [
             JobQuestionRecord(

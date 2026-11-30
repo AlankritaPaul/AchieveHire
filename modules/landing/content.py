@@ -10,13 +10,13 @@ Core Principle and Privacy & Trust information as finalized for AchieveHire.
 
 CORE_PRINCIPLE = (
     "AchieveHire aims to bridge the gap between preparation and real-world professional "
-    "opportunities. Behind every resume is a person with a different journey, background, "
-    "skill set, strengths, goals, and challenges. Career preparation should recognise that "
+    "interview opportunities. Behind every candidate is a person with a different journey, background, "
+    "skill set, strengths, goals, and challenges. Interview preparation should recognise that "
     "individuality rather than treating every candidate the same. AchieveHire provides "
     "realistic practice, personalised guidance, honest feedback, and continuous improvement "
     "to help users understand their strengths, identify areas for growth, and present their "
     "genuine abilities with clarity. The platform is built around preparation rather than "
-    "promises\u2014it does not guarantee a job or selection, but helps users become better "
+    "promises—it does not guarantee a job or selection, but helps users become better "
     "prepared for the opportunities they pursue. At the same time, AchieveHire respects "
     "user independence and privacy, keeping users in control of their information, "
     "professional profile, choices, and career journey. AchieveHire is built to prepare, "
@@ -30,8 +30,8 @@ CORE_PRINCIPLE = (
 # ─────────────────────────────────────────────
 
 PRIVACY_STATEMENT = (
-    "AchieveHire should help the user create a professional, job-oriented resume "
-    "without taking away the user\u2019s control over their information or privacy."
+    "AchieveHire delivers authentic, high-impact voice interview simulations "
+    "without taking away the user’s control over their information or privacy."
 )
 
 PRIVACY_SECTIONS = [
@@ -42,53 +42,41 @@ PRIVACY_SECTIONS = [
             {
                 "q": "Why does AchieveHire collect my information?",
                 "a": (
-                    "Information is collected to provide and improve the services selected by the user, "
-                    "such as resume preparation, resume analysis, interview preparation, interview "
-                    "evaluation, progress tracking, and generation of career-related reports."
+                    "Information is collected to provide and improve the interview services selected by the user, "
+                    "such as voice interview simulation, multi-panel evaluation, progress tracking, and generation "
+                    "of performance-related reports."
                 ),
             },
             {
                 "q": "How does AchieveHire use my information?",
                 "a": (
-                    "User information is used only for purposes connected with the services the user "
-                    "chooses to use. For example, resume information may be used for resume analysis "
-                    "or improvement, while interview responses may be used to evaluate performance "
-                    "and provide feedback."
-                ),
-            },
-            {
-                "q": "How is my resume information handled?",
-                "a": (
-                    "The resume information provided by the user is treated as private user information. "
-                    "It may be processed to analyse, create, improve, or customise a resume according "
-                    "to the user\u2019s selected requirements. AchieveHire should not modify or invent "
-                    "personal information without the user\u2019s knowledge or permission."
+                    "User information is used only for purposes connected with the interview services the user "
+                    "chooses to use. For example, spoken answers are evaluated for technical substance and communication "
+                    "clarity, while session scores are used to track progressive improvement across interview rounds."
                 ),
             },
             {
                 "q": "How is my interview information handled?",
                 "a": (
-                    "Interview responses, performance information, evaluations, and related records may "
+                    "Interview responses, audio recordings, performance information, evaluations, and related records may "
                     "be processed to provide feedback, identify areas for improvement, track progress, "
-                    "and generate interview reports. Such information should remain associated with the "
-                    "user\u2019s account and should not be publicly displayed unless the user chooses "
-                    "to share it."
+                    "and generate interview reports. Such information remains associated strictly with the "
+                    "user’s account and is not publicly displayed or shared."
                 ),
             },
             {
                 "q": "Can AchieveHire use my information for another purpose?",
                 "a": (
-                    "Information should not be used for a materially different purpose without an "
-                    "appropriate legal basis or, where required, the user\u2019s consent. The purpose "
-                    "of processing should be clearly explained to the user."
+                    "Information is not used for an unrelated purpose without an "
+                    "appropriate legal basis or the user’s consent."
                 ),
             },
             {
                 "q": "What rights do I have over my information?",
                 "a": (
-                    "Depending on applicable law, users may have rights regarding their personal "
-                    "information, including requesting access, correction, deletion, or other actions "
-                    "relating to their data."
+                    "Depending on applicable law, users have rights regarding their personal "
+                    "information, including requesting access, correction, deletion, or resetting "
+                    "their interview history."
                 ),
             },
         ],
@@ -109,7 +97,7 @@ PRIVACY_SECTIONS = [
                 "a": (
                     "Users are responsible for providing accurate information where required, protecting "
                     "their account information, using the platform lawfully, and ensuring that the content "
-                    "they upload or submit does not violate another person\u2019s rights."
+                    "they submit does not violate another person’s rights."
                 ),
             },
             {
@@ -117,15 +105,15 @@ PRIVACY_SECTIONS = [
                 "a": (
                     "Users must not misuse the platform, attempt unauthorised access, interfere with its "
                     "operation, upload unlawful content, impersonate another person, misuse another "
-                    "user\u2019s information, or use AchieveHire for activities prohibited by applicable law."
+                    "user’s information, or use AchieveHire for activities prohibited by applicable law."
                 ),
             },
             {
                 "q": "Does AchieveHire guarantee a job or interview selection?",
                 "a": (
-                    "No. AchieveHire is a preparation and career-readiness platform. Its resume feedback, "
-                    "interview evaluation, scores, reports, or recommendations do not guarantee employment, "
-                    "an interview invitation, selection, promotion, or any particular career outcome."
+                    "No. AchieveHire is an interview preparation platform. Its interactive evaluations, "
+                    "scores, reports, or recommendations do not guarantee employment, an interview "
+                    "invitation, selection, promotion, or any particular career outcome."
                 ),
             },
             {

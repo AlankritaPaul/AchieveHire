@@ -89,23 +89,23 @@ class TestJobRelatedInterview(unittest.TestCase):
         self.assertEqual(len(p6), 4)
 
     def test_round_1_first_question_strictly_intro(self):
-        resume = {"skills": "Python, Django", "projects": "E-Commerce App"}
-        q_list, panel = generate_round_questions("Backend Developer", "Amazon", resume, "English", 1)
+        profile = {"skills": "Python, Django", "projects": "E-Commerce App"}
+        q_list, panel = generate_round_questions("Backend Developer", "Amazon", profile, "English", 1)
         self.assertTrue(len(q_list) >= 4)
         first_q = q_list[0].question_text
         self.assertIn("introduce yourself", first_q.lower())
 
         # Test Hindi intro
-        q_list_hi, _ = generate_round_questions("Backend Developer", "Amazon", resume, "Hindi", 1)
+        q_list_hi, _ = generate_round_questions("Backend Developer", "Amazon", profile, "Hindi", 1)
         self.assertIn("परिचय", q_list_hi[0].question_text)
 
         # Verify Round 2 does NOT start with introduce yourself
-        q_list_r2, _ = generate_round_questions("Backend Developer", "Amazon", resume, "English", 2)
+        q_list_r2, _ = generate_round_questions("Backend Developer", "Amazon", profile, "English", 2)
         self.assertNotIn("introduce yourself", q_list_r2[0].question_text.lower())
 
     def test_evaluator_unanswered_handling(self):
-        resume = {"skills": "Java, Spring Boot"}
-        q_list, _ = generate_round_questions("Java Developer", "Infosys", resume, "English", 1)
+        profile = {"skills": "Java, Spring Boot"}
+        q_list, _ = generate_round_questions("Java Developer", "Infosys", profile, "English", 1)
         q = q_list[0]
 
         # Candidate says "I don't know"
@@ -114,8 +114,8 @@ class TestJobRelatedInterview(unittest.TestCase):
         self.assertIn("unanswered", eval_q.feedback.lower())
 
     def test_evaluator_detailed_answer(self):
-        resume = {"skills": "Python, Docker"}
-        q_list, _ = generate_round_questions("DevOps Engineer", "Microsoft", resume, "English", 2)
+        profile = {"skills": "Python, Docker"}
+        q_list, _ = generate_round_questions("DevOps Engineer", "Microsoft", profile, "English", 2)
         q = q_list[0]
 
         detailed_ans = (

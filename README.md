@@ -1,8 +1,6 @@
-
-
 <div align="center">
 
-  <img src="assets/achievehire_banner.gif" alt="AchieveHire — AI-Powered Interview & Career Readiness Platform" width="100%" />
+  <img src="assets/achievehire_banner.gif" alt="AscendCareer — AI-Powered Voice Interview & Career Readiness Platform" width="100%" />
 
   <br/><br/>
 
@@ -11,9 +9,18 @@
     <br/>
     <img src="assets/subtagline.png" alt="Prepare for the opportunity you've been waiting for" height="58" />
     <br/><br/>
-    <em>A comprehensive, AI-powered interview preparation and career-readiness platform with multi-persona panels, real-time voice-to-voice interaction, and deep role/company tailoring.</em>
+    <em>A specialized, AI-powered voice interview preparation and simulation platform featuring multi-persona hiring panels, spoken real-time dialogue, adaptive difficulty ladders, and deep role/company tailoring.</em>
   </p>
 
+  <p align="center">
+    <a href="#-overview">Overview</a> •
+    <a href="#-core-interview-modes">Interview Modes</a> •
+    <a href="#-live-voice-to-voice-ai-engine">Voice AI</a> •
+    <a href="#-multi-persona-interview-panels">Panel System</a> •
+    <a href="#-6-stage-progressive-ladder">Progressive Ladder</a> •
+    <a href="#-evaluation--performance-analytics">Scorecards</a> •
+    <a href="#%EF%B8%8F-tech-stack">Tech Stack</a>
+  </p>
 
 </div>
 
@@ -21,105 +28,111 @@
 
 ## 🌟 Overview
 
-<img src="assets/logo.png" align="right" width="150" alt="AchieveHire Logo" />
+<img src="assets/logo.png" align="right" width="150" alt="AscendCareer Logo" />
 
-**AchieveHire** is an intelligent, end-to-end career acceleration platform designed to empower job seekers at every stage of the hiring pipeline. It bridges the gap between raw candidate qualifications and competitive industry hiring standards through an integrated preparation ecosystem:
+**AscendCareer** is an intelligent, specialized platform built exclusively for realistic **AI voice interviews and multi-persona hiring simulations**. 
 
-- 📄 **Intelligent Resume Suite**: Comprehensive AI-driven resume analysis, ATS optimization, and an accuracy-first resume builder equipped with a curated collection of industry-tailored, ATS-friendly templates.
-- 🎙️ **Realistic Voice-to-Voice Interview Simulation**: Multi-persona interview panels, adaptive difficulty ladders, and deep role/company tailoring replicating the real-world pressure of live hiring rounds.
+The platform is dedicated 100% to preparing candidates for high-stakes technical, behavioral, and managerial hiring rounds under authentic interview conditions. By combining real-time spoken voice synthesis, microphone transcription, multi-interviewer cross-examination, and adaptive seniority ladders, AscendCareer bridges the gap between theoretical knowledge and real-world interview performance.
 
-The platform follows a continuous **Audit → Optimize → Train → Re-practice → Verification → Placement Readiness** cycle to ensure candidates achieve measurable career growth.
-
-> ### 📌 **Important Clarification: AchieveHire prepares you for opportunities; it does not guarantee job or interview selection.**
+> ### 📌 **Important Clarification: AscendCareer prepares you for opportunities; it does not guarantee job or interview selection.**
 
 ---
 
-## 🚀 Key Features
+## 🚀 Core Interview Modes
 
-### 1. Resume Analysis & Optimization
-A diagnostic and optimization engine that evaluates candidate resumes against real-world hiring criteria, job descriptions (JDs), and company-specific benchmarks:
-- 🎯 **Role & JD Alignment Scoring**: Generates multi-factor alignment scores (0–100%) measuring technical depth, experience relevance, and keyword synergy against target job roles and job descriptions.
-- 📋 **Section-by-Section Intelligent Audit**:
-  - ✅ **Already Correct**: Validates strong sections that already meet industry and ATS benchmarks.
-  - ⚠️ **Needs Improvement**: Highlights vague phrasing, unquantified achievements, passive language, or unnecessary personal details with actionable rewrite advice.
-  - ❓ **Missing Information**: Flags critical missing technical skills, missing project metrics, or omitted contact details required for the role.
-- 🧩 **Skill Gap & Keyword Intelligence**: Categorizes competencies into *Core Skills*, *Tools & Frameworks*, *Missing Role Requirements*, and *High-Impact Industry Keywords* directly extracted from target roles and job postings.
-- ⚡ **Action Verb & Phrasing Optimization**: Replaces weak, passive phrasing (*"assisted with", "worked on", "handled"*) with strong, impact-driven verbs (*"architected", "spearheaded", "engineered"*) using side-by-side before-and-after examples.
-- 💼 **Project & Experience Relevance Scoring**: Assesses whether past projects and work history genuinely reflect the technical complexity and domain expectations of the target position.
-- 🗺️ **Tailored Action Plan**: Delivers a step-by-step preparation roadmap detailing technical concepts to reinforce, behavioral talking points to prepare, and specific gaps to address prior to interviewing.
+AscendCareer provides three distinct, high-impact interview engines designed for every stage of your preparation cycle:
 
-### 2. Resume Builder & Generation
-A structured, professional resume creation suite calibrated for high-impact presentation and ATS compliance:
-- 🛡️ **Strict Accuracy Rule (Zero Hallucination)**: Never fabricates fake credentials, invented work experience, or fictitious degrees. Focuses entirely on presenting the candidate's genuine background with optimal phrasing, structure, and professional clarity.
-- 🏗️ **Comprehensive Profile Architecture**:
-  - 👤 **Header & Professional Identity**: Full name, role-targeted headline, email, phone, location, LinkedIn, GitHub, and portfolio links.
-  - 🎓 **Structured Education & Academics**: Multi-entry tracking for degrees, institutions, boards/universities, start/end dates, current pursuit status, and CGPA/percentage scores.
-  - 💼 **Work Experience & Projects**: Guided entry with real-time weak verb warnings and instant strong action verb recommendations.
-  - ✍️ **Professional Formal Finishing**: Includes formal declaration of accuracy, place and date stamps, flexible photo display (uploaded portrait, photo placeholder box, or none), and signature options (typed cursive, uploaded signature image, or blank line for physical signing).
-  - ➕ **Dynamic Custom Sections**: Easily add custom categories for certifications, publications, honors & awards, volunteer leadership, and languages.
-- 🎨 **Curated, ATS-Friendly Professional Templates**: A versatile collection of clean, industry-tailored layouts engineered for optimal scanability and ATS compliance.
-- 💾 **Live Preview & Multi-Format Export**:
-  - 👁️ **Real-Time Interactive Preview**: Instant in-app visual rendering of the chosen template as changes are made.
-  - 📥 **High-Quality ATS PDF Generation**: Pixel-perfect, downloadable vector PDF generated with custom styling via ReportLab.
-  - 📝 **Clean Plain-Text Export**: Formatted plain text export ready for instant copy-pasting into applicant tracking systems.
+### 1. 💼 Job-Related Progressive Interview (6 Rounds)
+A complete, structured 6-round hiring simulation calibrated directly to your target job role and company:
+- 🎯 **Target Job Role Adaptation**: Dynamically tailors technical depth, domain scenarios, and practical questions to your specific role (e.g., Software Engineer, Data Scientist, DevOps Engineer, Systems Architect, Product Manager).
+- 🏛️ **Company-Specific Benchmarks**: Replicates interview expectations, questioning styles, and cultural evaluations calibrated to your target employer (e.g., Google, Amazon, Microsoft, high-growth startups, or enterprise organizations).
+- 🪜 **Sequential Round Unlocking**: Candidates advance sequentially through 6 distinct stages, starting from foundational icebreakers up to executive cross-examination.
+- 👥 **Dynamic Multi-Persona Panels**: Each round introduces specialized interviewers who alternate questions and evaluate answers from complementary perspectives.
 
-### 3. Realistic Voice-to-Voice Interview Environment
-- 🎙️ **Live Conversational AI**: Natural microphone input, intelligent speech recognition, context-aware reasoning, and spoken voice output.
-- 🔄 **Dynamic Follow-Ups**: Challenges incomplete answers, asks for rationale, and reacts naturally to candidate responses.
-- 💬 **Two-Way Dialogue**: Candidates can ask questions back to the interviewers just like in actual interviews.
+### 2. 🧪 Specialized Technical Voice Interview (4 Difficulty Levels)
+Deep-dive technical grilling focused on core programming languages, frameworks, and computer science domains:
+- 💻 **Domain Specializations**: Python, Java, C++, JavaScript, TypeScript, SQL & Databases, Data Structures & Algorithms, System Design, and Cloud Architecture.
+- 📈 **4 Difficulty Tiers**:
+  - **Level 1 (Easy)**: Core language syntax, foundational definitions, standard library concepts.
+  - **Level 2 (Moderate)**: Concurrency, memory models, query optimization, framework internals.
+  - **Level 3 (Hard)**: Scalability bottlenecks, distributed state, fault tolerance, trade-off analysis.
+  - **Level 4 (Expert)**: Low-level systems engineering, production incident handling, architecture post-mortems.
 
-### 4. Interview Panels & Specialized Modes
-- 👥 **Multi-Member Panel**:
-  - 🤝 **HR Interviewer**: Evaluates cultural fit, behavioral answers, and soft skills.
-  - 💻 **Technical Interviewer**: Evaluates system architecture, coding depth, and problem-solving.
-  - 👔 **Senior / Hiring Manager**: Assesses leadership, conflict resolution, and impact.
-  - 🎯 **Panel Lead**: Directs the flow and performs cross-examination.
-- 🏢 **Role-, Company- & Job Description-Targeted Interviews**:
-  - 🎯 **Target Job Role Adaptation**: Dynamically tailors technical depth, domain scenarios, and practical questions to the specific role chosen by the candidate (e.g., Software Engineer, Data Analyst, Cloud Architect, Systems Engineer, etc.).
-  - 🏛️ **Company-Specific Hiring Benchmarks**: Replicates interview expectations, questioning styles, and cultural evaluations calibrated to the candidate's chosen company (e.g., Google, Amazon, Microsoft, high-growth startups, or enterprise organizations).
-  - 📌 **Job Description (JD) Precision**: When a job description is provided, the AI extracts required technical competencies, tools, and responsibilities from the posting to conduct an authentic, role-aligned interview simulation.
-- 🧪 **Specialized Subject Interviews**: 1-on-1 deep-dives in programming languages and core domains (e.g., Python, C++, Java, SQL, Data Structures & Algorithms, System Design, and more).
-- 🔥 **Stress & Challenge Modes**:
-  - 📑 **Resume Stress Testing**: Direct grilling on claims, projects, metrics, and tools mentioned in the candidate's resume.
-  - ⚖️ **Interviewer Challenge Mode**: Tests candidate reasoning under skepticism.
-  - 🎲 **Unexpected Question Mode**: Evaluates handling of unfamiliar or curveball questions.
-  - ❓ **Candidate Question Evaluation**: Grades the quality and impact of candidate questions at the end of the session.
-  - ⏱️ **Last-Minute Prep Mode**: Rapid drill tailored to role, JD, and known weaknesses.
+### 3. ⚡ 30-Minute Last-Minute Intensive Rehearsal
+A rapid, high-pressure drill designed for candidates with interviews scheduled today or tomorrow:
+- ⏱️ **Active 30-Minute Countdown HUD**: Enforces real-time composure and concise answer delivery.
+- 🎯 **Rapid Question Progression**: 6 focused questions addressing key technical fundamentals, architectural decisions, and behavioral challenges.
+- 📋 **Instant Multi-Category Scorecard**: Delivers comprehensive feedback immediately upon round completion.
 
-### 5. 6-Stage Progressive Ladder
-- 🟢 **Level 1**: Easy (Foundations & Icebreakers)
-- 🟡 **Level 2**: Moderate (Core Technical & Behavioral)
-- 🟠 **Level 3**: Moderate / Advanced (Complex Scenarios & Architecture)
-- 🔴 **Level 4**: Hard (Cross-domain & In-depth Problem Solving)
-- 🟣 **Level 5**: Very Hard (Stress Testing, Edge Cases & Executive Decision-Making)
-- 🏆 **Level 6**: Final Full Interview Simulation (Complete realistic panel simulation with real-world pressure)
+---
 
-### 6. Analytics & Personal Interview Memory
-- 📊 **Interview Readiness Score**: Holistic index measuring candidate preparedness.
-- ⏱️ **Granular Metrics**: Communication pace, pause patterns, technical depth, role alignment, and question completeness.
-- 🧠 **Personal Interview Memory**: Tracks recurring weaknesses across sessions and dynamically adapts future questions to verify improvement.
-- 📼 **Detailed Replays**: Session transcripts with time-stamped moments of strength and weakness.
+## 🎙️ Live Voice-to-Voice AI Engine
 
-### 7. Career Artifacts & Verification
-- 📑 **Readiness Reports**: Downloadable PDF reports detailing progress, mistakes, and recommendations.
+- 🗣️ **Real-Time Spoken Dialogue**: Interviewers speak each question aloud using natural browser speech synthesis. Candidates reply verbally using their microphone.
+- 🎧 **Adaptive Speech Recognition**: Continuous speech-to-text accurately transcribes candidate answers in real-time, submitting automatically when the candidate finishes speaking.
+- 🌐 **Tri-Language Support**: Practice fluently in **English**, **Hindi**, or **Hinglish** (hybrid technical dialogue) to match real regional interview norms.
+- 🔄 **Dynamic Contextual Follow-Ups**: The AI interviewer challenges vague or incomplete answers, requests concrete examples, and explores candidate reasoning.
+
+---
+
+## 👥 Multi-Persona Interview Panels
+
+Real hiring decisions are rarely made by one person. AscendCareer simulates authentic multi-interviewer panel dynamics:
+
+| Persona | Focus Area | Questioning Style |
+| :--- | :--- | :--- |
+| 🤝 **HR Specialist** | Cultural fit, behavioral scenarios, communication, career trajectory | Empathetic, structured, STAR-method oriented |
+| 💻 **Technical Architect** | Code quality, algorithmic complexity, system architecture, edge cases | Rigorous, analytical, code-level precision |
+| 👔 **Engineering Manager** | Project ownership, team collaboration, leadership, trade-offs | Outcome-focused, pragmatic, delivery-oriented |
+| 🎯 **Panel Lead** | Cross-examination, contradictory claims resolution, high-level alignment | Executive, probing, big-picture reasoning |
+
+---
+
+## 🪜 6-Stage Progressive Ladder
+
+```
+[Round 1: Foundations & Icebreakers]
+                ↓
+[Round 2: Core Technical & Role Competencies]
+                ↓
+[Round 3: Project Architecture & Root-Cause Reasoning]
+                ↓
+[Round 4: Cross-Domain Problem Solving]
+                ↓
+[Round 5: Executive Stress Testing & Trade-Offs]
+                ↓
+[Round 6: Final Full Panel Simulation]
+```
+
+1. 🟢 **Round 1 — Foundations & Icebreakers**: Introductions, foundational role concepts, and communication baseline.
+2. 🟡 **Round 2 — Core Technical Competencies**: Key technologies, design patterns, and standard operational procedures.
+3. 🟠 **Round 3 — Project Architecture & Dissection**: Deep-dive into technical trade-offs, scalability challenges, and root-cause debugging.
+4. 🔴 **Round 4 — Cross-Domain Problem Solving**: Handling conflicting constraints, system integrations, and complex business logic.
+5. 🟣 **Round 5 — Executive Stress Testing**: Pressure scenarios, architectural dilemmas, and high-impact decision-making.
+6. 🏆 **Round 6 — Final Full Panel Simulation**: Complete, unassisted panel examination synthesizing all competencies.
+
+---
+
+## 📊 Evaluation & Performance Analytics
+
+Every spoken answer is evaluated across 5 key dimensions:
+- 🧠 **Technical Knowledge (0–100%)**: Depth of domain understanding, accuracy of terminology, and conceptual correctness.
+- 🧩 **Problem Solving & Architecture (0–100%)**: Structural clarity, edge-case anticipation, and trade-off justification.
+- 💬 **Communication & Clarity (0–100%)**: Concise articulation, logical answer structure, and professional tone.
+- 🤝 **Behavioral & Role Alignment (0–100%)**: Professional maturity, teamwork mindset, and cultural synergy.
+- ⏱️ **Delivery Pace & Composure (0–100%)**: Steady cadence, appropriate pauses, and confidence under pressure.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- 💻 **Current Implementation**:
-  - 🖥️ **Frontend & App Framework**: Streamlit
-  - 📑 **Document & PDF Processing**: ReportLab, PyPDF2 / pdfplumber, Pillow, NumPy
-  - ⚙️ **Modular Architecture**: Rule-based & heuristic resume analysis, versatile ATS-friendly layout engines, structured weak-verb database
-- 🚀 **Proposed Scaled Production Stack**:
-  - 🌐 **Frontend**: Next.js / React, Tailwind CSS, Web Audio API / WebRTC
-  - ⚡ **Backend / Services**: FastAPI / Python, Node.js
-  - 🎙️ **Speech & Audio**: Real-time STT / TTS pipelines, Whisper / Cloud Voice APIs
-  - 🧠 **AI Core**: Context-aware LLM orchestration with structured evaluation & memory retention
-  - 🗄️ **Database & Storage**: PostgreSQL / Vector DB for semantic memory & resume indexing
+- 🖥️ **Frontend & Application Framework**: Streamlit
+- 🎙️ **Voice & Audio Pipeline**: Web Speech API (`SpeechSynthesis` & `webkitSpeechRecognition`), Web Audio HUD
+- 🧠 **AI & Evaluation Core**: Google Gemini API, Context-Aware LLM Prompt Engineering, Multi-Persona Orchestration
+- 💾 **Data & Session Persistence**: File-backed JSON registry with multi-user workspace isolation and active session persistence
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License — see the LICENSE file for details.

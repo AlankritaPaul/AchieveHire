@@ -31,7 +31,7 @@ def render_job_interview_overview(on_proceed_callback=None):
         </h1>
         <p style="font-size:1.02rem; color:{t['text_secondary']}; max-width:720px; margin:0 auto 24px; line-height:1.65;">
             Experience a realistic conversational job interview tailored to your target position, target company,
-            and actual resume. Progress through six structured rounds with increasing panel seniority and depth.
+            and engineering domain. Progress through six structured rounds with increasing panel seniority and depth.
         </p>
     </div>
     """), unsafe_allow_html=True)
@@ -40,12 +40,11 @@ def render_job_interview_overview(on_proceed_callback=None):
         {"title": "Choose Job Role", "desc": "Select or write your target position", "icon": "🎯"},
         {"title": "Choose Company", "desc": "Select or write your target organization", "icon": "🏢"},
         {"title": "Choose Interview Language", "desc": "English, Hindi, or natural Indian Hinglish", "icon": "🗣️"},
-        {"title": "Show / Analyse Resume", "desc": "Interviewer reviews your real AchieveHire resume", "icon": "📄"},
         {"title": "Round 1 — Easy — 20 Minutes", "desc": "1 Interviewer — Starts strictly with 'Please introduce yourself'", "icon": "🟢"},
         {"title": "Performance & Improvement Report", "desc": "Question-by-question breakdown, criteria chart & recommendations", "icon": "📊"},
         {"title": "Round 2 — Moderate — 25 Minutes", "desc": "2 Interviewers — Role competencies & workflow execution", "icon": "🟢"},
         {"title": "Performance & Improvement Report", "desc": "Question-by-question breakdown, criteria chart & recommendations", "icon": "📊"},
-        {"title": "Round 3 — Moderate — 30 Minutes", "desc": "2 Interviewers — Resume project dissection & root-cause reasoning", "icon": "🟢"},
+        {"title": "Round 3 — Moderate — 30 Minutes", "desc": "2 Interviewers — Project architecture dissection & root-cause reasoning", "icon": "🟢"},
         {"title": "Performance & Improvement Report", "desc": "Question-by-question breakdown, criteria chart & recommendations", "icon": "📊"},
         {"title": "Round 4 — Hard — 35 Minutes", "desc": "3 Interviewers — High-stakes architecture, constraints & trade-offs", "icon": "🟡"},
         {"title": "Performance & Improvement Report", "desc": "Question-by-question breakdown, criteria chart & recommendations", "icon": "📊"},

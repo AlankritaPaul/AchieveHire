@@ -66,7 +66,7 @@ def generate_last_minute_panel(
                 title=f"Lead Technical Specialist, {clean_company}",
                 department="Core Platform Org",
                 avatar_emoji="👨‍🔬",
-                focus_area="Resume Project Dissection, Architecture Decisions, and Deep Follow-ups",
+                focus_area="Technical Project Dissection, Architecture Decisions, and Deep Follow-ups",
                 voice_gender="Male",
             ),
             LastMinutePanelMember(
