@@ -274,9 +274,13 @@ def render_interactive_voice_studio(
     theme_key: str = "light",
 ):
     """
-    Renders an uninterrupted, hands-free conversational voice studio inside the interview room.
-    Eliminates silent freezing by managing the continuous turn-taking loop directly in the browser
-    connected to the local Voice Bridge and Ollama/AI engine.
+    Renders an authentic, hands-free conversational voice room.
+    Features:
+    - Real-world live interview simulation: QUESTIONS ARE SPOKEN ALOUD (NO WRITTEN QUESTION CARD).
+    - Clear, understandable, natural interviewer voice pacing (0.86x natural speed, 1.0 pitch).
+    - Speech pause protection: thoughtful pauses are never cut off prematurely (6s buffer + manual finish button).
+    - Complete closing exchange: both parties conclude gracefully before viewing the scorecard report.
+    - Direct, reliable routing to the detailed Performance Report upon round completion.
     """
     is_dark = theme_key == "dark"
     bg_card = "#1E293B" if is_dark else "#FFFFFF"
@@ -304,34 +308,48 @@ def render_interactive_voice_studio(
             .studio-container {{
                 background: {bg_card};
                 border: 1.5px solid {border_color};
-                border-radius: 16px;
-                padding: 20px;
+                border-radius: 18px;
+                padding: 22px;
                 display: flex;
                 flex-direction: column;
-                gap: 16px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+                gap: 18px;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.06);
             }}
             .panel-header {{
                 display: flex;
                 align-items: center;
-                gap: 14px;
-                padding-bottom: 12px;
+                gap: 16px;
+                padding-bottom: 14px;
                 border-bottom: 1px solid {border_color};
             }}
             .panel-avatar {{
-                width: 58px;
-                height: 58px;
+                width: 64px;
+                height: 64px;
                 border-radius: 50%;
                 background: rgba(79, 70, 229, 0.12);
-                border: 2px solid {accent_color};
+                border: 2.5px solid {accent_color};
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 2rem;
+                font-size: 2.3rem;
                 flex-shrink: 0;
             }}
-            .panel-meta h4 {{ font-size: 1.15rem; font-weight: 800; color: {text_main}; margin-bottom: 2px; }}
-            .panel-meta p {{ font-size: 0.85rem; color: {text_muted}; }}
+            .panel-meta h4 {{ font-size: 1.2rem; font-weight: 800; color: {text_main}; margin-bottom: 3px; }}
+            .panel-meta p {{ font-size: 0.88rem; color: {text_muted}; }}
+            .header-right {{
+                margin-left: auto;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 6px;
+            }}
+            .q-counter-badge {{
+                font-size: 0.78rem;
+                font-weight: 800;
+                color: {accent_color};
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }}
             .status-pill {{
                 display: inline-flex;
                 align-items: center;
@@ -344,7 +362,6 @@ def render_interactive_voice_studio(
                 background: {bg_sub};
                 border: 1px solid {border_color};
                 color: {accent_color};
-                margin-left: auto;
             }}
             .status-dot {{
                 width: 10px;
@@ -362,101 +379,138 @@ def render_interactive_voice_studio(
                 box-shadow: 0 0 10px #EF4444;
                 animation: pulse 1s infinite;
             }}
+            .status-dot.paused {{
+                background: #F59E0B;
+                box-shadow: 0 0 10px #F59E0B;
+            }}
             @keyframes pulse {{
                 0% {{ opacity: 1; transform: scale(1); }}
                 50% {{ opacity: 0.5; transform: scale(1.2); }}
                 100% {{ opacity: 1; transform: scale(1); }}
             }}
-            .question-box {{
+            .call-stage {{
                 background: {bg_sub};
                 border: 1px solid {border_color};
-                border-left: 4px solid {accent_color};
-                border-radius: 12px;
-                padding: 14px 18px;
+                border-radius: 14px;
+                padding: 24px 20px;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                min-height: 140px;
             }}
-            .question-label {{
-                font-size: 0.75rem;
-                font-weight: 800;
-                color: {accent_color};
-                text-transform: uppercase;
-                margin-bottom: 4px;
-            }}
-            .question-text {{
+            .stage-caption {{
                 font-size: 1.05rem;
-                font-style: italic;
-                line-height: 1.5;
+                font-weight: 700;
                 color: {text_main};
+                letter-spacing: -0.01em;
+            }}
+            .stage-hint {{
+                font-size: 0.85rem;
+                color: {text_muted};
+                line-height: 1.5;
+                max-width: 520px;
+            }}
+            .wave-canvas {{
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                padding: 0 12px;
+                margin-top: 4px;
+            }}
+            .wave-bar {{
+                width: 5px;
+                height: 8px;
+                background: {accent_color};
+                border-radius: 4px;
+                transition: height 0.12s ease;
             }}
             .transcript-box {{
                 background: {bg_sub};
                 border: 1px dashed {border_color};
                 border-radius: 12px;
-                padding: 14px 18px;
-                min-height: 80px;
+                padding: 12px 16px;
+                min-height: 64px;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
             }}
             .transcript-label {{
-                font-size: 0.72rem;
-                font-weight: 700;
+                font-size: 0.70rem;
+                font-weight: 800;
                 color: {text_muted};
                 text-transform: uppercase;
                 margin-bottom: 4px;
+                letter-spacing: 0.05em;
             }}
             .transcript-content {{
-                font-size: 0.95rem;
+                font-size: 0.92rem;
                 color: {text_main};
                 line-height: 1.45;
             }}
             .controls-row {{
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                flex-wrap: wrap;
+                gap: 12px;
             }}
             .btn-action {{
                 background: {accent_color};
                 color: #FFFFFF;
                 border: none;
                 border-radius: 10px;
-                padding: 10px 20px;
+                padding: 11px 22px;
                 font-size: 0.95rem;
                 font-weight: 700;
                 cursor: pointer;
-                display: flex;
+                display: inline-flex;
                 align-items: center;
                 gap: 8px;
                 transition: all 0.2s;
             }}
             .btn-action:hover {{ opacity: 0.92; transform: translateY(-1px); }}
+            .btn-success {{
+                background: #10B981 !important;
+            }}
             .btn-secondary {{
                 background: {bg_sub};
                 color: {text_main};
                 border: 1px solid {border_color};
             }}
             .btn-secondary:hover {{ background: rgba(79, 70, 229, 0.08); }}
-            .wave-canvas {{
-                height: 36px;
-                flex-grow: 1;
-                border-radius: 6px;
+            .speed-control {{
+                margin-left: auto;
                 display: flex;
                 align-items: center;
-                gap: 3px;
-                padding: 0 8px;
+                gap: 6px;
+                font-size: 0.78rem;
+                color: {text_muted};
             }}
-            .wave-bar {{
-                width: 4px;
-                height: 6px;
+            .speed-btn {{
+                background: transparent;
+                border: 1px solid {border_color};
+                border-radius: 6px;
+                padding: 3px 8px;
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: {text_muted};
+                cursor: pointer;
+            }}
+            .speed-btn.active {{
                 background: {accent_color};
-                border-radius: 4px;
-                transition: height 0.1s ease;
+                color: #FFF;
+                border-color: {accent_color};
             }}
             .completed-banner {{
                 text-align: center;
-                padding: 24px 16px;
+                padding: 28px 16px;
             }}
-            .completed-banner h3 {{ font-size: 1.4rem; font-weight: 800; color: #10B981; margin-bottom: 8px; }}
-            .completed-banner p {{ font-size: 0.95rem; color: {text_muted}; margin-bottom: 18px; }}
+            .completed-banner h3 {{ font-size: 1.6rem; font-weight: 800; color: #10B981; margin-bottom: 8px; }}
+            .completed-banner p {{ font-size: 0.95rem; color: {text_muted}; margin-bottom: 18px; line-height: 1.6; max-width: 580px; margin-left: auto; margin-right: auto; }}
         </style>
     </head>
     <body>
@@ -467,20 +521,31 @@ def render_interactive_voice_studio(
                     <h4 id="interviewer-name-display">{interviewer_name}</h4>
                     <p id="interviewer-title-display">{interviewer_title} · {company}</p>
                 </div>
-                <div class="status-pill" id="status-pill">
-                    <div class="status-dot" id="status-dot"></div>
-                    <span id="status-text">Click "Start Spoken Interview"</span>
+                <div class="header-right">
+                    <div class="q-counter-badge" id="q-counter">Question {current_question_index + 1} of {total_questions}</div>
+                    <div class="status-pill" id="status-pill">
+                        <div class="status-dot" id="status-dot"></div>
+                        <span id="status-text">Click "Start Spoken Interview"</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="question-box" id="question-box">
-                <div class="question-label" id="q-counter">Question {current_question_index + 1} of {total_questions}</div>
-                <div class="question-text" id="question-text-display">"{initial_question}"</div>
+            <div class="call-stage" id="call-stage">
+                <div class="stage-caption" id="stage-caption">Live Spoken Interview Room</div>
+                <div class="stage-hint" id="stage-hint">
+                    In this authentic interview session, questions are asked verbally by the interviewer. Listen carefully, speak at your natural pace, and pause to structure your thoughts whenever needed.
+                </div>
+                <div class="wave-canvas" id="waveform">
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                </div>
             </div>
 
             <div class="transcript-box">
-                <div class="transcript-label">Live Spoken Transcript (Auto-detected from microphone)</div>
-                <div class="transcript-content" id="transcript-display"><em>Waiting to start... Click the button below to join the voice room.</em></div>
+                <div class="transcript-label">Your Live Spoken Words (Microphone Audio Monitor)</div>
+                <div class="transcript-content" id="transcript-display"><em>Waiting to start... Click "Start Spoken Interview" below.</em></div>
             </div>
 
             <div class="controls-row" id="controls-row">
@@ -488,15 +553,16 @@ def render_interactive_voice_studio(
                     🎙️ Start Spoken Interview
                 </button>
                 <button class="btn-action btn-secondary" id="btn-repeat" onclick="repeatCurrentQuestion()" style="display:none;">
-                    🔁 Repeat Question
+                    🔁 Please Repeat Question
                 </button>
-                <button class="btn-action btn-secondary" id="btn-manual-done" onclick="submitCurrentAnswerImmediately()" style="display:none;">
-                    Done Speaking ➔
+                <button class="btn-action btn-success" id="btn-manual-done" onclick="submitCurrentAnswerImmediately()" style="display:none;">
+                    ✅ I Have Finished My Answer ➔
                 </button>
-                <div class="wave-canvas" id="waveform">
-                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-                    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="speed-control">
+                    <span>Voice Speed:</span>
+                    <button class="speed-btn" id="spd-slow" onclick="setSpeechRate(0.80)">0.8x Slow</button>
+                    <button class="speed-btn active" id="spd-norm" onclick="setSpeechRate(0.86)">0.86x Natural</button>
+                    <button class="speed-btn" id="spd-fast" onclick="setSpeechRate(0.95)">0.95x</button>
                 </div>
             </div>
         </div>
@@ -512,19 +578,22 @@ def render_interactive_voice_studio(
             let currentQuestionIdx = {current_question_index};
             let totalQuestions = {total_questions};
 
+            let speechRate = 0.86;
             let isSessionActive = false;
             let isInterviewerSpeaking = false;
             let isUserSpeaking = false;
             let currentTranscript = "";
             let silenceTimer = null;
+            let pauseHintTimer = null;
             let recognition = null;
             let synth = window.speechSynthesis || null;
 
             // DOM Elements
             const statusDot = document.getElementById('status-dot');
             const statusText = document.getElementById('status-text');
+            const stageCaption = document.getElementById('stage-caption');
+            const stageHint = document.getElementById('stage-hint');
             const transcriptDisplay = document.getElementById('transcript-display');
-            const qTextDisplay = document.getElementById('question-text-display');
             const qCounter = document.getElementById('q-counter');
             const btnMain = document.getElementById('btn-main-action');
             const btnRepeat = document.getElementById('btn-repeat');
@@ -533,6 +602,38 @@ def render_interactive_voice_studio(
             const interviewerNameDisplay = document.getElementById('interviewer-name-display');
             const interviewerTitleDisplay = document.getElementById('interviewer-title-display');
             const waveBars = document.querySelectorAll('.wave-bar');
+
+            function setSpeechRate(rate) {{
+                speechRate = rate;
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                if (rate === 0.80) document.getElementById('spd-slow').classList.add('active');
+                else if (rate === 0.86) document.getElementById('spd-norm').classList.add('active');
+                else if (rate === 0.95) document.getElementById('spd-fast').classList.add('active');
+            }}
+
+            function getClearVoice(gender, lang) {{
+                if (!synth) return null;
+                const voices = synth.getVoices();
+                if (!voices || voices.length === 0) return null;
+
+                const isFemale = gender.toLowerCase().includes('female');
+                const priorityNames = isFemale 
+                    ? ["Google US English", "Google UK English Female", "Microsoft Zira", "Jenny", "Aria", "Natural"]
+                    : ["Google UK English Male", "Microsoft David", "Guy", "Natural"];
+
+                for (const name of priorityNames) {{
+                    const found = voices.find(v => v.name.includes(name));
+                    if (found) return found;
+                }}
+
+                const byLangAndGender = voices.find(v => v.lang.startsWith(lang.substring(0, 2)) && 
+                    (isFemale ? (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira'))
+                              : (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david'))));
+                if (byLangAndGender) return byLangAndGender;
+
+                const anyLang = voices.find(v => v.lang.startsWith(lang.substring(0, 2)));
+                return anyLang || voices[0];
+            }}
 
             // Set up Speech Recognition
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -543,10 +644,13 @@ def render_interactive_voice_studio(
                 recognition.lang = STT_LANG;
 
                 recognition.onstart = function() {{
+                    if (isInterviewerSpeaking) return;
                     isUserSpeaking = true;
                     statusDot.className = 'status-dot listening';
-                    statusText.innerText = '🔴 Listening... (Speak your answer)';
-                    animateWaveform(true);
+                    statusText.innerText = '🔴 Mic Active (Take your time, speak slowly)';
+                    stageCaption.innerText = '🔴 Listening to Your Answer';
+                    stageHint.innerText = 'Speak at your natural pace. Thoughtful pauses are completely welcome and will not cut you off.';
+                    animateWaveform(true, '#EF4444');
                 }};
 
                 recognition.onresult = function(event) {{
@@ -566,12 +670,26 @@ def render_interactive_voice_studio(
                         btnManualDone.style.display = 'inline-flex';
                     }}
 
-                    // Reset silence timer: automatically submit 1.5s after user stops speaking
+                    // Clear pause hint timer
+                    if (pauseHintTimer) clearTimeout(pauseHintTimer);
+                    statusDot.className = 'status-dot listening';
+                    statusText.innerText = '🔴 Listening to you...';
+
+                    // Show thoughtful pause indicator after 2.5s of silence
+                    pauseHintTimer = setTimeout(() => {{
+                        if (isUserSpeaking && !isInterviewerSpeaking) {{
+                            statusDot.className = 'status-dot paused';
+                            statusText.innerText = '⏸️ Paused (thinking...) · Take your time';
+                            stageHint.innerText = 'Take your time to structure your thoughts. Continue speaking whenever you are ready, or click "Finished My Answer".';
+                        }}
+                    }}, 2500);
+
+                    // Generous 6-second silence buffer before auto-submitting
                     if (fullText.length > 5) {{
                         if (silenceTimer) clearTimeout(silenceTimer);
                         silenceTimer = setTimeout(() => {{
                             submitCurrentAnswerImmediately();
-                        }}, 1500);
+                        }}, 6000);
                     }}
                 }};
 
@@ -585,20 +703,21 @@ def render_interactive_voice_studio(
                 recognition.onend = function() {{
                     isUserSpeaking = false;
                     animateWaveform(false);
-                    // If session active and not speaking, restart recognition
+                    // Seamless restart while candidate turn is active
                     if (isSessionActive && !isInterviewerSpeaking) {{
                         try {{ recognition.start(); }} catch(e) {{}}
                     }}
                 }};
             }}
 
-            function animateWaveform(active) {{
-                waveBars.forEach((bar, idx) => {{
+            function animateWaveform(active, color = '{accent_color}') {{
+                waveBars.forEach((bar) => {{
+                    bar.style.background = color;
                     if (active) {{
-                        const h = 8 + Math.random() * 26;
+                        const h = 8 + Math.random() * 28;
                         bar.style.height = h + 'px';
                     }} else {{
-                        bar.style.height = '6px';
+                        bar.style.height = '8px';
                     }}
                 }});
             }}
@@ -610,7 +729,7 @@ def render_interactive_voice_studio(
                     btnMain.className = 'btn-action btn-secondary';
                     btnRepeat.style.display = 'inline-flex';
 
-                    // Speak the first question aloud
+                    // Speak first question
                     speakInterviewerText(currentQuestionText, () => {{
                         startListening();
                     }});
@@ -622,6 +741,8 @@ def render_interactive_voice_studio(
                     if (synth) synth.cancel();
                     statusDot.className = 'status-dot';
                     statusText.innerText = 'Paused';
+                    stageCaption.innerText = 'Interview Paused';
+                    stageHint.innerText = 'Click "Resume Interview" when you are ready to continue.';
                 }}
             }}
 
@@ -634,28 +755,30 @@ def render_interactive_voice_studio(
                 stopListening();
                 isInterviewerSpeaking = true;
                 statusDot.className = 'status-dot active';
-                statusText.innerText = '🎙️ Interviewer Speaking... (Listen)';
+                statusText.innerText = '🎙️ Interviewer Speaking... (Listen attentively)';
+                stageCaption.innerText = '🎙️ Interviewer Asking Question';
+                stageHint.innerText = 'Please listen carefully. As in an actual interview, questions are spoken verbally without written prompts.';
+                animateWaveform(true, '{accent_color}');
 
                 try {{ synth.cancel(); synth.resume(); }} catch(e) {{}}
 
                 const utterance = new SpeechSynthesisUtterance(textToSpeak);
-                utterance.rate = 0.95;
-                utterance.pitch = currentInterviewerGender.includes('male') ? 1.0 : 1.15;
+                utterance.rate = speechRate;
+                utterance.pitch = 1.0;
                 utterance.lang = LANG_CODE;
 
-                const voices = synth.getVoices();
-                if (voices.length > 0) {{
-                    const chosen = voices.find(v => v.lang.includes(LANG_CODE.substring(0,2))) || voices[0];
-                    if (chosen) utterance.voice = chosen;
-                }}
+                const chosen = getClearVoice(currentInterviewerGender, LANG_CODE);
+                if (chosen) utterance.voice = chosen;
 
                 utterance.onend = function() {{
                     isInterviewerSpeaking = false;
+                    animateWaveform(false);
                     if (onFinishCallback) onFinishCallback();
                 }};
 
                 utterance.onerror = function() {{
                     isInterviewerSpeaking = false;
+                    animateWaveform(false);
                     if (onFinishCallback) onFinishCallback();
                 }};
 
@@ -665,7 +788,7 @@ def render_interactive_voice_studio(
             function startListening() {{
                 if (!isSessionActive || isInterviewerSpeaking) return;
                 currentTranscript = "";
-                transcriptDisplay.innerHTML = '<em>Listening... Speak your answer clearly into your microphone.</em>';
+                transcriptDisplay.innerHTML = '<em>Listening... Speak slowly and clearly. Thoughtful pauses will not cut you off.</em>';
                 if (recognition) {{
                     try {{ recognition.start(); }} catch(e) {{}}
                 }}
@@ -673,6 +796,7 @@ def render_interactive_voice_studio(
 
             function stopListening() {{
                 if (silenceTimer) clearTimeout(silenceTimer);
+                if (pauseHintTimer) clearTimeout(pauseHintTimer);
                 if (recognition) {{
                     try {{ recognition.stop(); }} catch(e) {{}}
                 }}
@@ -692,6 +816,8 @@ def render_interactive_voice_studio(
 
                 statusDot.className = 'status-dot';
                 statusText.innerText = '⏳ Processing answer...';
+                stageCaption.innerText = '⏳ Evaluating Response';
+                stageHint.innerText = 'The interviewer panel is reviewing your answer across technical depth, clarity, and relevance.';
 
                 const answerToSend = currentTranscript.trim() || "Candidate spoke response.";
 
@@ -708,15 +834,14 @@ def render_interactive_voice_studio(
                     const data = await resp.json();
 
                     if (data.is_completed) {{
-                        renderCompletionView(data.reaction);
+                        renderCompletionView(data.closing_speech || data.reaction, data.round_num, data.user_id);
                         return;
                     }}
 
-                    // Update question & interviewer
+                    // Advance to next question
                     currentQuestionIdx = data.question_index;
                     currentQuestionText = data.next_question;
                     qCounter.innerText = 'Question ' + (currentQuestionIdx + 1) + ' of ' + totalQuestions;
-                    qTextDisplay.innerText = '"' + data.next_question + '"';
 
                     if (data.interviewer_name) {{
                         interviewerNameDisplay.innerText = data.interviewer_name;
@@ -737,27 +862,37 @@ def render_interactive_voice_studio(
                 }}
             }}
 
-            function renderCompletionView(finalReaction) {{
+            function renderCompletionView(closingSpeech, roundNum, userId) {{
                 stopListening();
                 isSessionActive = false;
 
-                const root = document.getElementById('studio-root');
-                root.innerHTML = `
-                    <div class="completed-banner">
-                        <div style="font-size:3.5rem; margin-bottom:12px;">🏆</div>
-                        <h3>Interview Round Completed!</h3>
-                        <p style="font-style:italic; margin-bottom:16px;">"${{finalReaction || "Thank you for your time. Your responses have been thoroughly evaluated."}}"</p>
-                        <p>All questions have been evaluated. Your detailed performance scorecard and actionable improvement report are ready.</p>
-                        <button class="btn-action" style="margin: 0 auto;" onclick="window.parent.location.reload()">
-                            📊 View Performance Report ➔
-                        </button>
-                    </div>
-                `;
+                // First: Interviewer speaks closing thank you aloud
+                statusDot.className = 'status-dot active';
+                statusText.innerText = '🎙️ Interviewer concluding session...';
+                stageCaption.innerText = '🤝 Concluding Interview';
+                stageHint.innerText = 'The interviewer is sharing closing remarks.';
 
-                speakInterviewerText(finalReaction || "Thank you. That completes all questions for this round. Your report is ready.");
+                speakInterviewerText(closingSpeech, () => {{
+                    // After interviewer finishes speaking closing speech: Show congratulations and Report Button
+                    const root = document.getElementById('studio-root');
+                    const targetReportUrl = window.parent.location.origin + window.parent.location.pathname + 
+                        '?screen=interview_job&job_view=report&round=' + (roundNum || 1) + '&uid=' + (userId || '');
+
+                    root.innerHTML = `
+                        <div class="completed-banner">
+                            <div style="font-size:3.5rem; margin-bottom:12px;">🏆</div>
+                            <h3>Well Done! Round ${{roundNum || 1}} Completed</h3>
+                            <p style="font-style:italic; margin-bottom:16px;">"${{closingSpeech}}"</p>
+                            <p>Thank you for participating! Your comprehensive performance evaluation, scoring across all 9 competencies, and tailored improvement recommendations are ready.</p>
+                            <button class="btn-action" style="margin: 20px auto 0;" onclick="window.parent.location.href='${{targetReportUrl}}'">
+                                📊 View Your Performance & Scorecard Report ➔
+                            </button>
+                        </div>
+                    `;
+                }});
             }}
 
-            // Pre-load voices
+            // Pre-load voices cleanly
             if (synth && synth.onvoiceschanged !== undefined) {{
                 synth.onvoiceschanged = () => {{}};
             }}

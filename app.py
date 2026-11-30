@@ -37,7 +37,9 @@ def main():
                 set_active_user(restored_user)
 
     # ── Session state defaults ────────────────────────────────────────────────
-    if "ac_screen" not in st.session_state:
+    if "screen" in st.query_params and st.query_params.get("screen"):
+        st.session_state["ac_screen"] = st.query_params.get("screen")
+    elif "ac_screen" not in st.session_state:
         st.session_state["ac_screen"] = "landing"   # Start on landing screen
 
     if "ac_theme" not in st.session_state:

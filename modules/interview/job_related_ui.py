@@ -68,6 +68,14 @@ def render_job_related_interview():
     render_navigation_drawer(t)
     render_top_nav_bar(t, title="Interview › Job Related Interview")
 
+    if "job_view" in st.query_params and st.query_params.get("job_view"):
+        st.session_state["job_view_mode"] = st.query_params.get("job_view")
+    if "round" in st.query_params and st.query_params.get("round"):
+        try:
+            st.session_state["job_report_round"] = int(st.query_params.get("round"))
+        except Exception:
+            pass
+
     view_mode = st.session_state.get("job_view_mode", "overview")
 
     if view_mode == "overview":

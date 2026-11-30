@@ -257,28 +257,53 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
             # Check if all questions completed
             if next_idx >= len(questions):
                 sess["is_completed"] = True
-                # Finalize round in persistent storage
-                from modules.interview.job_related.session_ui import _finalize_round
-                try:
-                    elapsed = int(time.time() - sess["start_time"])
-                    _finalize_round(
-                        round_num=sess["round_num"],
-                        user_id=sess["user_id"],
-                        elapsed_sec=elapsed,
-                        role=role,
-                        company=company,
-                        lang=lang,
+
+                # Authentic closing speech
+                if "hindi" in lang.lower():
+                    closing = (
+                        f"{reaction} ... आज के इस इंटरव्यू राउंड के लिए आपका बहुत-बहुत धन्यवाद। "
+                        f"हमारे पूरे पैनल ने आपके सभी जवाबों का मूल्यांकन कर लिया है। आपकी विस्तृत परफॉर्मेंस रिपोर्ट अब तैयार है।"
                     )
+                elif "hinglish" in lang.lower():
+                    closing = (
+                        f"{reaction} ... Thank you so much aaj ke is interview session ke liye. "
+                        f"Hamare panel ne aapke sabhi responses evaluate kar liye hain, aur aapka scorecard report ab ready hai."
+                    )
+                else:
+                    closing = (
+                        f"{reaction} ... Thank you very much for your time and participation today. "
+                        f"That concludes all questions for this round. Our panel has completed your evaluation, and your comprehensive performance report is now ready."
+                    )
+
+                # Persist round evaluation directly to disk
+                try:
+                    from modules.interview.job_related.evaluator import generate_round_evaluation
+                    from modules.interview.job_related.storage import save_round_evaluation
+                    
+                    elapsed = max(60, int(time.time() - sess["start_time"]))
+                    round_eval = generate_round_evaluation(
+                        round_num=sess["round_num"],
+                        questions=sess["questions"],
+                        actual_time_sec=elapsed,
+                        job_role=role,
+                        company=company,
+                        language=lang,
+                    )
+                    save_round_evaluation(sess["user_id"], sess["round_num"], round_eval)
+                    logger.info(f"Saved completed evaluation for user {sess['user_id']} round {sess['round_num']}")
                 except Exception as ex:
-                    logger.warning(f"Finalize round failed: {ex}")
+                    logger.error(f"Error saving round evaluation: {ex}")
 
                 self._set_cors_headers(200)
                 self.wfile.write(json.dumps({
                     "is_completed": True,
+                    "closing_speech": closing,
                     "reaction": reaction,
                     "next_question": None,
                     "question_index": next_idx,
                     "total_questions": len(questions),
+                    "round_num": sess["round_num"],
+                    "user_id": sess["user_id"],
                 }).encode("utf-8"))
                 return
 
