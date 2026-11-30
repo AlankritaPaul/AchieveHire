@@ -29,6 +29,11 @@ from modules.interview.job_related.storage import (
 from modules.interview.job_related.audio_ui import (
     render_voice_synthesis_player,
     render_voice_recognition_widget,
+    render_interactive_voice_studio,
+)
+from modules.interview.voice_bridge import (
+    ensure_voice_bridge_running,
+    register_interview_session,
 )
 
 
@@ -76,6 +81,13 @@ def render_job_live_interview_session(round_num: int):
     role = session.get("target_role", "Software Engineer")
     company = session.get("target_company", "Google")
     lang = session.get("language", "English")
+
+    if st.query_params.get("job_view") == "report":
+        report_round = int(st.query_params.get("round", round_num))
+        st.query_params.clear()
+        st.session_state["job_view_mode"] = "report"
+        st.session_state["job_report_round"] = report_round
+        st.rerun()
 
     if "job_live_state" not in st.session_state or st.session_state.get("job_active_round_num") != round_num:
         _init_live_round_state(round_num, user_id)
@@ -170,114 +182,62 @@ def render_job_live_interview_session(round_num: int):
     </div>
     """), unsafe_allow_html=True)
 
-    # Main Canvas: Left Panel (Interviewer & Speech), Right Panel (Transcript & Answer)
-    col_panel, col_candidate = st.columns([45, 55], gap="large")
+    # Register with fast Voice Bridge for seamless, hands-free turn taking
+    session_id = f"job_{user_id}_{round_num}"
+    port = ensure_voice_bridge_running()
+    register_interview_session(
+        session_id=session_id,
+        user_id=user_id,
+        round_num=round_num,
+        mode="job_related",
+        target_role=role,
+        target_company=company,
+        language=lang,
+        questions=state.questions_list,
+        panel_members=state.panel_members,
+    )
 
-    with col_panel:
-        st.markdown(clean_html(f"""
-        <div style="background:{t['surface']}; border:1px solid {t['border']}; border-radius:16px; padding:22px; box-shadow:{t['card_shadow']}; text-align:center;">
-            <div style="width:84px; height:84px; border-radius:50%; background:{t['accent_soft']}; border:2.5px solid {t['accent']}; display:flex; align-items:center; justify-content:center; font-size:2.6rem; margin: 0 auto 12px;">
-                {active_panelist.avatar_emoji}
-            </div>
-            <h3 style="font-size:1.25rem; font-weight:800; color:{t['text_primary']}; margin:0 0 4px;">
-                {active_panelist.name}
-            </h3>
-            <div style="font-size:0.86rem; font-weight:600; color:{t['accent']}; margin-bottom:6px;">
-                {active_panelist.title} · {company}
-            </div>
-            
-            <div id="job-interviewer-status-text" style="background:{t['surface2']}; border:1px solid {t['border']}; border-radius:30px; padding:8px 16px; font-size:0.88rem; font-weight:700; color:{t['accent']}; display:inline-block; margin-bottom:12px;">
-                🎙️ Interviewer Speaking... (Listen Carefully)
-            </div>
-        </div>
-        """), unsafe_allow_html=True)
+    initial_q_text = state.questions_list[curr_idx].question_text
+    render_interactive_voice_studio(
+        session_id=session_id,
+        bridge_port=port,
+        initial_question=initial_q_text,
+        interviewer_name=active_panelist.name,
+        interviewer_title=active_panelist.title,
+        interviewer_avatar=active_panelist.avatar_emoji,
+        interviewer_gender=active_panelist.voice_gender,
+        company=company,
+        language=lang,
+        total_questions=total_q,
+        current_question_index=curr_idx,
+        theme_key=theme_key,
+    )
 
-        speech_text = st.session_state.get("job_current_speech_text", current_q.question_text)
-
-        st.markdown(clean_html(f"""
-        <div style="background:{t['surface2']}; border:1.5px solid {t['accent']}; border-radius:12px; padding:14px 18px; margin-top:10px; text-align:left;">
-            <div style="font-weight:700; font-size:0.82rem; color:{t['accent']}; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.04em;">
-                🎙️ Live Interviewer Question &amp; Reaction:
-            </div>
-            <div style="font-size:0.98rem; font-style:italic; color:{t['text_primary']}; line-height:1.5;">
-                "{speech_text}"
-            </div>
-        </div>
-        """), unsafe_allow_html=True)
-
-        render_voice_synthesis_player(
-            text_to_speak=speech_text,
-            language=lang,
-            interviewer_gender=active_panelist.voice_gender,
-            key=f"tts_q_{curr_idx}_{len(speech_text)}",
-        )
-
-    with col_candidate:
-        st.markdown(clean_html(f"""
-        <div style="margin-bottom:10px;">
-            <div style="font-weight:700; font-size:1.05rem; color:{t['text_primary']};">
-                Your Spoken Answer &amp; Live Transcript
-            </div>
-            <div style="font-size:0.82rem; color:{t['text_muted']};">
-                Speak into your microphone or type below. Answer auto-submits when you finish speaking.
-            </div>
-        </div>
-        """), unsafe_allow_html=True)
-
-        # Voice listener
-        render_voice_recognition_widget(prompt_key=f"stt_{curr_idx}", language=lang)
-
-        # Hidden fields for JS voice auto-submit
-        st.markdown("""
-        <style>
-        div[data-testid="stElementContainer"]:has(input[aria-label="hidden_ans"]),
-        div[data-testid="stTextInput"]:has(input[aria-label="hidden_ans"]),
-        div[data-testid="stElementContainer"]:has(input[aria-label="hidden_ans"]) + div[data-testid="stElementContainer"] {
-            position: absolute !important;
-            opacity: 0 !important;
-            width: 1px !important;
-            height: 1px !important;
-            overflow: hidden !important;
-            pointer-events: auto !important;
-            z-index: -9999 !important;
-            margin: 0px !important;
-            padding: 0px !important;
-        }
-        </style>
-        """, unsafe_allow_html=True)
-        hidden_ans = st.text_input("hidden_ans", key=f"hidden_ans_{curr_idx}", label_visibility="collapsed")
-        hidden_submit = st.button("hidden_submit", key=f"hidden_sub_{curr_idx}")
-
-        # Transparent visible Text Input & Submit Button
+    # Secondary / Manual Keyboard Response Option (if microphone is unavailable)
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+    with st.expander("⌨️ Optional: Manual Keyboard Response Mode (if microphone unavailable)", expanded=False):
         candidate_input = st.text_area(
-            "Your Answer (Auto-populates from Microphone):",
+            "Type your answer manually:",
             key=f"ans_input_{curr_idx}",
-            height=110,
-            placeholder="Speak into your microphone or type your response here...",
-            label_visibility="collapsed",
+            height=90,
+            placeholder="Type your response here...",
         )
-
-        submit_btn = st.button("🚀 Submit Answer & Next Question →", type="primary", use_container_width=True, key=f"btn_sub_{curr_idx}")
-
-        if submit_btn or hidden_submit:
-            ans_val = hidden_ans.strip() if hidden_ans.strip() else (candidate_input.strip() if candidate_input.strip() else "Candidate spoken response recorded.")
+        if st.button("🚀 Submit Typed Response →", key=f"btn_sub_manual_{curr_idx}", type="primary", use_container_width=True):
+            ans_val = candidate_input.strip() if candidate_input.strip() else "Candidate response recorded."
             evaluated_q = evaluate_candidate_answer(current_q, ans_val, lang, role, company)
             state.questions_list[curr_idx] = evaluated_q
             state.active_question_index += 1
-
-            if state.active_question_index < len(state.questions_list):
-                next_q = state.questions_list[state.active_question_index]
-                reaction = evaluated_q.reaction or "Good! Understood."
-                combined_speech = f"{reaction} ... {next_q.question_text}"
-                st.session_state["job_current_speech_text"] = combined_speech
+            if state.active_question_index >= len(state.questions_list):
+                _finalize_round(round_num, user_id, elapsed_sec, role, company, lang)
             st.rerun()
 
     # Session Exit Option
-    st.markdown("<div style='height:20px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
     with st.expander("⚠️ Session Emergency Exit", expanded=False):
         if st.button("Exit Interview Round", key="btn_exit_session_round"):
             del st.session_state["job_live_state"]
             st.session_state["job_view_mode"] = "setup"
+            st.rerun()
             st.rerun()
 
 
