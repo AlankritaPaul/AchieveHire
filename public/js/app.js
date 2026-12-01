@@ -558,29 +558,25 @@
                     <div class="ac-tagline-cursive">Achieve with Preparation</div>
 
                     <div class="ac-right-features-rail">
-                        <div class="ac-feature-oval-pill" data-nav="jr_overview" style="cursor:pointer;">
+                        <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">🎙️</span>
                             <span class="ac-feature-oval-text">Live Voice Panel Interviews</span>
                         </div>
-                        <div class="ac-feature-oval-pill" data-nav="jr_overview" style="cursor:pointer;">
+                        <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">🔄</span>
                             <span class="ac-feature-oval-text">6 Progressive Role Rounds</span>
                         </div>
-                        <div class="ac-feature-oval-pill" data-nav="spec_overview" style="cursor:pointer;">
+                        <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">🎯</span>
                             <span class="ac-feature-oval-text">17+ Specialized Tech Tracks</span>
                         </div>
-                        <div class="ac-feature-oval-pill" data-nav="lm_overview" style="cursor:pointer;">
+                        <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">⚡</span>
                             <span class="ac-feature-oval-text">30-Min Last-Minute Rehearsal</span>
                         </div>
-                        <div class="ac-feature-oval-pill" data-nav="faq" style="cursor:pointer;">
+                        <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">📊</span>
                             <span class="ac-feature-oval-text">9-Criteria Deep Diagnostics</span>
-                        </div>
-                        <div class="ac-feature-oval-pill" data-nav="faq" style="cursor:pointer;">
-                            <span class="ac-feature-oval-icon">🌐</span>
-                            <span class="ac-feature-oval-text">English · Hindi · Hinglish</span>
                         </div>
                     </div>
                 </section>
