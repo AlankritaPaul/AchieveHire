@@ -214,7 +214,9 @@
                     ctx.fillStyle = bgGrad;
                     ctx.fillRect(0, 0, W, H);
 
-                    const scale = Math.min(Math.max(W / 1280, 0.75), 1.20);
+                    const scale = W < 640
+                        ? Math.max(W / 920, 0.44)
+                        : Math.min(Math.max(W / 1280, 0.72), 1.20);
 
                     clouds.forEach((c) => {
                         c.x = (c.x + c.speed) % 1.25;
@@ -222,9 +224,11 @@
                         drawCloud(drawX, c.y * H, c.s * scale);
                     });
 
-                    // Realistic Rear-View Ladder Climbing Scene on Landing (matches localhost:8501)
-                    if (this.currentPage === 'landing' && W >= 860) {
-                        const sceneLeft = Math.max(28 * scale, W * 0.04);
+                    // Realistic Rear-View Ladder Climbing Scene on Landing (desktop & mobile)
+                    if (this.currentPage === 'landing') {
+                        ctx.save();
+                        ctx.globalAlpha = W < 640 ? 0.34 : 1.0;
+                        const sceneLeft = W < 640 ? 12 : Math.max(28 * scale, W * 0.04);
                         const ladderW = 42 * scale;
                         const ladderGap = 58 * scale;
                         const rungDist = 28 * scale;
@@ -496,6 +500,7 @@
                         ctx.bezierCurveTo(bodyX + 7 * pScale, headCenterY + 4 * pScale, bodyX - 7 * pScale, headCenterY + 4 * pScale, bodyX - 8.5 * pScale, headCenterY);
                         ctx.closePath();
                         ctx.fill();
+                        ctx.restore();
                         ctx.restore();
                     }
                 }
@@ -869,21 +874,23 @@
                 <section class="ac-principle-wrap">
                     <div class="ac-divider"></div>
                     <h2 class="ac-principle-title">💡 Core Principle</h2>
-                    <div class="ac-principle-sub">Built on clarity, honest preparation, and real-world readiness.</div>
+                    <div class="ac-principle-sub">The philosophy behind everything AchieveHire does.</div>
                     <div class="ac-principle-block">
-                        AchieveHire aims to bridge the gap between preparation and real-world professional opportunities.
-                        Behind every candidate is a person with a unique background, skill set, strengths, goals, and
-                        challenges. Interview preparation should recognise that individuality rather than treating every
-                        candidate the same. AchieveHire provides realistic practice, personalised guidance, honest
-                        feedback, and continuous improvement to help users understand their strengths, identify areas
-                        for growth, and present their genuine abilities with clarity. The platform is built around
-                        preparation rather than promises — it does not guarantee job selection, but helps users become
-                        better prepared for the opportunities they pursue.
+                        AchieveHire aims to bridge the gap between preparation and real-world professional interview
+                        opportunities. Behind every candidate is a person with a different journey, background,
+                        skill set, strengths, goals, and challenges. Interview preparation should recognise that
+                        individuality rather than treating every candidate the same. AchieveHire provides realistic
+                        practice, personalised guidance, honest feedback, and continuous improvement to help users
+                        understand their strengths, identify areas for growth, and present their genuine abilities
+                        with clarity. The platform is built around preparation rather than promises—it does not
+                        guarantee a job or selection, but helps users become better prepared for the opportunities
+                        they pursue. At the same time, AchieveHire respects user independence and privacy, keeping
+                        users in control of their information, professional profile, choices, and career journey.
+                        AchieveHire is built to prepare, not promise; to guide, not control; and to improve, not
+                        replace the person behind the profile.
                     </div>
                     <div class="ac-clarification-box">
-                        📌 <strong>Important Clarification:</strong> AchieveHire is strictly an interview preparation
-                        and practice platform. AI evaluations are realistic readiness benchmarks created to help sharpen
-                        your skills and communication — no platform can guarantee hiring outcomes.
+                        📌 <strong>Important Clarification:</strong> AchieveHire prepares you for opportunities; it does not guarantee job or interview selection.
                     </div>
                 </section>
 
