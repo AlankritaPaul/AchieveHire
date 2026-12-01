@@ -76,6 +76,19 @@ def main():
         st.session_state["ac_screen"] = "landing"
         st.rerun()
 
+    # ── Track one-step-back screen history ────────────────────────────────────
+    prev_recorded = st.session_state.get("ac_current_screen")
+    if st.session_state.pop("ac_nav_going_back", False):
+        st.session_state["ac_current_screen"] = screen
+    elif prev_recorded and prev_recorded != screen:
+        hist = list(st.session_state.get("ac_screen_history", []))
+        if not hist or hist[-1] != prev_recorded:
+            hist.append(prev_recorded)
+        st.session_state["ac_screen_history"] = hist[-20:]
+        st.session_state["ac_current_screen"] = screen
+    elif not prev_recorded:
+        st.session_state["ac_current_screen"] = screen
+
     # ── Landing Screen ────────────────────────────────────────────────────────
     if screen == "landing":
         result = render_landing()

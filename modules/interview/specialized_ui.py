@@ -86,6 +86,7 @@ def render_specialized_interview():
 
     # Callbacks
     def on_start_setup():
+        st.session_state.pop("spec_force_overview", None)
         st.session_state["spec_view_state"] = "setup"
 
     def on_launch_session(specialization, language, interviewer_gender, round_num):
@@ -110,7 +111,7 @@ def render_specialized_interview():
 
     def on_cancel_session():
         st.session_state["spec_sess_active"] = False
-        st.session_state["spec_view_state"] = "overview"
+        st.session_state["spec_view_state"] = "setup"
 
     def on_next_round(next_round_num):
         # Read saved configuration to launch next round

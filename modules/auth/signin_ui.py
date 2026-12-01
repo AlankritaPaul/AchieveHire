@@ -104,8 +104,8 @@ def render_signin_flow():
             
             with btn_col3:
                 if st.button("🔙 Back", use_container_width=True, key="btn_cancel_signin"):
-                    st.session_state["ac_screen"] = "landing"
-                    st.rerun()
+                    from modules.navigation.panel import _go_one_step_back
+                    _go_one_step_back()
 
             if generate_clicked:
                 if not candidate_name or len(candidate_name.strip()) < 2:

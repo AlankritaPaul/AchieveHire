@@ -100,6 +100,7 @@ def render_job_related_interview():
         st.session_state["job_view_mode"] = "setup"
 
     def _go_to_setup():
+        st.session_state.pop("job_force_overview", None)
         st.session_state.update({"job_view_mode": "setup"})
         st.rerun()
 

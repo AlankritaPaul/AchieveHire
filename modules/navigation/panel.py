@@ -38,6 +38,66 @@ def _get_avatar_uri() -> str:
     return f"data:image/svg+xml;base64,{encoded}"
 
 
+def _go_one_step_back():
+    """Navigates strictly one step back within multi-step modules or across screen history."""
+    screen = st.session_state.get("ac_screen", "landing")
+
+    if screen == "interview_job":
+        mode = st.session_state.get("job_view_mode", "overview")
+        if mode in ("live", "report", "overall_report"):
+            if mode == "live":
+                st.session_state.pop("job_live_state", None)
+            st.session_state["job_view_mode"] = "setup"
+            st.rerun()
+            return
+        elif mode == "setup":
+            st.session_state["job_force_overview"] = True
+            st.session_state["job_view_mode"] = "overview"
+            st.rerun()
+            return
+        else:
+            st.session_state.pop("job_force_overview", None)
+
+    elif screen == "interview_specialized":
+        state = st.session_state.get("spec_view_state", "overview")
+        if state in ("session", "report"):
+            if state == "session":
+                st.session_state["spec_sess_active"] = False
+                st.session_state["spec_confirm_cancel_modal"] = False
+            st.session_state["spec_view_state"] = "setup"
+            st.rerun()
+            return
+        elif state == "setup":
+            st.session_state["spec_force_overview"] = True
+            st.session_state["spec_view_state"] = "overview"
+            st.rerun()
+            return
+        else:
+            st.session_state.pop("spec_force_overview", None)
+
+    elif screen == "interview_last_minute":
+        mode = st.session_state.get("lm_view_mode", "setup")
+        if mode in ("live", "report"):
+            if mode == "live":
+                for k in ["lm_questions", "lm_panel", "lm_active_q_idx", "lm_start_time", "lm_current_speech", "lm_session_finalized"]:
+                    st.session_state.pop(k, None)
+            st.session_state["lm_view_mode"] = "setup"
+            st.rerun()
+            return
+
+    hist = list(st.session_state.get("ac_screen_history", []))
+    target = "landing"
+    while hist:
+        candidate = hist.pop()
+        if candidate and candidate != screen:
+            target = candidate
+            break
+    st.session_state["ac_screen_history"] = hist
+    st.session_state["ac_nav_going_back"] = True
+    st.session_state["ac_screen"] = target
+    st.rerun()
+
+
 def render_top_nav_bar(t: dict, title: str = "", show_signin: bool = False, show_theme: bool = False):
     """
     Renders top navigation header row across pages:
@@ -304,9 +364,8 @@ def render_top_nav_bar(t: dict, title: str = "", show_signin: bool = False, show
             if title:
                 bt_c1, bt_c2 = st.columns([18, 82])
                 with bt_c1:
-                    if st.button("← Back", key=f"ac_topnav_back_btn_s", use_container_width=True, help="Return to Landing Page"):
-                        st.session_state["ac_screen"] = "landing"
-                        st.rerun()
+                    if st.button("← Back", key=f"ac_topnav_back_btn_s", use_container_width=True, help="Go Back One Step"):
+                        _go_one_step_back()
                 with bt_c2:
                     st.markdown(f"""
                     <div style="display:flex; align-items:center; height:100%; padding-top:4px;">
@@ -342,9 +401,8 @@ def render_top_nav_bar(t: dict, title: str = "", show_signin: bool = False, show
             if title:
                 bt_c1, bt_c2 = st.columns([16, 84])
                 with bt_c1:
-                    if st.button("← Back", key=f"ac_topnav_back_btn_m", use_container_width=True, help="Return to Landing Page"):
-                        st.session_state["ac_screen"] = "landing"
-                        st.rerun()
+                    if st.button("← Back", key=f"ac_topnav_back_btn_m", use_container_width=True, help="Go Back One Step"):
+                        _go_one_step_back()
                 with bt_c2:
                     st.markdown(f"""
                     <div style="display:flex; align-items:center; height:100%; padding-top:4px;">
