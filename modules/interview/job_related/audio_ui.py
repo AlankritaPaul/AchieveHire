@@ -344,49 +344,15 @@ def render_interactive_voice_studio(
                 gap: 6px;
             }}
             .q-counter-badge {{
-                font-size: 0.78rem;
+                font-size: 0.84rem;
                 font-weight: 800;
                 color: {accent_color};
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
-            }}
-            .status-pill {{
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                padding: 6px 14px;
-                border-radius: 50px;
-                font-size: 0.82rem;
-                font-weight: 700;
-                letter-spacing: 0.02em;
                 background: {bg_sub};
                 border: 1px solid {border_color};
-                color: {accent_color};
-            }}
-            .status-dot {{
-                width: 10px;
-                height: 10px;
-                border-radius: 50%;
-                background: #94A3B8;
-            }}
-            .status-dot.active {{
-                background: #10B981;
-                box-shadow: 0 0 10px #10B981;
-                animation: pulse 1.5s infinite;
-            }}
-            .status-dot.listening {{
-                background: #EF4444;
-                box-shadow: 0 0 10px #EF4444;
-                animation: pulse 1s infinite;
-            }}
-            .status-dot.paused {{
-                background: #F59E0B;
-                box-shadow: 0 0 10px #F59E0B;
-            }}
-            @keyframes pulse {{
-                0% {{ opacity: 1; transform: scale(1); }}
-                50% {{ opacity: 0.5; transform: scale(1.2); }}
-                100% {{ opacity: 1; transform: scale(1); }}
+                border-radius: 50px;
+                padding: 6px 14px;
             }}
             .call-stage {{
                 background: {bg_sub};
@@ -523,10 +489,6 @@ def render_interactive_voice_studio(
                 </div>
                 <div class="header-right">
                     <div class="q-counter-badge" id="q-counter">Question {current_question_index + 1} of {total_questions}</div>
-                    <div class="status-pill" id="status-pill">
-                        <div class="status-dot" id="status-dot"></div>
-                        <span id="status-text">Click "Start Spoken Interview"</span>
-                    </div>
                 </div>
             </div>
 
@@ -578,6 +540,14 @@ def render_interactive_voice_studio(
             let currentQuestionIdx = {current_question_index};
             let totalQuestions = {total_questions};
 
+            const pWin = window.parent || window;
+            const pDoc = pWin.document || document;
+
+            // Ensure parent iframes allow microphone & autoplay
+            try {{
+                pDoc.querySelectorAll('iframe').forEach(f => f.setAttribute('allow', 'microphone; camera; autoplay;'));
+            }} catch(e) {{}}
+
             let speechRate = 0.86;
             let isSessionActive = false;
             let isInterviewerSpeaking = false;
@@ -590,11 +560,9 @@ def render_interactive_voice_studio(
             let speechKeepAlive = null;
             let speechFallbackTimer = null;
             let recognition = null;
-            let synth = window.speechSynthesis || null;
+            let synth = pWin.speechSynthesis || window.speechSynthesis || null;
 
             // DOM Elements
-            const statusDot = document.getElementById('status-dot');
-            const statusText = document.getElementById('status-text');
             const stageCaption = document.getElementById('stage-caption');
             const stageHint = document.getElementById('stage-hint');
             const transcriptDisplay = document.getElementById('transcript-display');
@@ -645,8 +613,8 @@ def render_interactive_voice_studio(
                 return anyLang || voices[0];
             }}
 
-            // Set up Speech Recognition
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            // Set up Speech Recognition on parent window for reliable mic permissions
+            const SpeechRec = pWin.SpeechRecognition || pWin.webkitSpeechRecognition || window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRec) {{
                 recognition = new SpeechRec();
                 recognition.continuous = true;
@@ -654,12 +622,11 @@ def render_interactive_voice_studio(
                 recognition.lang = STT_LANG;
 
                 recognition.onstart = function() {{
-                    if (isInterviewerSpeaking) return;
+                    if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
                     isUserSpeaking = true;
-                    statusDot.className = 'status-dot listening';
-                    statusText.innerText = '🔴 Mic Active (Take your time, speak slowly)';
+                    btnManualDone.style.display = 'inline-flex';
                     stageCaption.innerText = '🔴 Listening to Your Answer';
-                    stageHint.innerText = 'Speak at your natural pace. Thoughtful pauses are completely welcome and will not cut you off.';
+                    stageHint.innerText = 'Speak at your natural pace. Click "I Have Finished My Answer" anytime when done, or pause briefly to auto-submit.';
                     animateWaveform(true, '#EF4444');
                 }};
 
@@ -683,24 +650,23 @@ def render_interactive_voice_studio(
 
                     // Clear pause hint timer
                     if (pauseHintTimer) clearTimeout(pauseHintTimer);
-                    statusDot.className = 'status-dot listening';
-                    statusText.innerText = '🔴 Listening to you...';
+                    stageCaption.innerText = '🔴 Listening to Your Answer';
+                    stageHint.innerText = 'Capturing your speech... Pause briefly when finished or click "I Have Finished My Answer".';
 
-                    // Show thoughtful pause indicator after 2.5s of silence
+                    // Show thoughtful pause indicator after 1.8s of silence
                     pauseHintTimer = setTimeout(() => {{
                         if (isUserSpeaking && !isInterviewerSpeaking && !isSubmitting) {{
-                            statusDot.className = 'status-dot paused';
-                            statusText.innerText = '⏸️ Paused (thinking...) · Take your time';
-                            stageHint.innerText = 'Take your time to structure your thoughts. Continue speaking whenever you are ready, or click "Finished My Answer".';
+                            stageCaption.innerText = '⏸️ Paused — Submitting Soon';
+                            stageHint.innerText = 'Continue speaking if you have more to add, or wait a moment for automatic submission.';
                         }}
-                    }}, 2500);
+                    }}, 1800);
 
-                    // Generous 6-second silence buffer before auto-submitting
-                    if (fullText.length > 5) {{
+                    // 3.5-second silence buffer before auto-submitting spoken answer
+                    if (fullText.length > 0) {{
                         if (silenceTimer) clearTimeout(silenceTimer);
                         silenceTimer = setTimeout(() => {{
                             submitCurrentAnswerImmediately();
-                        }}, 6000);
+                        }}, 3500);
                     }}
                 }};
 
@@ -708,14 +674,19 @@ def render_interactive_voice_studio(
                     console.warn('SpeechRecognition error:', event.error);
                     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {{
                         isSessionActive = false;
-                        statusDot.className = 'status-dot';
-                        statusText.innerText = '⚠️ Microphone blocked. Allow mic or use Keyboard Mode below.';
+                        stageCaption.innerText = '⚠️ Microphone Access Blocked';
+                        stageHint.innerText = 'Please allow microphone access in your browser, or use the Manual Keyboard Response Mode below.';
                         btnMain.innerText = '▶️ Resume Interview';
                         btnMain.className = 'btn-action';
                     }} else if (event.error === 'no-speech') {{
                         if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
-                            statusDot.className = 'status-dot paused';
-                            statusText.innerText = '⏸️ Listening... Take your time';
+                            const captured = (currentTranscript + ' ' + latestInterim).trim();
+                            if (captured.length > 0) {{
+                                submitCurrentAnswerImmediately();
+                                return;
+                            }}
+                            stageCaption.innerText = '⏸️ Waiting for Your Voice';
+                            stageHint.innerText = 'Speak clearly into your microphone, or click "I Have Finished My Answer" / use Keyboard Mode below.';
                         }}
                     }}
                 }};
@@ -723,8 +694,15 @@ def render_interactive_voice_studio(
                 recognition.onend = function() {{
                     isUserSpeaking = false;
                     animateWaveform(false);
-                    // Seamless restart while candidate turn is active (slight delay avoids InvalidStateError)
                     if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
+                        const captured = (currentTranscript + ' ' + latestInterim).trim();
+                        if (captured.length > 0 && !silenceTimer) {{
+                            silenceTimer = setTimeout(() => {{
+                                submitCurrentAnswerImmediately();
+                            }}, 1800);
+                            return;
+                        }}
+                        // Seamless restart while waiting for candidate turn
                         setTimeout(() => {{
                             if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
                                 try {{ recognition.start(); }} catch(e) {{}}
@@ -763,8 +741,6 @@ def render_interactive_voice_studio(
                     btnMain.className = 'btn-action';
                     stopListening();
                     if (synth) synth.cancel();
-                    statusDot.className = 'status-dot';
-                    statusText.innerText = 'Paused';
                     stageCaption.innerText = 'Interview Paused';
                     stageHint.innerText = 'Click "Resume Interview" when you are ready to continue.';
                 }}
@@ -781,8 +757,6 @@ def render_interactive_voice_studio(
 
                 stopListening();
                 isInterviewerSpeaking = true;
-                statusDot.className = 'status-dot active';
-                statusText.innerText = '🎙️ Interviewer Speaking... (Listen attentively)';
                 stageCaption.innerText = '🎙️ Interviewer Asking Question';
                 stageHint.innerText = 'Please listen carefully. As in an actual interview, questions are spoken verbally without written prompts.';
                 animateWaveform(true, '{accent_color}');
@@ -829,15 +803,18 @@ def render_interactive_voice_studio(
                 if (!isSessionActive || isInterviewerSpeaking) return;
                 currentTranscript = "";
                 latestInterim = "";
-                transcriptDisplay.innerHTML = '<em>Listening... Speak slowly and clearly. Thoughtful pauses will not cut you off.</em>';
+                btnManualDone.style.display = 'inline-flex';
+                stageCaption.innerText = '🔴 Listening to Your Answer';
+                stageHint.innerText = 'Speak at your natural pace. Click "I Have Finished My Answer" anytime when done, or pause briefly to auto-submit.';
+                transcriptDisplay.innerHTML = '<em>Listening... Speak clearly into your microphone.</em>';
                 if (recognition) {{
                     try {{ recognition.start(); }} catch(e) {{}}
                 }}
             }}
 
             function stopListening() {{
-                if (silenceTimer) clearTimeout(silenceTimer);
-                if (pauseHintTimer) clearTimeout(pauseHintTimer);
+                if (silenceTimer) {{ clearTimeout(silenceTimer); silenceTimer = null; }}
+                if (pauseHintTimer) {{ clearTimeout(pauseHintTimer); pauseHintTimer = null; }}
                 if (recognition) {{
                     try {{ recognition.stop(); }} catch(e) {{}}
                 }}
@@ -857,8 +834,6 @@ def render_interactive_voice_studio(
                 stopListening();
                 btnManualDone.style.display = 'none';
 
-                statusDot.className = 'status-dot';
-                statusText.innerText = '⏳ Processing answer...';
                 stageCaption.innerText = '⏳ Evaluating Response';
                 stageHint.innerText = 'The interviewer panel is reviewing your answer across technical depth, clarity, and relevance.';
 
@@ -909,7 +884,8 @@ def render_interactive_voice_studio(
                 }} catch(err) {{
                     console.error('Turn submission failed:', err);
                     isSubmitting = false;
-                    statusText.innerText = '⚠️ Connection error. Click Finished Answer to retry.';
+                    stageCaption.innerText = '⚠️ Connection Error — Retry';
+                    stageHint.innerText = 'Could not reach the voice evaluation bridge. Click "I Have Finished My Answer" to retry.';
                     btnManualDone.style.display = 'inline-flex';
                 }}
             }}
@@ -919,8 +895,6 @@ def render_interactive_voice_studio(
                 isSessionActive = false;
 
                 // First: Interviewer speaks closing thank you aloud
-                statusDot.className = 'status-dot active';
-                statusText.innerText = '🎙️ Interviewer concluding session...';
                 stageCaption.innerText = '🤝 Concluding Interview';
                 stageHint.innerText = 'The interviewer is sharing closing remarks.';
 
