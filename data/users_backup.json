@@ -1158,5 +1158,425 @@
     },
     "interview_attempts": [],
     "reports": []
+  },
+  "SESS2456": {
+    "user_id": "SESS2456",
+    "name": "Session User",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:47.019600",
+    "headline": "Candidate · Interview Preparation",
+    "email": "sessionuser@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "PERS7356": {
+    "user_id": "PERS7356",
+    "name": "Persistent Candidate",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:47.035534",
+    "headline": "Candidate · Interview Preparation",
+    "email": "persistentcandidate@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND3105": {
+    "user_id": "CAND3105",
+    "name": "Candidate A",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:20:47.055896",
+    "headline": "Senior Fullstack Engineer",
+    "email": "candidatea@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND2720": {
+    "user_id": "CAND2720",
+    "name": "Candidate B",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:47.066642",
+    "headline": "Candidate · Interview Preparation",
+    "email": "candidateb@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER7916": {
+    "user_id": "USER7916",
+    "name": "User Alpha",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:20:47.097740",
+    "headline": "Candidate · Technical Role Rehearsal",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER7407": {
+    "user_id": "USER7407",
+    "name": "User Alpha",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:47.108447",
+    "headline": "Candidate · Interview Preparation",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER2245": {
+    "user_id": "USER2245",
+    "name": "User Gamma",
+    "purpose": "Comprehensive Voice Interview",
+    "created_at": "2026-12-01T12:20:47.133686",
+    "headline": "Candidate · Comprehensive Voice Interview",
+    "email": "usergamma@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Comprehensive Voice Interview on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "SESS6982": {
+    "user_id": "SESS6982",
+    "name": "Session User",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:54.916979",
+    "headline": "Candidate · Interview Preparation",
+    "email": "sessionuser@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "PERS2882": {
+    "user_id": "PERS2882",
+    "name": "Persistent Candidate",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:54.929861",
+    "headline": "Candidate · Interview Preparation",
+    "email": "persistentcandidate@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND8373": {
+    "user_id": "CAND8373",
+    "name": "Candidate A",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:20:54.950071",
+    "headline": "Senior Fullstack Engineer",
+    "email": "candidatea@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND2397": {
+    "user_id": "CAND2397",
+    "name": "Candidate B",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:54.957849",
+    "headline": "Candidate · Interview Preparation",
+    "email": "candidateb@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER6637": {
+    "user_id": "USER6637",
+    "name": "User Alpha",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:20:55.007086",
+    "headline": "Candidate · Technical Role Rehearsal",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER9275": {
+    "user_id": "USER9275",
+    "name": "User Alpha",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:20:55.017688",
+    "headline": "Candidate · Interview Preparation",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER1891": {
+    "user_id": "USER1891",
+    "name": "User Gamma",
+    "purpose": "Comprehensive Voice Interview",
+    "created_at": "2026-12-01T12:20:55.028967",
+    "headline": "Candidate · Comprehensive Voice Interview",
+    "email": "usergamma@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Comprehensive Voice Interview on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "SESS5985": {
+    "user_id": "SESS5985",
+    "name": "Session User",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:21:02.950212",
+    "headline": "Candidate · Interview Preparation",
+    "email": "sessionuser@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "PERS2834": {
+    "user_id": "PERS2834",
+    "name": "Persistent Candidate",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:21:02.965137",
+    "headline": "Candidate · Interview Preparation",
+    "email": "persistentcandidate@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND5213": {
+    "user_id": "CAND5213",
+    "name": "Candidate A",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:21:02.986595",
+    "headline": "Senior Fullstack Engineer",
+    "email": "candidatea@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "CAND1456": {
+    "user_id": "CAND1456",
+    "name": "Candidate B",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:21:02.999464",
+    "headline": "Candidate · Interview Preparation",
+    "email": "candidateb@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER7267": {
+    "user_id": "USER7267",
+    "name": "User Alpha",
+    "purpose": "Technical Role Rehearsal",
+    "created_at": "2026-12-01T12:21:03.050258",
+    "headline": "Candidate · Technical Role Rehearsal",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Technical Role Rehearsal on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER7444": {
+    "user_id": "USER7444",
+    "name": "User Alpha",
+    "purpose": "Interview Preparation",
+    "created_at": "2026-12-01T12:21:03.060520",
+    "headline": "Candidate · Interview Preparation",
+    "email": "useralpha@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Interview Preparation on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
+  },
+  "USER4568": {
+    "user_id": "USER4568",
+    "name": "User Gamma",
+    "purpose": "Comprehensive Voice Interview",
+    "created_at": "2026-12-01T12:21:03.074871",
+    "headline": "Candidate · Comprehensive Voice Interview",
+    "email": "usergamma@achievehire.ai",
+    "location": "India",
+    "bio": "Registered for Comprehensive Voice Interview on AchieveHire.",
+    "profile_pic": null,
+    "stats": {
+      "interviews_practiced": 0
+    },
+    "settings": {
+      "notif_prep_enabled": true,
+      "notif_milestones_enabled": true
+    },
+    "interview_attempts": [],
+    "reports": []
   }
 }

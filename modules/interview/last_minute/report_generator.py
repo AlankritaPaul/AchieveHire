@@ -11,6 +11,7 @@ Features:
 - Strict rule: ZERO certificates generated.
 """
 
+import html
 import io
 from pathlib import Path
 from typing import Dict, Any, List
@@ -28,6 +29,11 @@ from reportlab.platypus import (
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 STAMP_PATH = Path(__file__).resolve().parent.parent.parent.parent / "assets" / "achievehire_official_stamp.png"
+
+
+def _esc(val: Any) -> str:
+    """Escapes XML/HTML characters for ReportLab Paragraph safety."""
+    return html.escape(str(val or ""))
 
 
 def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
@@ -56,8 +62,8 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
     story.append(Paragraph("Better Preparation. Stronger Presentation.", brand_sub))
     story.append(Spacer(1, 8))
 
-    mode_title = attempt_data.get("mode", "Last-Minute Preparation")
-    topic = attempt_data.get("topic_title", "Preparation")
+    mode_title = _esc(attempt_data.get("mode", "Last-Minute Preparation"))
+    topic = _esc(attempt_data.get("topic_title", "Preparation"))
     score = attempt_data.get("overall_score", 0)
     attempt_num = attempt_data.get("attempt_number", 1)
 
@@ -69,14 +75,14 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
         ],
         [
             Paragraph(f"<b>Topic / Target Focus:</b> {topic}", body_style),
-            Paragraph(f"<b>Completion Date:</b> {attempt_data.get('completion_date', '')}", body_style),
+            Paragraph(f"<b>Completion Date:</b> {_esc(attempt_data.get('completion_date', ''))}", body_style),
         ],
         [
             Paragraph(f"<b>Time Allowed:</b> 30 Minutes (Fixed)", body_style),
             Paragraph(f"<b>Actual Time Taken:</b> {attempt_data.get('actual_time_taken_sec', 0) // 60}m {attempt_data.get('actual_time_taken_sec', 0) % 60}s", body_style),
         ],
         [
-            Paragraph(f"<b>Attempt Identifier:</b> <font face='Courier'>{attempt_data.get('attempt_id', 'N/A')}</font>", body_style),
+            Paragraph(f"<b>Attempt Identifier:</b> <font face='Courier'>{_esc(attempt_data.get('attempt_id', 'N/A'))}</font>", body_style),
             Paragraph(f"<b>Session Type:</b> Real-Time Voice Simulation", body_style),
         ],
     ]
@@ -93,7 +99,7 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
     # 3. Executive Summary
     story.append(Paragraph("<b>Executive Summary</b>", sec_title))
     story.append(Spacer(1, 4))
-    story.append(Paragraph(attempt_data.get("executive_summary", ""), body_style))
+    story.append(Paragraph(_esc(attempt_data.get("executive_summary", "")), body_style))
     story.append(Spacer(1, 10))
 
     # 4. Criteria Performance Scores
@@ -130,20 +136,23 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
 
     questions = attempt_data.get("questions", [])
     for idx, q in enumerate(questions, 1):
-        q_text = q.get("question_text", "")
-        u_ans = q.get("user_answer", "") or "Unanswered"
-        cls_name = q.get("classification", "Unanswered")
-        better_ans = q.get("better_possible_answer", "")
-        exp_text = q.get("correct_explanation", "")
+        q_text = _esc(q.get("question_text", ""))
+        u_ans = _esc(q.get("user_answer", "") or "Unanswered")
+        cls_name = _esc(q.get("classification", "Unanswered"))
+        better_ans = _esc(q.get("better_possible_answer", ""))
+        exp_text = _esc(q.get("correct_explanation", ""))
+        i_name = _esc(q.get('interviewer_name', 'Interviewer'))
+        i_title = _esc(q.get('interviewer_title', ''))
+        fb_text = _esc(q.get('feedback', ''))
 
         q_table = [
             [
-                Paragraph(f"<b>Q{idx}: {q.get('interviewer_name', 'Interviewer')} ({q.get('interviewer_title', '')})</b>", bold_body),
+                Paragraph(f"<b>Q{idx}: {i_name} ({i_title})</b>", bold_body),
                 Paragraph(f"<b>Classification:</b> <font color='#4F46E5'><b>{cls_name}</b></font>", ParagraphStyle('R', parent=bold_body, alignment=2)),
             ],
             [Paragraph(f"<b>Question Asked:</b> {q_text}", body_style), ""],
             [Paragraph(f"<b>Candidate's Spoken Response:</b><br/><i>\"{u_ans}\"</i>", body_style), ""],
-            [Paragraph(f"<b>Diagnostic Feedback:</b> {q.get('feedback', '')}", body_style), ""],
+            [Paragraph(f"<b>Diagnostic Feedback:</b> {fb_text}", body_style), ""],
             [Paragraph(f"<b>Technical Explanation:</b> {exp_text}", body_style), ""],
             [Paragraph(f"<b>Better Possible Answer (Model Example):</b><br/><font color='#059669'><i>{better_ans}</i></font>", body_style), ""],
         ]
@@ -167,10 +176,10 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
     story.append(Paragraph("<b>Improvement & Practice Roadmap</b>", sec_title))
     story.append(Spacer(1, 4))
 
-    well_p = "<br/>".join([f"• {x}" for x in attempt_data.get("what_went_well", [])])
-    need_p = "<br/>".join([f"• {x}" for x in attempt_data.get("what_needs_improvement", [])])
-    how_p = "<br/>".join([f"• {x}" for x in attempt_data.get("how_to_improve", [])])
-    next_p = "<br/>".join([f"• {x}" for x in attempt_data.get("what_to_practise_next", [])])
+    well_p = "<br/>".join([f"• {_esc(x)}" for x in attempt_data.get("what_went_well", [])])
+    need_p = "<br/>".join([f"• {_esc(x)}" for x in attempt_data.get("what_needs_improvement", [])])
+    how_p = "<br/>".join([f"• {_esc(x)}" for x in attempt_data.get("how_to_improve", [])])
+    next_p = "<br/>".join([f"• {_esc(x)}" for x in attempt_data.get("what_to_practise_next", [])])
 
     imp_table = [
         [Paragraph("<b>What You Did Well</b>", bold_body), Paragraph("<b>What Needs Improvement</b>", bold_body)],

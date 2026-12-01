@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 
-DATA_DIR = Path("data/job_interviews")
+DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "data" / "job_interviews"
 
 
 def _get_user_file(user_id: str) -> Path:

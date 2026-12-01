@@ -15,6 +15,7 @@ from modules.interview.job_related.models import (
 )
 from modules.interview.job_related.storage import (
     load_job_interview_session,
+    save_job_interview_session,
     initialize_job_interview_session,
     is_round_unlocked,
 )
@@ -201,13 +202,23 @@ def render_job_interview_setup(on_start_round_callback=None):
                             if not effective_role or not effective_company:
                                 st.error("Please select both a Job Role and Company.")
                             else:
-                                session = initialize_job_interview_session(
-                                    user_id=user_id,
-                                    target_role=effective_role,
-                                    target_company=effective_company,
-                                    language=effective_lang,
-                                    candidate_profile=stored_profile,
-                                )
+                                if session and (r_num > 1 or session.get("completed_rounds")):
+                                    session["target_role"] = effective_role
+                                    session["target_company"] = effective_company
+                                    session["language"] = effective_lang
+                                    session["candidate_profile"] = stored_profile
+                                    session["active_round"] = r_num
+                                    save_job_interview_session(user_id, session)
+                                else:
+                                    session = initialize_job_interview_session(
+                                        user_id=user_id,
+                                        target_role=effective_role,
+                                        target_company=effective_company,
+                                        language=effective_lang,
+                                        candidate_profile=stored_profile,
+                                    )
+                                if "job_live_state" in st.session_state:
+                                    del st.session_state["job_live_state"]
                                 st.session_state["job_active_round_num"] = r_num
                                 st.session_state["job_view_mode"] = "live"
                                 st.rerun()

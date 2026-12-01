@@ -5,10 +5,16 @@ Builds detailed post-round diagnostic reports, final 4-round overall reports
 (with Round 1 vs Round 4 Introduction comparison), and pixel-perfect downloadable PDFs.
 """
 
+import html
 import io
 import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional
+
+
+def _esc(val: Any) -> str:
+    """Escapes XML/HTML characters for ReportLab Paragraph safety."""
+    return html.escape(str(val or ""))
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.platypus import (
@@ -190,15 +196,15 @@ def generate_round_report_pdf(report_data: Dict[str, Any]) -> bytes:
     story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#E2E8F0'), spaceAfter=14))
 
     # 2. Metadata Grid
-    r_name = report_data.get("round_name", "Round 1 — Easy")
-    spec = report_data.get("specialization", "Python")
-    lang = report_data.get("language", "English")
-    diff = report_data.get("difficulty", "Easy")
+    r_name = _esc(report_data.get("round_name", "Round 1 — Easy"))
+    spec = _esc(report_data.get("specialization", "Python"))
+    lang = _esc(report_data.get("language", "English"))
+    diff = _esc(report_data.get("difficulty", "Easy"))
     score = report_data.get("overall_score", 0.0)
     t_allowed = report_data.get("time_allowed_sec", 1200) // 60
     t_taken = report_data.get("time_taken_sec", 0)
     t_taken_str = f"{t_taken // 60}m {t_taken % 60}s"
-    date_str = report_data.get("completed_at", datetime.datetime.now().strftime("%Y-%m-%d"))
+    date_str = _esc(report_data.get("completed_at", datetime.datetime.now().strftime("%Y-%m-%d")))
 
     meta_table_data = [
         [
@@ -236,14 +242,14 @@ def generate_round_report_pdf(report_data: Dict[str, Any]) -> bytes:
 
     evaluations = report_data.get("evaluations", [])
     for idx, e in enumerate(evaluations, 1):
-        q_text = e.get("question_text", "")
-        u_ans = e.get("user_answer", "")
-        cls_name = e.get("classification", "Correct")
+        q_text = _esc(e.get("question_text", ""))
+        u_ans = _esc(e.get("user_answer", ""))
+        cls_name = _esc(e.get("classification", "Correct"))
         q_score = e.get("score", 0.0)
-        good_text = e.get("what_was_good", "N/A")
-        missing_text = e.get("what_was_missing", "N/A")
-        correct_text = e.get("correct_explanation", "N/A")
-        better_text = e.get("better_possible_answer", "N/A")
+        good_text = _esc(e.get("what_was_good", "N/A"))
+        missing_text = _esc(e.get("what_was_missing", "N/A"))
+        correct_text = _esc(e.get("correct_explanation", "N/A"))
+        better_text = _esc(e.get("better_possible_answer", "N/A"))
 
         q_table_data = [
             [
@@ -296,8 +302,8 @@ def generate_round_report_pdf(report_data: Dict[str, Any]) -> bytes:
             Paragraph("<b>What Needs Improvement & Practice</b>", bold_body),
         ],
         [
-            Paragraph("<br/>".join([f"• {x}" for x in well_items]) if well_items else "• Strong technical engagement.", body_style),
-            Paragraph("<br/>".join([f"• {x}" for x in (need_items + practice_items)]) if (need_items or practice_items) else "• Continue advanced edge-case drills.", body_style),
+            Paragraph("<br/>".join([f"• {_esc(x)}" for x in well_items]) if well_items else "• Strong technical engagement.", body_style),
+            Paragraph("<br/>".join([f"• {_esc(x)}" for x in (need_items + practice_items)]) if (need_items or practice_items) else "• Continue advanced edge-case drills.", body_style),
         ],
     ]
 

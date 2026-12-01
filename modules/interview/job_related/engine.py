@@ -69,9 +69,10 @@ REACTIONS_DEEPEN = {
         "Let's look at that from a practical perspective.",
     ],
     "Hindi": [
-        "Kripya is question ka clear aur structured javab dijiye.",
-        "Kripya is question ka clear aur structured javab dijiye.",
-        "Kripya is question ka clear aur structured javab dijiye.",
+        "ठीक है। चलिए इस पर थोड़ा और गहराई से बात करते हैं।",
+        "समझ गया। क्या आप इसे थोड़ा और विस्तार से समझा सकते हैं?",
+        "कृपया इसका वास्तविक प्रभाव और उदाहरण साझा करें।",
+        "आइए इसे व्यावहारिक दृष्टिकोण से देखते हैं।",
     ],
     "Hinglish": [
         "Okay. Let's go a little deeper into this.",
@@ -87,8 +88,8 @@ REACTIONS_REDIRECT = {
         "Understood, but make sure your answer directly addresses the specific problem asked.",
     ],
     "Hindi": [
-        "Kripya is question ka clear aur structured javab dijiye.",
-        "Kripya is question ka clear aur structured javab dijiye.",
+        "कृपया मुख्य प्रश्न पर केंद्रित रहकर उत्तर दीजिए।",
+        "ठीक है, लेकिन कृपया सीधे पूछे गए तकनीकी पहलू पर ध्यान दें।",
     ],
     "Hinglish": [
         "Please question ke core point par focus rakhein.",
@@ -222,7 +223,7 @@ def generate_round_questions(
         m2 = _next_interviewer()
         q2_text = f"What motivated you to apply specifically for the {clean_role} position at {clean_company}?"
         if lang == "Hindi":
-            q2_text = f"Kripya is question ka clear aur structured javab dijiye."
+            q2_text = f"{clean_company} में {clean_role} पद के लिए आवेदन करने के पीछे आपकी मुख्य प्रेरणा क्या थी?"
         elif lang == "Hinglish":
             q2_text = f"Aapko {clean_company} mein {clean_role} position ke liye apply karne ki main motivation kya thi?"
 
@@ -243,7 +244,7 @@ def generate_round_questions(
         highlight_skill = profile_info["skills"][0] if profile_info["skills"] else "core programming"
         q3_text = f"Looking at the requirements for a {clean_role}, how do you evaluate your proficiency with {highlight_skill} in practical implementations?"
         if lang == "Hindi":
-            q3_text = f"Kripya is question ka clear aur structured javab dijiye."
+            q3_text = f"{clean_role} की आवश्यकताओं को देखते हुए, व्यावहारिक प्रोजेक्ट्स में {highlight_skill} पर आपकी पकड़ कैसी रही है?"
         elif lang == "Hinglish":
             q3_text = f"{clean_role} role ke requirements ke hisaab se, {highlight_skill} mein aapki practical implementation capability kaisi rahi hai?"
 
@@ -264,7 +265,7 @@ def generate_round_questions(
         proj_name = profile_info["projects"][0] if profile_info["projects"] else "your primary technical project"
         q4_text = f"Could you walk me through {proj_name}? What was your specific individual contribution?"
         if lang == "Hindi":
-            q4_text = f"Kripya is question ka clear aur structured javab dijiye."
+            q4_text = f"क्या आप {proj_name} के बारे में विस्तार से बता सकते हैं? इसमें आपका व्यक्तिगत तकनीकी योगदान क्या था?"
         elif lang == "Hinglish":
             q4_text = f"Aap mujhe {proj_name} ke baare mein samjha sakte hain? Isme aapka individual contribution exact kya tha?"
 
@@ -284,7 +285,7 @@ def generate_round_questions(
         m5 = _next_interviewer()
         q5_text = f"As an early {clean_role}, when you encounter an unfamiliar technical problem or bug, what is your step-by-step troubleshooting methodology?"
         if lang == "Hindi":
-            q5_text = f"Kripya is question ka clear aur structured javab dijiye."
+            q5_text = f"एक {clean_role} के रूप में जब आपके सामने कोई नई तकनीकी समस्या या बग आता है, तो उसे हल करने की आपकी चरणबद्ध प्रक्रिया क्या होती है?"
         elif lang == "Hinglish":
             q5_text = f"Jab aap kisi complex ya unfamiliar bug ka samna karte hain, toh aapka step-by-step troubleshooting approach kya rehta hai?"
 
@@ -315,7 +316,7 @@ def generate_round_questions(
                     f"In day-to-day operations as a {clean_role} at {clean_company}, how do you ensure the code and designs you produce maintain production quality?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में {clean_role} के दैनिक कार्य में आप कोड और डिज़ाइन की प्रोडक्शन गुणवत्ता कैसे सुनिश्चित करेंगे?"
                         if lang == "Hindi"
                         else f"{clean_company} mein {clean_role} ke daily workflow mein, aap production quality aur reliable standards kaise maintain karenge?"
                     )
@@ -332,7 +333,7 @@ def generate_round_questions(
                     f"When designing an asynchronous process or data workflow in a {clean_role} environment, how do you handle idempotency and state consistency?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"एक {clean_role} सिस्टम में एसिंक्रोनस प्रोसेस या डेटा वर्कफ़्लो डिज़ाइन करते समय आप डेटा कंसिस्टेंसी और त्रुटि प्रबंधन कैसे संभालते हैं?"
                         if lang == "Hindi"
                         else f"Ek {clean_role} environment mein asynchronous workflow design karte time, aap data consistency aur error handling kaise ensure karte hain?"
                     )
@@ -349,7 +350,7 @@ def generate_round_questions(
                     f"In your work with {profile_info['skills'][0] if profile_info['skills'] else 'core system architectures'}, what is a significant performance bottleneck you faced, and how did you resolve it?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{profile_info['skills'][0] if profile_info['skills'] else 'मुख्य तकनीकी आर्किटेक्चर'} के साथ काम करते समय आपने कौन-सी बड़ी परफॉर्मेंस बाधा का सामना किया और उसे कैसे हल किया?"
                         if lang == "Hindi"
                         else f"Apne projects mein {profile_info['skills'][0] if profile_info['skills'] else 'technical skills'} par kaam karte waqt aapne koi real performance issue ya bottleneck kaise identify aur resolve kiya?"
                     )
@@ -366,7 +367,7 @@ def generate_round_questions(
                     f"How do you distinguish between unit testing, integration testing, and contract testing when deploying services at {clean_company} scale?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} के स्तर पर सेवाएं डिप्लॉय करते समय आप यूनिट टेस्टिंग, इंटीग्रेशन टेस्टिंग और कॉन्ट्रैक्ट टेस्टिंग में क्या अंतर रखते हैं?"
                         if lang == "Hindi"
                         else f"{clean_company} scale par services deploy karte waqt unit testing, integration testing aur end-to-end testing mein aap kya boundary rakhte hain?"
                     )
@@ -383,7 +384,7 @@ def generate_round_questions(
                     f"Suppose a team member submits a pull request that solves the issue but violates architectural conventions at {clean_company}. How do you provide feedback?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"मान लीजिए टीम के किसी सदस्य का पुल रिक्वेस्ट समस्या हल करता है लेकिन {clean_company} के आर्किटेक्चर नियमों का उल्लंघन करता है, तो आप सकारात्मक फ़ीडबैक कैसे देंगे?"
                         if lang == "Hindi"
                         else f"Agar team member ka PR kaam toh karta hai but architecture guidelines violate karta hai, toh aap constructive feedback kaise denge?"
                     )
@@ -400,7 +401,7 @@ def generate_round_questions(
                     f"When requirements shift mid-sprint, how do you manage technical debt versus speed of feature delivery?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"यदि स्प्रिंट के बीच में आवश्यकताएं बदल जाएं, तो आप टेक्निकल डेट और तेज़ डिलीवरी के बीच संतुलन कैसे बनाते हैं?"
                         if lang == "Hindi"
                         else f"Jab requirements achanak badal jati hain, toh technical debt aur feature delivery speed ke beech balance kaise banate hain?"
                     )
@@ -427,7 +428,7 @@ def generate_round_questions(
                     f"Let's dissect {primary_proj}. Walk us through the high-level architecture. Why did you choose that specific design over alternative patterns?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"आइए {primary_proj} के आर्किटेक्चर को समझते हैं। कृपया इसका लेआउट बताइए और आपने अन्य विकल्पों की जगह यही डिज़ाइन क्यों चुना?"
                         if lang == "Hindi"
                         else f"{primary_proj} ka architectural layout detail mein bataiye. Dusre alternative patterns ki jagah aapne yahi approach kyun choose kiya?"
                     )
@@ -444,7 +445,7 @@ def generate_round_questions(
                     f"In {primary_proj}, what was the single most dangerous failure mode? If that component had crashed during peak traffic, how would the system behave?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{primary_proj} में सबसे बड़ा संभावित विफलता बिंदु क्या था? यदि पीक ट्रैफ़िक के दौरान वह हिस्सा क्रैश हो जाता, तो सिस्टम कैसे संभलता?"
                         if lang == "Hindi"
                         else f"{primary_proj} mein sabse critical single point of failure kya tha? Peak traffic par crash hone par system graceful degradation kaise karta?"
                     )
@@ -461,7 +462,7 @@ def generate_round_questions(
                     f"Reflecting on {second_proj}, what technical decision did you make that you would implement differently today with your current experience?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{second_proj} को देखते हुए, ऐसा कौन-सा तकनीकी निर्णय था जिसे आप अपने वर्तमान अनुभव के साथ आज अलग तरीके से लागू करेंगे?"
                         if lang == "Hindi"
                         else f"{second_proj} ke dauran aisa kaunsa technical decision tha jisko aaj aap different approach se execute karenge?"
                     )
@@ -478,7 +479,7 @@ def generate_round_questions(
                     f"How did you monitor system health and detect anomalies in your projects? Which specific telemetry metrics did you track?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"आपने अपने प्रोजेक्ट्स में सिस्टम हेल्थ की निगरानी और असामान्यताओं का पता कैसे लगाया? आप कौन-से प्रमुख मेट्रिक्स ट्रैक करते थे?"
                         if lang == "Hindi"
                         else f"Aap apne projects mein telemetry aur error monitoring kaise karte the? Kaunse metrics sabse critical the?"
                     )
@@ -495,7 +496,7 @@ def generate_round_questions(
                     f"What specific security and access-control measures did you integrate into your applications to safeguard user credentials and data?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"उपयोगकर्ता डेटा और क्रेडेंशियल्स को सुरक्षित रखने के लिए आपने अपने एप्लिकेशन में कौन-से विशिष्ट सुरक्षा और एक्सेस-कंट्रोल उपाय लागू किए?"
                         if lang == "Hindi"
                         else f"User data aur security protection ke liye aapne apne application mein kaunse measures aur auth practices implement kiye the?"
                     )
@@ -512,7 +513,7 @@ def generate_round_questions(
                     f"If the data volume of your implementation increased by a factor of 100 tomorrow at {clean_company}, what would break first?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"यदि कल {clean_company} में आपके सिस्टम का डेटा वॉल्यूम सौ गुना बढ़ जाए, तो सबसे पहले कौन-सा हिस्सा प्रभावित होगा और आप इसे कैसे स्केल करेंगे?"
                         if lang == "Hindi"
                         else f"Agar kal {clean_company} scale par data volume 100x increase ho jaye, toh sabse pehle kaunsa component break hoga aur aap kaise scale karenge?"
                     )
@@ -538,7 +539,7 @@ def generate_round_questions(
                     f"Design a distributed session management service for {clean_company} that serves 20 million daily active users across three geographic regions. Do you prioritize consistency or availability during a network partition?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} के लिए तीन क्षेत्रों में दो करोड़ सक्रिय उपयोगकर्ताओं हेतु एक डिस्ट्रीब्यूटेड सेशन सेवा डिज़ाइन करें। नेटवर्क पार्टीशन के समय आप कंसिस्टेंसी और अवेलेबिलिटी में से किसे प्राथमिकता देंगे?"
                         if lang == "Hindi"
                         else f"{clean_company} ke liye multi-region distributed session service design kijiye. Network partition ke waqt aap Consistency aur Availability mein se kisko prioritize karenge aur kyun?"
                     )
@@ -555,7 +556,7 @@ def generate_round_questions(
                     f"How do you select a database partition / shard key for {clean_company}'s transactional workloads? What strategies mitigate hotspotting on celebrity or mega-enterprise accounts?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} के ट्रांज़ैक्शनल वर्कलोड के लिए आप डेटाबेस शार्ड की कैसे चुनते हैं और बड़े एंटरप्राइज़ खातों पर हॉटस्पॉटिंग कैसे रोकते हैं?"
                         if lang == "Hindi"
                         else f"Database sharding key choose karte waqt hotspotting avoid karne ke liye aapka kya approach hota hai, especially large tenant accounts ke liye?"
                     )
@@ -572,7 +573,7 @@ def generate_round_questions(
                     f"When upstream microservices start timing out under cascading failures, how do you prevent thundering herds and complete platform outages at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"जब अपस्ट्रीम माइक्रोसर्विसेज़ लगातार टाइमआउट होने लगें, तो आप {clean_company} में कैस्केडिंग विफलताओं और थंडरिंग हर्ड समस्या को कैसे रोकेंगे?"
                         if lang == "Hindi"
                         else f"Upstream service cascading failure ke dauran cascading timeouts aur thundering herd problem ko prevent karne ke liye aap kya design implement karenge?"
                     )
@@ -589,7 +590,7 @@ def generate_round_questions(
                     f"Compare optimistic concurrency control with pessimistic locking in high-throughput financial transactions at {clean_company}. When would you choose one over the other?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में हाई-थ्रूपुट वित्तीय लेन-देन के लिए ऑप्टिमिस्टिक कॉन्करेंसी कंट्रोल और पेसिमिस्टिक लॉकिंग की तुलना करें। आप किसे कब चुनेंगे?"
                         if lang == "Hindi"
                         else f"High-throughput transactions ke liye Optimistic Locking aur Pessimistic Locking mein kya trade-off hota hai? Kis scenario mein kaunsa select karenge?"
                     )
@@ -606,7 +607,7 @@ def generate_round_questions(
                     f"Phil Karlton famously said cache invalidation is one of the hardest problems in Computer Science. How do you design cache-aside versus write-through caching, and how do you prevent stale cache reads?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"कैश-असाइड और राइट-थ्रू कैशिंग में से आप कब कौन-सा डिज़ाइन चुनते हैं, और स्टेल कैश रीड्स या कैश स्टैम्पीड को कैसे रोकते हैं?"
                         if lang == "Hindi"
                         else f"Cache Invalidation problem ko tackle karne ke liye Cache-Aside aur Write-Through mein se kaunsa design kab use karte hain aur cache stampede kaise prevent karte hain?"
                     )
@@ -623,7 +624,7 @@ def generate_round_questions(
                     f"Tell me about a situation where you had a strong technical disagreement with another senior engineer on an architectural design. How did you resolve it?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"किसी आर्किटेक्चर डिज़ाइन पर जब आपका किसी अन्य वरिष्ठ इंजीनियर से गंभीर मतभेद हुआ हो, तो आपने उस स्थिति को कैसे सुलझाया?"
                         if lang == "Hindi"
                         else f"Jab aapka kisi senior engineer ke saath architecture design par disagreement hua ho, toh aapne technical consensus kaise build kiya?"
                     )
@@ -640,7 +641,7 @@ def generate_round_questions(
                     f"How do you execute zero-downtime database schema migrations on a table containing 500 million rows under active writes at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में सक्रिय राइट ट्रैफ़िक वाली पचास करोड़ पंक्तियों की टेबल पर आप ज़ीरो-डाउनटाइम स्कीमा माइग्रेशन कैसे करेंगे?"
                         if lang == "Hindi"
                         else f"Active high-write traffic table (500M+ rows) par zero-downtime schema migration kaise execute kiya jata hai?"
                     )
@@ -666,7 +667,7 @@ def generate_round_questions(
                     f"It is 2:00 AM on a major shopping holiday. {clean_company}'s checkout latency has spiked by 600%, and errors are at 18%. You are the Incident Commander. Walk me through your first 15 minutes."
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"बड़ी सेल के दौरान रात दो बजे {clean_company} में लेटेंसी और एरर अचानक बढ़ जाएं, तो इंसिडेंट कमांडर के रूप में आपके पहले पंद्रह मिनट की कार्ययोजना क्या होगी?"
                         if lang == "Hindi"
                         else f"Peak festive sale ke time raat ke 2 baje {clean_company} par massive error spike hota hai. As Incident Commander, aapke first 15 minutes ka incident management plan kya hoga?"
                     )
@@ -683,7 +684,7 @@ def generate_round_questions(
                     f"How do you conduct a blameless post-mortem at {clean_company} after a severe customer-facing outage? What distinguishes an actionable preventative measure from a superficial fix?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"गंभीर आउटेज के बाद आप {clean_company} में ब्लेमलेस पोस्ट-मॉर्टम कैसे करते हैं और सतही सुधार की जगह स्थायी रोकथाम कैसे सुनिश्चित करते हैं?"
                         if lang == "Hindi"
                         else f"Major outage ke baad Blameless Post-Mortem conduct karne ka structured process kya hota hai aur root cause analysis kaise ensure karte hain?"
                     )
@@ -700,7 +701,7 @@ def generate_round_questions(
                     f"The Product team at {clean_company} wants to launch a high-revenue feature in two weeks, but you know the backend needs another month of architectural hardening to be stable. How do you negotiate this?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"यदि {clean_company} की प्रोडक्ट टीम दो सप्ताह में नया फ़ीचर लॉन्च करना चाहती है, लेकिन बैकएंड को स्थिरता के लिए एक महीने का समय चाहिए, तो आप समन्वय कैसे करेंगे?"
                         if lang == "Hindi"
                         else f"Product team 2 weeks mein high-priority feature chahti hai lekin engineering ko 1 month stability work chahiye. Business aur tech ke beech trade-off kaise negotiate karenge?"
                     )
@@ -717,7 +718,7 @@ def generate_round_questions(
                     f"Define SLA, SLO, and SLI for a mission-critical service at {clean_company}. How do you use Error Budgets to determine whether a team can deploy new features or must focus on reliability?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} की महत्वपूर्ण सेवा के लिए SLA, SLO और SLI को समझाइए, और बताइए कि एरर बजट का उपयोग रिलीज़ निर्णय में कैसे होता है?"
                         if lang == "Hindi"
                         else f"SLA, SLO aur SLI mein kya difference hota hai aur Google SRE Error Budget philosophy ko team feature velocity decide karne ke liye kaise use kiya jata hai?"
                     )
@@ -734,7 +735,7 @@ def generate_round_questions(
                     f"Perform a rapid STRIDE threat analysis for a new public API endpoint being launched at {clean_company}. What are your top mitigation controls?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} के नए पब्लिक API एंडपॉइंट के लिए STRIDE थ्रेट विश्लेषण करें और प्रमुख सुरक्षा नियंत्रण बताएं।"
                         if lang == "Hindi"
                         else f"New public API ke liye STRIDE threat model analyze kijiye. Top security risks aur mitigations kya rahenge?"
                     )
@@ -751,7 +752,7 @@ def generate_round_questions(
                     f"As you step into a {clean_role} at {clean_company}, how do you lift the technical capabilities of junior engineers and foster psychological safety in code reviews?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में {clean_role} के रूप में आप जूनियर इंजीनियरों की तकनीकी क्षमता कैसे बढ़ाएंगे और कोड रिव्यू में सकारात्मक माहौल कैसे बनाएंगे?"
                         if lang == "Hindi"
                         else f"Senior level par junior engineers ki mentorship aur healthy engineering culture cultivate karne ke liye aapka approach kya rehta hai?"
                     )
@@ -768,13 +769,13 @@ def generate_round_questions(
                     f"How do you evaluate whether to build an internal proprietary framework versus adopting an open-source solution or commercial SaaS at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में इन-हाउस फ्रेमवर्क बनाने बनाम ओपन-सोर्स या SaaS समाधान अपनाने का निर्णय आप कैसे करेंगे?"
                         if lang == "Hindi"
                         else f"Build vs Buy decision lete waqt aap total cost of ownership (TCO) aur core competency ka evaluation kaise karte hain?"
                     )
                 ),
                 correct_explanation="Assesses core business differentiation: Build if it constitutes competitive advantage; Buy/adopt if it is commoditized infrastructure (TCO analysis including maintenance, staffing, and compliance).",
-                better_possible_answer="If the capability represents {clean_company}'s core competitive moat, we build and own it. If it is commoditized infrastructure like authentication or logging, we adopt proven open-source or commercial SaaS, factoring in Total Cost of Ownership including maintenance, security patches, and talent costs.",
+                better_possible_answer=f"If the capability represents {clean_company}'s core competitive moat, we build and own it. If it is commoditized infrastructure like authentication or logging, we adopt proven open-source or commercial SaaS, factoring in Total Cost of Ownership including maintenance, security patches, and talent costs.",
             ),
         ]
 
@@ -795,7 +796,7 @@ def generate_round_questions(
                     f"Looking at where the industry is heading over the next three to five years, how will the {clean_role} discipline evolve at {clean_company}, and how are you preparing for that shift?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"आने वाले तीन से पाँच वर्षों में {clean_company} में {clean_role} भूमिका कैसे बदलेगी और आप इस बदलाव के लिए स्वयं को कैसे तैयार कर रहे हैं?"
                         if lang == "Hindi"
                         else f"Next 3-5 years mein {clean_role} domain kaise evolve hoga, especially AI aur distributed computing ke emergence ke saath? Aapka personal growth roadmap kya hai?"
                     )
@@ -812,7 +813,7 @@ def generate_round_questions(
                     f"Tell me about a time you discovered an uncomfortable ethical or data privacy concern in a project or company. What action did you take despite organizational pressure?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"किसी प्रोजेक्ट में जब आपको डेटा प्राइवेसी या नैतिक जिम्मेदारी से जुड़ी गंभीर चिंता दिखी, तो दबाव के बावजूद आपने क्या कदम उठाया?"
                         if lang == "Hindi"
                         else f"Jab aapne kisi project mein ethical ya data privacy concern identify kiya ho, toh organizational pressure ke bawajood aapne accountability kaise uphold ki?"
                     )
@@ -829,7 +830,7 @@ def generate_round_questions(
                     f"Suppose you must guarantee consistent sub-50ms p99 latency for read-heavy global traffic while supporting strong write consistency on balance transfers. Walk us through your end-to-end distributed system topology."
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"वैश्विक रीड-हेवी ट्रैफ़िक पर पचास मिलीसेकंड से कम लेटेंसी और बैलेंस ट्रांसफर में स्ट्रॉन्ग कंसिस्टेंसी सुनिश्चित करने के लिए आपका संपूर्ण सिस्टम डिज़ाइन क्या होगा?"
                         if lang == "Hindi"
                         else f"Global read-heavy scale par sub-50ms p99 latency aur balance transfer writes ke liye strong consistency guarantee karne ke liye aapki end-to-end system topology kya hogi?"
                     )
@@ -846,7 +847,7 @@ def generate_round_questions(
                     f"At {clean_company}, engineering excellence must directly convert into customer and business value. How do you measure the return on investment of major refactoring initiatives?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} में बड़े तकनीकी रिफैक्टरिंग प्रयासों के व्यापारिक लाभ और रिटर्न ऑन इन्वेस्टमेंट (ROI) को आप कैसे मापते हैं?"
                         if lang == "Hindi"
                         else f"Major technical refactoring aur tech debt reduction ka ROI business stakeholders aur leadership ko kaise demonstrate karte hain?"
                     )
@@ -863,7 +864,7 @@ def generate_round_questions(
                     f"Describe the most catastrophic professional failure of your career so far. What happened, what was your role in it, and how did it change you as an engineer?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"अपने करियर की सबसे बड़ी तकनीकी असफलता या चुनौती के बारे में बताइए—क्या हुआ था, आपकी क्या भूमिका थी और आपने उससे क्या सीखा?"
                         if lang == "Hindi"
                         else f"Aapke career ka sabse bada setback ya technical failure kya raha hai? Us experience se aapne personal aur professional life mein kya sikha?"
                     )
@@ -880,7 +881,7 @@ def generate_round_questions(
                     f"Why should {clean_company} hire you over dozens of other highly qualified candidates applying for this exact {clean_role}?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"{clean_company} को इस {clean_role} पद के लिए अन्य योग्य उम्मीदवारों की तुलना में आपको क्यों चुनना चाहिए?"
                         if lang == "Hindi"
                         else f"{clean_company} ko is {clean_role} ke liye dusre candidates ke comparison mein aapko kyun select karna chahiye? Aapki unique value proposition kya hai?"
                     )
@@ -897,7 +898,7 @@ def generate_round_questions(
                     f"If you receive an offer from {clean_company}, what are the specific milestones you plan to achieve during your first 90 days?"
                     if lang == "English"
                     else (
-                        f"Kripya is question ka clear aur structured javab dijiye."
+                        f"यदि आपको {clean_company} से ऑफर मिलता है, तो पहले नब्बे दिनों में आप कौन-से प्रमुख लक्ष्य हासिल करेंगे?"
                         if lang == "Hindi"
                         else f"{clean_company} join karne ke baad aapke first 30-60-90 days ka execution plan kya rahega?"
                     )
@@ -918,7 +919,7 @@ def generate_clarification_response(
     """Provides a natural clarification or restatement when candidate asks for clarification."""
     lang = language if language in ["English", "Hindi", "Hinglish"] else "English"
     if lang == "Hindi":
-        return f"Kripya is question ka clear aur structured javab dijiye."
+        return f"{interviewer_name}: निश्चित रूप से, मैं इसे सरल शब्दों में स्पष्ट करता हूँ—मूल रूप से हम यह जानना चाहते हैं: {question_text}"
     elif lang == "Hinglish":
         return f"{interviewer_name}: Sure, main question ko simplify kar deta hoon. Basically hum yeh samajhna chahte hain: {question_text}."
     else:

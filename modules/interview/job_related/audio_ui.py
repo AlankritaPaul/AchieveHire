@@ -582,9 +582,12 @@ def render_interactive_voice_studio(
             let isSessionActive = false;
             let isInterviewerSpeaking = false;
             let isUserSpeaking = false;
+            let isSubmitting = false;
             let currentTranscript = "";
             let silenceTimer = null;
             let pauseHintTimer = null;
+            let speechKeepAlive = null;
+            let speechFallbackTimer = null;
             let recognition = null;
             let synth = window.speechSynthesis || null;
 
@@ -654,7 +657,7 @@ def render_interactive_voice_studio(
                 }};
 
                 recognition.onresult = function(event) {{
-                    if (isInterviewerSpeaking) return;
+                    if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
 
                     let interim = '';
                     for (let i = event.resultIndex; i < event.results.length; ++i) {{
@@ -677,7 +680,7 @@ def render_interactive_voice_studio(
 
                     // Show thoughtful pause indicator after 2.5s of silence
                     pauseHintTimer = setTimeout(() => {{
-                        if (isUserSpeaking && !isInterviewerSpeaking) {{
+                        if (isUserSpeaking && !isInterviewerSpeaking && !isSubmitting) {{
                             statusDot.className = 'status-dot paused';
                             statusText.innerText = '⏸️ Paused (thinking...) · Take your time';
                             stageHint.innerText = 'Take your time to structure your thoughts. Continue speaking whenever you are ready, or click "Finished My Answer".';
@@ -695,17 +698,30 @@ def render_interactive_voice_studio(
 
                 recognition.onerror = function(event) {{
                     console.warn('SpeechRecognition error:', event.error);
-                    if (event.error === 'not-allowed') {{
-                        statusText.innerText = '⚠️ Microphone blocked. Click to allow.';
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {{
+                        isSessionActive = false;
+                        statusDot.className = 'status-dot';
+                        statusText.innerText = '⚠️ Microphone blocked. Allow mic or use Keyboard Mode below.';
+                        btnMain.innerText = '▶️ Resume Interview';
+                        btnMain.className = 'btn-action';
+                    }} else if (event.error === 'no-speech') {{
+                        if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
+                            statusDot.className = 'status-dot paused';
+                            statusText.innerText = '⏸️ Listening... Take your time';
+                        }}
                     }}
                 }};
 
                 recognition.onend = function() {{
                     isUserSpeaking = false;
                     animateWaveform(false);
-                    // Seamless restart while candidate turn is active
-                    if (isSessionActive && !isInterviewerSpeaking) {{
-                        try {{ recognition.start(); }} catch(e) {{}}
+                    // Seamless restart while candidate turn is active (slight delay avoids InvalidStateError)
+                    if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
+                        setTimeout(() => {{
+                            if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
+                                try {{ recognition.start(); }} catch(e) {{}}
+                            }}
+                        }}, 150);
                     }}
                 }};
             }}
@@ -747,6 +763,9 @@ def render_interactive_voice_studio(
             }}
 
             function speakInterviewerText(textToSpeak, onFinishCallback) {{
+                if (speechKeepAlive) {{ clearInterval(speechKeepAlive); speechKeepAlive = null; }}
+                if (speechFallbackTimer) {{ clearTimeout(speechFallbackTimer); speechFallbackTimer = null; }}
+
                 if (!synth) {{
                     if (onFinishCallback) onFinishCallback();
                     return;
@@ -762,6 +781,17 @@ def render_interactive_voice_studio(
 
                 try {{ synth.cancel(); synth.resume(); }} catch(e) {{}}
 
+                let speechDone = false;
+                function finishSpeech() {{
+                    if (speechDone) return;
+                    speechDone = true;
+                    if (speechKeepAlive) {{ clearInterval(speechKeepAlive); speechKeepAlive = null; }}
+                    if (speechFallbackTimer) {{ clearTimeout(speechFallbackTimer); speechFallbackTimer = null; }}
+                    isInterviewerSpeaking = false;
+                    animateWaveform(false);
+                    if (onFinishCallback) onFinishCallback();
+                }}
+
                 const utterance = new SpeechSynthesisUtterance(textToSpeak);
                 utterance.rate = speechRate;
                 utterance.pitch = 1.0;
@@ -770,17 +800,19 @@ def render_interactive_voice_studio(
                 const chosen = getClearVoice(currentInterviewerGender, LANG_CODE);
                 if (chosen) utterance.voice = chosen;
 
-                utterance.onend = function() {{
-                    isInterviewerSpeaking = false;
-                    animateWaveform(false);
-                    if (onFinishCallback) onFinishCallback();
-                }};
+                utterance.onend = finishSpeech;
+                utterance.onerror = finishSpeech;
 
-                utterance.onerror = function() {{
-                    isInterviewerSpeaking = false;
-                    animateWaveform(false);
-                    if (onFinishCallback) onFinishCallback();
-                }};
+                // Chrome long-speech keepAlive prevents silent pauses mid-sentence
+                speechKeepAlive = setInterval(() => {{
+                    if (synth.speaking) {{
+                        try {{ synth.resume(); }} catch(e) {{}}
+                    }}
+                }}, 250);
+
+                // Safety fallback so interview never hangs silently if OS TTS drops onend
+                const safeMs = Math.max(12000, (textToSpeak || '').length * 140 + 4000);
+                speechFallbackTimer = setTimeout(finishSpeech, safeMs);
 
                 synth.speak(utterance);
             }}
@@ -811,6 +843,8 @@ def render_interactive_voice_studio(
             }}
 
             async function submitCurrentAnswerImmediately() {{
+                if (isSubmitting) return;
+                isSubmitting = true;
                 stopListening();
                 btnManualDone.style.display = 'none';
 
@@ -831,9 +865,14 @@ def render_interactive_voice_studio(
                         }})
                     }});
 
+                    if (!resp.ok) {{
+                        throw new Error('HTTP ' + resp.status);
+                    }}
+
                     const data = await resp.json();
 
                     if (data.is_completed) {{
+                        isSubmitting = false;
                         renderCompletionView(data.closing_speech || data.reaction, data.round_num, data.user_id);
                         return;
                     }}
@@ -845,7 +884,7 @@ def render_interactive_voice_studio(
 
                     if (data.interviewer_name) {{
                         interviewerNameDisplay.innerText = data.interviewer_name;
-                        interviewerTitleDisplay.innerText = data.interviewer_title + ' · {company}';
+                        interviewerTitleDisplay.innerText = data.interviewer_title + ' · ' + {escaped_company};
                         avatarDisplay.innerText = data.interviewer_avatar || '🎙️';
                         currentInterviewerGender = data.interviewer_gender || 'female';
                     }}
@@ -853,12 +892,15 @@ def render_interactive_voice_studio(
                     // Interviewer speaks reaction + next question
                     const speechMessage = (data.reaction ? data.reaction + " ... " : "") + data.next_question;
                     speakInterviewerText(speechMessage, () => {{
+                        isSubmitting = false;
                         startListening();
                     }});
 
                 }} catch(err) {{
                     console.error('Turn submission failed:', err);
-                    statusText.innerText = '⚠️ Connection error. Click Resume.';
+                    isSubmitting = false;
+                    statusText.innerText = '⚠️ Connection error. Click Finished Answer to retry.';
+                    btnManualDone.style.display = 'inline-flex';
                 }}
             }}
 
@@ -876,7 +918,7 @@ def render_interactive_voice_studio(
                     // After interviewer finishes speaking closing speech: Show congratulations and Report Button
                     const root = document.getElementById('studio-root');
                     const targetReportUrl = window.parent.location.origin + window.parent.location.pathname + 
-                        '?screen=interview_job&job_view=report&round=' + (roundNum || 1) + '&uid=' + (userId || '');
+                        '?screen=interview_job&job_view=report&round=' + encodeURIComponent(roundNum || 1) + '&uid=' + encodeURIComponent(userId || '');
 
                     root.innerHTML = `
                         <div class="completed-banner">

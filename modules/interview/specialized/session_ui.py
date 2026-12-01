@@ -182,9 +182,11 @@ def render_specialized_session(t: dict, on_complete_round, on_cancel_session):
             </div>
             """), unsafe_allow_html=True)
 
-            # Speak Question via Web Speech Synthesis
+            # Speak Reaction + Question via Web Speech Synthesis
+            last_reaction = st.session_state.get("spec_sess_last_reaction", "")
+            spoken_payload = f"{last_reaction} ... {q_spoken_text}" if last_reaction else q_spoken_text
             render_voice_synthesis_player(
-                text_to_speak=q_spoken_text,
+                text_to_speak=spoken_payload,
                 language=language,
                 interviewer_gender=gender,
                 key=f"tts_q_{q_idx}",

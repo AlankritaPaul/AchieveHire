@@ -68,23 +68,34 @@ def render_job_related_interview():
     render_navigation_drawer(t)
     render_top_nav_bar(t, title="Interview › Job Related Interview")
 
-    if "job_view" in st.query_params and st.query_params.get("job_view"):
-        st.session_state["job_view_mode"] = st.query_params.get("job_view")
-    if "round" in st.query_params and st.query_params.get("round"):
+    if "job_view" in st.query_params:
+        q_job_view = st.query_params.get("job_view")
+        if q_job_view:
+            st.session_state["job_view_mode"] = q_job_view
         try:
-            st.session_state["job_report_round"] = int(st.query_params.get("round"))
+            del st.query_params["job_view"]
+        except Exception:
+            pass
+    if "round" in st.query_params:
+        q_round = st.query_params.get("round")
+        if q_round:
+            try:
+                st.session_state["job_report_round"] = int(q_round)
+            except Exception:
+                pass
+        try:
+            del st.query_params["round"]
         except Exception:
             pass
 
     view_mode = st.session_state.get("job_view_mode", "overview")
 
+    def _go_to_setup():
+        st.session_state.update({"job_view_mode": "setup"})
+        st.rerun()
+
     if view_mode == "overview":
-        render_job_interview_overview(
-            on_proceed_callback=lambda: (
-                st.session_state.update({"job_view_mode": "setup"}),
-                st.rerun(),
-            )
-        )
+        render_job_interview_overview(on_proceed_callback=_go_to_setup)
     elif view_mode == "setup":
         render_job_interview_setup()
     elif view_mode == "live":
@@ -96,4 +107,4 @@ def render_job_related_interview():
     elif view_mode == "overall_report":
         render_job_overall_report()
     else:
-        render_job_interview_overview()
+        render_job_interview_overview(on_proceed_callback=_go_to_setup)

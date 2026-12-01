@@ -106,9 +106,14 @@ def register_interview_session(
     language: str,
     questions: list,
     panel_members: list,
+    force_reset: bool = False,
 ) -> None:
     """Stores active round data in memory for fast browser-direct turn taking."""
     with _LOCK:
+        if not force_reset and session_id in _ACTIVE_SESSIONS:
+            existing = _ACTIVE_SESSIONS[session_id]
+            if not existing.get("is_completed") and existing.get("round_num") == round_num:
+                return
         _ACTIVE_SESSIONS[session_id] = {
             "session_id": session_id,
             "user_id": user_id,
@@ -222,11 +227,13 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
 
             current_q = questions[idx]
 
-            # ── 1. Evaluate with Ollama (if available) or Intelligent Rule Evaluator ──
-            ollama_up, models = check_ollama_status()
-            reaction = ""
-            classification = "Correct"
+            # ── 1. Always score & classify with evaluator so report scores are accurate ──
+            from modules.interview.job_related.evaluator import evaluate_candidate_answer
+            evaluated = evaluate_candidate_answer(current_q, candidate_answer, lang, role, company)
+            reaction = evaluated.reaction or "Good! That is noted."
 
+            # ── 2. Enhance conversational reaction with Ollama if running ──
+            ollama_up, models = check_ollama_status()
             if ollama_up and models:
                 preferred_model = models[0]
                 prompt = (
@@ -239,17 +246,9 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 ollama_reaction = query_ollama(prompt, model=preferred_model)
                 if ollama_reaction:
                     reaction = ollama_reaction
+                    evaluated.reaction = ollama_reaction
 
-            # Fallback to rich built-in evaluator if Ollama reaction not generated
-            if not reaction:
-                from modules.interview.job_related.evaluator import evaluate_candidate_answer
-                evaluated = evaluate_candidate_answer(current_q, candidate_answer, lang, role, company)
-                reaction = evaluated.reaction or "Good! That is noted."
-                classification = evaluated.classification
-                questions[idx] = evaluated
-            else:
-                current_q.user_answer = candidate_answer
-                current_q.reaction = reaction
+            questions[idx] = evaluated
 
             sess["active_idx"] += 1
             next_idx = sess["active_idx"]
@@ -278,8 +277,20 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 # Persist round evaluation directly to disk
                 try:
                     from modules.interview.job_related.evaluator import generate_round_evaluation
-                    from modules.interview.job_related.storage import save_round_evaluation
-                    
+                    from modules.interview.job_related.storage import (
+                        load_job_interview_session,
+                        initialize_job_interview_session,
+                        save_round_evaluation,
+                    )
+
+                    if not load_job_interview_session(sess["user_id"]):
+                        initialize_job_interview_session(
+                            user_id=sess["user_id"],
+                            target_role=role,
+                            target_company=company,
+                            language=lang,
+                        )
+
                     elapsed = max(60, int(time.time() - sess["start_time"]))
                     round_eval = generate_round_evaluation(
                         round_num=sess["round_num"],
@@ -342,6 +353,7 @@ def ensure_voice_bridge_running() -> int:
 
     class ReusableTCPServer(socketserver.ThreadingTCPServer):
         allow_reuse_address = True
+        daemon_threads = True
 
     try:
         _SERVER_INSTANCE = ReusableTCPServer(("127.0.0.1", BRIDGE_PORT), VoiceBridgeHTTPHandler)

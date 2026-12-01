@@ -14,7 +14,7 @@ def render_voice_synthesis_player(
     text_to_speak: str,
     language: str = "English",
     interviewer_gender: str = "female",
-    speech_rate: float = 0.95,
+    speech_rate: float = 0.86,
     key: str = "tts_player",
 ):
     """
@@ -217,7 +217,7 @@ def render_voice_recognition_widget(
             if (currentText.length > 3) {{
                 if (pWin._activeSTTTimer) clearTimeout(pWin._activeSTTTimer);
 
-                // Wait 1.4 seconds of silence after user finishes speaking
+                // Wait 6.0 seconds of silence so thoughtful pauses are never cut off
                 pWin._activeSTTTimer = setTimeout(() => {{
                     if (pWin._isInterviewerSpeaking) return;
 
@@ -240,7 +240,7 @@ def render_voice_recognition_widget(
                             submitBtn.click();
                         }}
                     }}, 150);
-                }}, 1400);
+                }}, 6000);
             }}
         }};
 

@@ -34,6 +34,7 @@ from modules.interview.job_related.audio_ui import (
 from modules.interview.voice_bridge import (
     ensure_voice_bridge_running,
     register_interview_session,
+    get_interview_session,
 )
 
 
@@ -70,6 +71,21 @@ def _init_live_round_state(round_num: int, user_id: str) -> None:
     st.session_state["job_current_speech_text"] = questions[0].question_text if questions else ""
     st.session_state["job_interviewer_reaction"] = ""
 
+    session_id = f"job_{user_id}_{round_num}"
+    ensure_voice_bridge_running()
+    register_interview_session(
+        session_id=session_id,
+        user_id=user_id,
+        round_num=round_num,
+        mode="job_related",
+        target_role=role,
+        target_company=company,
+        language=lang,
+        questions=questions,
+        panel_members=panel,
+        force_reset=True,
+    )
+
 
 def render_job_live_interview_session(round_num: int):
     """Renders the realistic, transparent live interview room."""
@@ -105,6 +121,24 @@ def render_job_live_interview_session(round_num: int):
     mins_rem = remaining_sec // 60
     secs_rem = remaining_sec % 60
     timer_color = "#DC2626" if remaining_sec < 180 else t["accent"]
+
+    session_id = f"job_{user_id}_{round_num}"
+    port = ensure_voice_bridge_running()
+    register_interview_session(
+        session_id=session_id,
+        user_id=user_id,
+        round_num=round_num,
+        mode="job_related",
+        target_role=role,
+        target_company=company,
+        language=lang,
+        questions=state.questions_list,
+        panel_members=state.panel_members,
+        force_reset=False,
+    )
+    bridge_sess = get_interview_session(session_id)
+    if bridge_sess and bridge_sess.get("active_idx", 0) > state.active_question_index:
+        state.active_question_index = bridge_sess["active_idx"]
 
     total_q = len(state.questions_list)
     curr_idx = state.active_question_index
@@ -182,21 +216,6 @@ def render_job_live_interview_session(round_num: int):
     </div>
     """), unsafe_allow_html=True)
 
-    # Register with fast Voice Bridge for seamless, hands-free turn taking
-    session_id = f"job_{user_id}_{round_num}"
-    port = ensure_voice_bridge_running()
-    register_interview_session(
-        session_id=session_id,
-        user_id=user_id,
-        round_num=round_num,
-        mode="job_related",
-        target_role=role,
-        target_company=company,
-        language=lang,
-        questions=state.questions_list,
-        panel_members=state.panel_members,
-    )
-
     initial_q_text = state.questions_list[curr_idx].question_text
     render_interactive_voice_studio(
         session_id=session_id,
@@ -227,6 +246,8 @@ def render_job_live_interview_session(round_num: int):
             evaluated_q = evaluate_candidate_answer(current_q, ans_val, lang, role, company)
             state.questions_list[curr_idx] = evaluated_q
             state.active_question_index += 1
+            if bridge_sess:
+                bridge_sess["active_idx"] = state.active_question_index
             if state.active_question_index >= len(state.questions_list):
                 _finalize_round(round_num, user_id, elapsed_sec, role, company, lang)
             st.rerun()
@@ -237,7 +258,6 @@ def render_job_live_interview_session(round_num: int):
         if st.button("Exit Interview Round", key="btn_exit_session_round"):
             del st.session_state["job_live_state"]
             st.session_state["job_view_mode"] = "setup"
-            st.rerun()
             st.rerun()
 
 

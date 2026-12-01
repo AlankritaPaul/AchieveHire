@@ -129,6 +129,8 @@ def render_job_round_report(round_num: int):
             if round_num < 6:
                 next_num = round_num + 1
                 if st.button(f"Proceed to Round {next_num} ›", type="primary", use_container_width=True, key=f"btn_proceed_r{next_num}"):
+                    if "job_live_state" in st.session_state:
+                        del st.session_state["job_live_state"]
                     st.session_state["job_active_round_num"] = next_num
                     st.session_state["job_view_mode"] = "live"
                     st.rerun()

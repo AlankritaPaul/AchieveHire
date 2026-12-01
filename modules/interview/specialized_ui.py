@@ -82,9 +82,15 @@ def render_specialized_interview():
         )
         st.session_state["spec_view_state"] = "session"
 
-    def on_complete_round(round_report, overall_report=None):
-        st.session_state["spec_current_round_report"] = round_report
-        st.session_state["spec_current_overall_report"] = overall_report
+    def on_complete_round(round_num_or_report, round_report=None, overall_report=None):
+        if isinstance(round_num_or_report, dict) and round_report is None:
+            actual_report = round_num_or_report
+            actual_overall = None
+        else:
+            actual_report = round_report
+            actual_overall = overall_report
+        st.session_state["spec_current_round_report"] = actual_report
+        st.session_state["spec_current_overall_report"] = actual_overall
         st.session_state["spec_view_state"] = "report"
 
     def on_cancel_session():

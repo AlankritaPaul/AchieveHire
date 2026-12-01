@@ -13,6 +13,7 @@ Features:
 - Strict rule: NO certificates.
 """
 
+import html
 import io
 from pathlib import Path
 from typing import Dict, Any, List, Optional
@@ -31,6 +32,11 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 
 STAMP_PATH = Path(__file__).resolve().parent.parent.parent.parent / "assets" / "achievehire_official_stamp.png"
+
+
+def _esc(val: Any) -> str:
+    """Escapes XML/HTML characters for ReportLab Paragraph safety."""
+    return html.escape(str(val or ""))
 
 
 def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
@@ -59,8 +65,8 @@ def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
     story.append(Paragraph("Better Preparation. Stronger Presentation.", brand_sub))
     story.append(Spacer(1, 8))
 
-    r_name = report_data.get("round_name", f"Round {report_data.get('round_num', 1)}")
-    diff = report_data.get("difficulty", "Moderate")
+    r_name = _esc(report_data.get("round_name", f"Round {report_data.get('round_num', 1)}"))
+    diff = _esc(report_data.get("difficulty", "Moderate"))
     score = report_data.get("overall_score", 0)
 
     # 2. Metadata Table
@@ -70,12 +76,12 @@ def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
             Paragraph(f"<b>Overall Readiness Score:</b> <font color='#2563EB'><b>{score}/100</b></font>", bold_body),
         ],
         [
-            Paragraph(f"<b>Target Role:</b> {report_data.get('target_role', 'Software Engineer')}", body_style),
-            Paragraph(f"<b>Target Company:</b> {report_data.get('target_company', 'Technology Solutions')}", body_style),
+            Paragraph(f"<b>Target Role:</b> {_esc(report_data.get('target_role', 'Software Engineer'))}", body_style),
+            Paragraph(f"<b>Target Company:</b> {_esc(report_data.get('target_company', 'Technology Solutions'))}", body_style),
         ],
         [
-            Paragraph(f"<b>Interview Language:</b> {report_data.get('language', 'English')}", body_style),
-            Paragraph(f"<b>Completion Date:</b> {report_data.get('completion_date', '')}", body_style),
+            Paragraph(f"<b>Interview Language:</b> {_esc(report_data.get('language', 'English'))}", body_style),
+            Paragraph(f"<b>Completion Date:</b> {_esc(report_data.get('completion_date', ''))}", body_style),
         ],
         [
             Paragraph(f"<b>Time Allowed:</b> {report_data.get('duration_allowed_sec', 0) // 60} Minutes", body_style),
@@ -95,7 +101,7 @@ def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
     # 3. Executive Summary
     story.append(Paragraph("<b>Executive Summary</b>", sec_title))
     story.append(Spacer(1, 4))
-    story.append(Paragraph(report_data.get("executive_summary", ""), body_style))
+    story.append(Paragraph(_esc(report_data.get("executive_summary", "")), body_style))
     story.append(Spacer(1, 10))
 
     # 4. Criteria Breakdown
@@ -132,20 +138,23 @@ def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
 
     questions = report_data.get("questions", [])
     for idx, q in enumerate(questions, 1):
-        q_text = q.get("question_text", "")
-        u_ans = q.get("user_answer", "") or "Unanswered"
-        cls_name = q.get("classification", "Unanswered")
-        better_ans = q.get("better_possible_answer", "")
-        exp_text = q.get("correct_explanation", "")
+        q_text = _esc(q.get("question_text", ""))
+        u_ans = _esc(q.get("user_answer", "") or "Unanswered")
+        cls_name = _esc(q.get("classification", "Unanswered"))
+        better_ans = _esc(q.get("better_possible_answer", ""))
+        exp_text = _esc(q.get("correct_explanation", ""))
+        i_name = _esc(q.get('interviewer_name', 'Interviewer'))
+        i_title = _esc(q.get('interviewer_title', ''))
+        fb_text = _esc(q.get('feedback', ''))
 
         q_table = [
             [
-                Paragraph(f"<b>Q{idx}: {q.get('interviewer_name', 'Interviewer')} ({q.get('interviewer_title', '')})</b>", bold_body),
+                Paragraph(f"<b>Q{idx}: {i_name} ({i_title})</b>", bold_body),
                 Paragraph(f"<b>Classification:</b> <font color='#2563EB'><b>{cls_name}</b></font>", ParagraphStyle('R', parent=bold_body, alignment=2)),
             ],
             [Paragraph(f"<b>Question Asked:</b> {q_text}", body_style), ""],
             [Paragraph(f"<b>Candidate's Answer:</b><br/><i>\"{u_ans}\"</i>", body_style), ""],
-            [Paragraph(f"<b>Diagnostic Feedback:</b> {q.get('feedback', '')}", body_style), ""],
+            [Paragraph(f"<b>Diagnostic Feedback:</b> {fb_text}", body_style), ""],
             [Paragraph(f"<b>Technical Explanation:</b> {exp_text}", body_style), ""],
             [Paragraph(f"<b>Better Possible Answer (Model Example):</b><br/><font color='#059669'><i>{better_ans}</i></font>", body_style), ""],
         ]
@@ -169,10 +178,10 @@ def generate_job_round_pdf(report_data: Dict[str, Any]) -> bytes:
     story.append(Paragraph("<b>Improvement & Practice Roadmap</b>", sec_title))
     story.append(Spacer(1, 4))
 
-    well_p = "<br/>".join([f"• {x}" for x in report_data.get("what_went_well", [])])
-    need_p = "<br/>".join([f"• {x}" for x in report_data.get("what_needs_improvement", [])])
-    how_p = "<br/>".join([f"• {x}" for x in report_data.get("how_to_improve", [])])
-    next_p = "<br/>".join([f"• {x}" for x in report_data.get("what_to_practise_next", [])])
+    well_p = "<br/>".join([f"• {_esc(x)}" for x in report_data.get("what_went_well", [])])
+    need_p = "<br/>".join([f"• {_esc(x)}" for x in report_data.get("what_needs_improvement", [])])
+    how_p = "<br/>".join([f"• {_esc(x)}" for x in report_data.get("how_to_improve", [])])
+    next_p = "<br/>".join([f"• {_esc(x)}" for x in report_data.get("what_to_practise_next", [])])
 
     imp_table = [
         [Paragraph("<b>What You Did Well</b>", bold_body), Paragraph("<b>What Needs Improvement</b>", bold_body)],
@@ -244,9 +253,9 @@ def generate_job_overall_pdf(session: Dict[str, Any]) -> bytes:
     story.append(Paragraph("Better Preparation. Stronger Presentation.", brand_sub))
     story.append(Spacer(1, 8))
 
-    role = session.get("target_role", "Software Engineer")
-    company = session.get("target_company", "Google")
-    lang = session.get("language", "English")
+    role = _esc(session.get("target_role", "Software Engineer"))
+    company = _esc(session.get("target_company", "Google"))
+    lang = _esc(session.get("language", "English"))
 
     evals = session.get("round_evaluations", {})
     scores = [evals[str(r)].get("overall_score", 0) for r in range(1, 7) if str(r) in evals]

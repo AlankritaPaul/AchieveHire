@@ -219,7 +219,7 @@ def check_level_completion(user_id: str, mode: str) -> Tuple[bool, int, str]:
     clean_u = "".join(c for c in (user_id or "guest").strip().lower() if c.isalnum() or c in "_-")
 
     if "Specialized" in mode:
-        data_dir = Path("data/interviews")
+        data_dir = Path(__file__).resolve().parent.parent.parent.parent / "data" / "interviews"
         if data_dir.exists():
             for f in data_dir.glob(f"specialized_{clean_u}_*.json"):
                 try:
