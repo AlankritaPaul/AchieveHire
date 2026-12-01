@@ -34,9 +34,9 @@ REACTIONS_STRONG = {
         "Excellent point! Moving on to our next topic.",
     ],
     "Hindi": [
-        "Acha javab! Aapne clear explanation diya. Agla question dekhte hain.",
-        "Sahi javab! Aapne key points ache se cover kiye. Aage badhte hain.",
-        "Bohot badiya! Aapka reasoning strong hai. Let's continue.",
+        "बहुत अच्छा उत्तर! आपने स्पष्ट और व्यवस्थित ढंग से समझाया।",
+        "बढ़िया जवाब! आपने मुख्य बिंदुओं को अच्छी तरह से कवर किया।",
+        "शानदार तर्क! आपका दृष्टिकोण काफी स्पष्ट है।",
     ],
     "Hinglish": [
         "Good! Kaafi clear aur structured answer hai. Let's move to the next question.",
@@ -52,8 +52,8 @@ REACTIONS_NEUTRAL = {
         "Okay, I see. Let's take our next question now.",
     ],
     "Hindi": [
-        "Okay! Samajh gaya. Ab agla question dekhte hain.",
-        "Thik hai! Isko note karke hum aage badhte hain.",
+        "ठीक है, आपकी बात समझ आ गई। चलिए आगे बढ़ते हैं।",
+        "समझ गया, इसे ध्यान में रखते हुए अगले प्रश्न पर चलते हैं।",
     ],
     "Hinglish": [
         "Okay! Understood, isko note karke next topic par badhte hain.",
@@ -948,3 +948,163 @@ def generate_closing_qa_response(
         answer = f"Thank you for asking that thoughtful question. At {clean_company}, we believe in complete transparency with our candidates. In this {clean_role}, your work will directly touch our core mission, and you will work alongside exceptionally talented colleagues who care deeply about building world-class products."
 
     return f"{panel_lead.name} ({panel_lead.title}): \"{answer}\""
+
+
+_STOPWORDS = {
+    "the", "and", "that", "this", "with", "from", "have", "were", "been", "being",
+    "about", "would", "could", "should", "there", "their", "which", "while", "where",
+    "what", "when", "into", "your", "some", "more", "very", "just", "like", "also",
+    "they", "them", "then", "than", "because", "using", "used", "make", "made", "work",
+    "working", "worked", "well", "good", "really", "actually", "basically", "things",
+    "thing", "want", "wanted", "know", "think", "feel", "candidate", "spoke", "response",
+    "recorded", "spoken", "interview", "question", "answer", "experience", "years", "year",
+    "name", "hello", "myself", "currently", "presently", "doing", "done", "able", "much",
+    "many", "most", "such", "only", "here", "over", "each", "both", "even", "still",
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "building", "built", "create", "created", "last", "first", "second", "third",
+    "percent", "across", "through", "during", "after", "before", "project", "projects",
+    "role", "company", "team", "time", "helping", "helped", "including", "especially",
+    "maine", "apna", "apne", "mera", "meri", "mere", "humne", "hamara", "karta", "karti",
+    "kiya", "kiye", "hota", "hoti", "raha", "rahi", "hain", "hai", "aur", "mein", "liye",
+    "ke", "ka", "ki", "ko", "se", "par", "bhi", "toh", "woh", "yeh", "jo", "jab", "tab",
+}
+
+
+def extract_key_topics(candidate_answer: str, max_topics: int = 3) -> List[str]:
+    """Extracts distinct, meaningful keywords/concepts mentioned by the candidate, prioritizing technical terms."""
+    import re
+    words = re.findall(r"[A-Za-z0-9\+\#\.]{3,}", candidate_answer or "")
+    seen = set()
+    candidates = []
+    for w in words:
+        clean_w = w.strip(".")
+        wl = clean_w.lower()
+        if wl in _STOPWORDS or wl.isdigit() or len(wl) < 3:
+            continue
+        if wl not in seen:
+            seen.add(wl)
+            # Prioritize proper/technical terms (mixed case, uppercase, symbols, or long domain terms)
+            is_tech = any(ch.isupper() for ch in clean_w[1:]) or clean_w[0].isupper() or any(ch in clean_w for ch in "+#.")
+            candidates.append((0 if is_tech else 1, len(candidates), clean_w))
+    candidates.sort(key=lambda x: (x[0], x[1]))
+    return [c[2] for c in candidates[:max_topics]]
+
+
+def build_adaptive_transition_and_question(
+    candidate_answer: str,
+    next_question: str,
+    classification: str,
+    language: str,
+    job_role: str = "Software Engineer",
+    company: str = "our company",
+) -> Tuple[str, str]:
+    """
+    Produces an answer-aware interviewer reaction AND adapts the next question
+    to reflect both the length/depth of the candidate's answer and the specific topics mentioned.
+    """
+    lang = language if language in ["English", "Hindi", "Hinglish"] else "English"
+    clean_ans = (candidate_answer or "").strip()
+    is_placeholder = clean_ans.lower() in {
+        "", "candidate spoke response.", "candidate spoken response recorded.",
+        "candidate spoken technical response recorded.",
+    }
+    words = clean_ans.split() if not is_placeholder else []
+    wc = len(words)
+    topics = extract_key_topics(clean_ans, max_topics=2) if not is_placeholder else []
+    topic_str = " and ".join(topics) if topics else ""
+
+    if is_placeholder:
+        if lang == "Hindi":
+            reaction = "आपकी आवाज़ का ट्रांसक्रिप्शन स्पष्ट नहीं मिल पाया, इसलिए आगे बढ़ने के लिए कृपया सुनिश्चित करें कि माइक्रोफ़ोन स्पष्ट सुन रहा है।"
+            adapted_q = f"कृपया इस अगले प्रश्न का उत्तर स्पष्ट और थोड़ा विस्तार से दें: {next_question}"
+        elif lang == "Hinglish":
+            reaction = "Voice transcription clear capture nahi ho paaya, lekin chaliye agla question dekhte hain."
+            adapted_q = f"Is next question ka answer thoda clear aur detail mein dijiyega: {next_question}"
+        else:
+            reaction = "I did not catch clear words in the transcript for that turn, so please speak clearly near your microphone."
+            adapted_q = f"For this next question, please walk me through your thoughts in clear detail: {next_question}"
+        return reaction, adapted_q
+
+    if classification == "Unanswered":
+        if lang == "Hindi":
+            reaction = "कोई बात नहीं, ईमानदारी से बताने के लिए धन्यवाद। चलिए अगले विषय पर चलते हैं।"
+            adapted_q = f"चलिए इस दूसरे पहलू को देखते हैं: {next_question}"
+        elif lang == "Hinglish":
+            reaction = "No problem, honestly batane ke liye thank you. Chaliye next topic dekhte hain."
+            adapted_q = f"Ab is dusre area par baat karte hain: {next_question}"
+        else:
+            reaction = "Thank you for being upfront about that. Let us pivot to a different area."
+            adapted_q = f"Shifting gears a bit: {next_question}"
+        return reaction, adapted_q
+
+    # 1. Very brief / short answer (< 15 words) -> Explicitly note brevity & ask for concrete example/depth next
+    if wc < 15:
+        if lang == "Hindi":
+            ref = f"आपने {topic_str} का उल्लेख किया, लेकिन " if topic_str else ""
+            reaction = f"{ref}आपका उत्तर काफी संक्षिप्त था। वास्तविक {company} इंटरव्यू में उदाहरणों के साथ गहराई की अपेक्षा होती है।"
+            adapted_q = f"कृपया इस अगले प्रश्न में एक ठोस उदाहरण और चरणबद्ध विवरण के साथ उत्तर दें: {next_question}"
+        elif lang == "Hinglish":
+            ref = f"Aapne {topic_str} mention kiya, lekin " if topic_str else ""
+            reaction = f"{ref}aapka answer kaafi brief tha. {company} ke interviews mein real examples aur depth zaroori hote hain."
+            adapted_q = f"Is next question mein please ek concrete example aur proper steps ke saath explain karein: {next_question}"
+        else:
+            ref = f"You mentioned {topic_str}, though " if topic_str else ""
+            reaction = f"{ref}that answer was very brief. For a {job_role} role at {company}, we look for specific examples and measurable context."
+            adapted_q = f"Since your previous response was quite short, please give a concrete example and explain your reasoning on this next one: {next_question}"
+        return reaction, adapted_q
+
+    # 2. Moderate answer (15 - 44 words) -> Acknowledge points & nudge for deeper trade-offs
+    if wc < 45:
+        if lang == "Hindi":
+            ref = f"{topic_str} पर आपके विचार उपयोगी थे।" if topic_str else "आपके मुख्य बिंदु स्पष्ट थे।"
+            reaction = f"धन्यवाद, {ref} यह एक अच्छा आधार है, हालांकि इसमें व्यावहारिक प्रभाव और जोड़ें।"
+            adapted_q = f"इसे आगे बढ़ाते हुए: {next_question}"
+        elif lang == "Hinglish":
+            ref = f"{topic_str} par aapka point clear tha." if topic_str else "Aapka basic point samajh aa gaya."
+            reaction = f"Thanks! {ref} Yeh achhi shuruwat hai, thode practical trade-offs add karne se answer aur strong hoga."
+            adapted_q = f"Isko aage badhate hue: {next_question}"
+        else:
+            ref = f"I appreciate what you shared around {topic_str}." if topic_str else "Thank you for that overview."
+            reaction = f"{ref} That covers the baseline well, and adding specific trade-offs or metrics would make it even stronger."
+            adapted_q = f"Building on what you just covered: {next_question}"
+        return reaction, adapted_q
+
+    # 3. Lengthy, detailed answer (45 - 180 words) -> Praise depth, reference specific topics, bridge dynamically
+    if wc <= 180:
+        if lang == "Hindi":
+            ref = f"जिस तरह आपने {topic_str} को विस्तार से समझाया, वह प्रभावशाली था।" if topic_str else "आपका उत्तर काफी विस्तृत और सुव्यवस्थित था।"
+            reaction = f"बहुत बढ़िया! {ref} इसमें अच्छी तकनीकी गहराई दिखी।"
+            adapted_q = (
+                f"{topic_str} पर आपकी पकड़ को देखते हुए, आइए अब इसे परखते हैं: {next_question}"
+                if topic_str else f"इसी स्तर की गहराई के साथ अगला प्रश्न: {next_question}"
+            )
+        elif lang == "Hinglish":
+            ref = f"Jis tarah aapne {topic_str} ko detail mein explain kiya, woh kaafi strong tha." if topic_str else "Aapka answer kaafi detailed aur well-structured tha."
+            reaction = f"Great explanation! {ref}"
+            adapted_q = (
+                f"Kyunki aapne {topic_str} highlight kiya, us context mein batayein: {next_question}"
+                if topic_str else f"Isi depth ko continue karte hue next question: {next_question}"
+            )
+        else:
+            ref = f"I particularly liked how you went into detail on {topic_str}." if topic_str else "That was a comprehensive and well-structured response."
+            reaction = f"Strong answer. {ref} The level of practical context fits well for a {job_role} at {company}."
+            adapted_q = (
+                f"Since you highlighted experience with {topic_str}, let us connect that to the next area: {next_question}"
+                if topic_str else f"Continuing at that same depth: {next_question}"
+            )
+        return reaction, adapted_q
+
+    # 4. Excessively long answer (> 180 words) -> Acknowledge thoroughness, coach on conciseness
+    if lang == "Hindi":
+        ref = f"{topic_str} सहित " if topic_str else ""
+        reaction = f"आपने {ref}बहुत सारी जानकारी साझा की, लेकिन पैनल इंटरव्यू में अपने उत्तर को नब्बे सेकंड के भीतर संक्षिप्त रखना बेहतर होता है।"
+        adapted_q = f"कृपया इस अगले प्रश्न का उत्तर मुख्य बिंदुओं पर केंद्रित और संक्षिप्त रखें: {next_question}"
+    elif lang == "Hinglish":
+        ref = f"{topic_str} ke saath " if topic_str else ""
+        reaction = f"Aapne {ref}kaafi detail cover ki, bas dhyaan rakhein ki live panel mein answers crisp aur 90 seconds ke andar rahein."
+        adapted_q = f"Is next question ko thoda concise aur to-the-point rakhte hue batayein: {next_question}"
+    else:
+        ref = f"including {topic_str}, " if topic_str else ""
+        reaction = f"You covered a lot of ground, {ref}though in live {company} panels it helps to keep answers tighter and under 90 seconds."
+        adapted_q = f"For this next question, aim for a crisp, structured summary: {next_question}"
+    return reaction, adapted_q

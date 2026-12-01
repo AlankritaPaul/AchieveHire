@@ -526,9 +526,9 @@ def render_interactive_voice_studio(
                 </button>
                 <div class="speed-control">
                     <span>Voice Speed:</span>
-                    <button class="speed-btn" id="spd-slow" onclick="setSpeechRate(0.80)">0.8x Slow</button>
-                    <button class="speed-btn active" id="spd-norm" onclick="setSpeechRate(0.86)">0.86x Natural</button>
-                    <button class="speed-btn" id="spd-fast" onclick="setSpeechRate(0.95)">0.95x</button>
+                    <button class="speed-btn" id="spd-slow" onclick="setSpeechRate(0.85)">0.85x Slow</button>
+                    <button class="speed-btn active" id="spd-norm" onclick="setSpeechRate(0.96)">0.96x Natural</button>
+                    <button class="speed-btn" id="spd-fast" onclick="setSpeechRate(1.08)">1.08x</button>
                 </div>
             </div>
         </div>
@@ -552,7 +552,7 @@ def render_interactive_voice_studio(
                 pDoc.querySelectorAll('iframe').forEach(f => f.setAttribute('allow', 'microphone; camera; autoplay;'));
             }} catch(e) {{}}
 
-            let speechRate = 0.86;
+            let speechRate = 0.96;
             let isSessionActive = false;
             let isInterviewerSpeaking = false;
             let isUserSpeaking = false;
@@ -588,9 +588,9 @@ def render_interactive_voice_studio(
             function setSpeechRate(rate) {{
                 speechRate = rate;
                 document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
-                if (rate === 0.80) document.getElementById('spd-slow').classList.add('active');
-                else if (rate === 0.86) document.getElementById('spd-norm').classList.add('active');
-                else if (rate === 0.95) document.getElementById('spd-fast').classList.add('active');
+                if (rate <= 0.86) document.getElementById('spd-slow').classList.add('active');
+                else if (rate <= 1.0) document.getElementById('spd-norm').classList.add('active');
+                else document.getElementById('spd-fast').classList.add('active');
             }}
 
             function getClearVoice(gender, lang) {{
@@ -598,23 +598,27 @@ def render_interactive_voice_studio(
                 const voices = synth.getVoices();
                 if (!voices || voices.length === 0) return null;
 
-                const isFemale = gender.toLowerCase().includes('female');
-                const priorityNames = isFemale 
-                    ? ["Google US English", "Google UK English Female", "Microsoft Zira", "Jenny", "Aria", "Natural"]
-                    : ["Google UK English Male", "Microsoft David", "Guy", "Natural"];
+                const langPrefix = (lang || 'en-US').slice(0, 2).toLowerCase();
+                const isFemale = (gender || 'female').toLowerCase().includes('female');
 
-                for (const name of priorityNames) {{
-                    const found = voices.find(v => v.name.includes(name));
+                // Always filter to voices matching the target interview language first
+                const langVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+                const pool = langVoices.length > 0 ? langVoices : voices;
+
+                const femaleKeywords = ["natural", "online", "aria", "jenny", "neerja", "swara", "zira", "samantha", "google us english", "google uk english female", "google हिन्दी", "kalpana", "female"];
+                const maleKeywords = ["natural", "online", "guy", "madhur", "prabhat", "david", "daniel", "google uk english male", "hemant", "ravi", "male"];
+                const primaryKeywords = isFemale ? femaleKeywords : maleKeywords;
+
+                for (const kw of primaryKeywords) {{
+                    const found = pool.find(v => (v.name || '').toLowerCase().includes(kw));
                     if (found) return found;
                 }}
 
-                const byLangAndGender = voices.find(v => v.lang.startsWith(lang.substring(0, 2)) && 
-                    (isFemale ? (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira'))
-                              : (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david'))));
-                if (byLangAndGender) return byLangAndGender;
+                // Next prefer any Google / Natural / Online voice in the matching language
+                const clearFallback = pool.find(v => /natural|online|google/i.test(v.name || ''));
+                if (clearFallback) return clearFallback;
 
-                const anyLang = voices.find(v => v.lang.startsWith(lang.substring(0, 2)));
-                return anyLang || voices[0];
+                return pool[0];
             }}
 
             // Set up Speech Recognition on parent window for reliable mic permissions
@@ -788,12 +792,12 @@ def render_interactive_voice_studio(
                 utterance.onend = finishSpeech;
                 utterance.onerror = finishSpeech;
 
-                // Chrome long-speech keepAlive prevents silent pauses mid-sentence
+                // Periodic keepAlive every 10s only for long speeches without chopping audio
                 speechKeepAlive = setInterval(() => {{
                     if (synth.speaking) {{
                         try {{ synth.resume(); }} catch(e) {{}}
                     }}
-                }}, 250);
+                }}, 10000);
 
                 // Safety fallback so interview never hangs silently if OS TTS drops onend
                 const safeMs = Math.max(12000, (textToSpeak || '').length * 140 + 4000);
@@ -877,8 +881,8 @@ def render_interactive_voice_studio(
                         currentInterviewerGender = data.interviewer_gender || 'female';
                     }}
 
-                    // Interviewer speaks reaction + next question
-                    const speechMessage = (data.reaction ? data.reaction + " ... " : "") + data.next_question;
+                    // Interviewer speaks reaction + next question cleanly
+                    const speechMessage = (data.reaction ? data.reaction + ". " : "") + data.next_question;
                     speakInterviewerText(speechMessage, () => {{
                         isSubmitting = false;
                         startListening();

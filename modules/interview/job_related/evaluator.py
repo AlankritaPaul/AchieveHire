@@ -44,6 +44,7 @@ from modules.interview.job_related.engine import (
     REACTIONS_NEUTRAL,
     REACTIONS_DEEPEN,
     REACTIONS_REDIRECT,
+    build_adaptive_transition_and_question,
 )
 
 
@@ -84,13 +85,8 @@ def evaluate_candidate_answer(
         question_record.scores = {c: 15 for c in EVALUATION_CRITERIA}
         question_record.scores["Interview Behaviour"] = 65  # Honest self-awareness is respected
         question_record.feedback = "Question marked as unanswered. Transparently acknowledging gaps in knowledge is respected in professional interviews, but this topic requires study before progressing."
-        question_record.reaction = (
-            "Understood. We will note that and proceed to the next area."
-            if lang == "English"
-            else "Kripya is question ka clear aur structured javab dijiye."
-            if lang == "Hindi"
-            else "Understood. Isko note karke hum agle topic par badhte hain."
-        )
+        reaction, _ = build_adaptive_transition_and_question(clean_ans, "", "Unanswered", lang, job_role, company)
+        question_record.reaction = reaction
         return question_record
 
     word_count = len(clean_ans.split())
@@ -110,13 +106,8 @@ def evaluate_candidate_answer(
             "Interview Behaviour": 50,
         }
         question_record.feedback = "The response is too brief to adequately demonstrate technical depth or clear understanding of the subject matter."
-        question_record.reaction = (
-            "I see. That was quite brief. Let's move to the next question."
-            if lang == "English"
-            else "Kripya is question ka clear aur structured javab dijiye."
-            if lang == "Hindi"
-            else "Yeh kafi brief tha. Let's move to the next question."
-        )
+        reaction, _ = build_adaptive_transition_and_question(clean_ans, "", "Unclear", lang, job_role, company)
+        question_record.reaction = reaction
         return question_record
 
     # Check for Excessively Long / Rambling (> 220 words)
@@ -134,13 +125,8 @@ def evaluate_candidate_answer(
             "Interview Behaviour": 58,
         }
         question_record.feedback = "While the response contains relevant points, it is excessively verbose and loses conversational focus. In executive interviews, aim for structured 90-second answers."
-        question_record.reaction = (
-            "Thank you. Try to keep your answers more concise and focused on the core point. Let's continue."
-            if lang == "English"
-            else "Kripya is question ka clear aur structured javab dijiye."
-            if lang == "Hindi"
-            else "Thank you. Answers ko thoda crisp aur structured rakhein please. Let's continue."
-        )
+        reaction, _ = build_adaptive_transition_and_question(clean_ans, "", "Excessively Long", lang, job_role, company)
+        question_record.reaction = reaction
         return question_record
 
     # Normal answer scoring: Evaluate technical substance, relevance, and clarity
@@ -181,23 +167,20 @@ def evaluate_candidate_answer(
     if avg_score >= 82:
         question_record.classification = "Correct"
         question_record.feedback = f"Strong, well-structured answer. Effectively addressed key engineering and domain considerations relevant to a {job_role} at {company}."
-        reactions = REACTIONS_STRONG.get(lang, REACTIONS_STRONG["English"])
-        question_record.reaction = reactions[len(clean_ans) % len(reactions)]
     elif avg_score >= 68:
         question_record.classification = "Partially Correct"
         question_record.feedback = "Good fundamental answer that covers core ideas, but could be enhanced with more specific architecture trade-offs or measurable outcomes."
-        reactions = REACTIONS_DEEPEN.get(lang, REACTIONS_DEEPEN["English"])
-        question_record.reaction = reactions[len(clean_ans) % len(reactions)]
     elif avg_score >= 50:
         question_record.classification = "Correct but Incomplete"
         question_record.feedback = "The answer touches on the correct general direction, but lacks critical implementation details and technical depth."
-        reactions = REACTIONS_NEUTRAL.get(lang, REACTIONS_NEUTRAL["English"])
-        question_record.reaction = reactions[len(clean_ans) % len(reactions)]
     else:
         question_record.classification = "Incorrect"
         question_record.feedback = "The answer missed key technical principles required for this scenario. Review the recommended model answer below."
-        reactions = REACTIONS_REDIRECT.get(lang, REACTIONS_REDIRECT["English"])
-        question_record.reaction = reactions[len(clean_ans) % len(reactions)]
+
+    reaction, _ = build_adaptive_transition_and_question(
+        clean_ans, "", question_record.classification, lang, job_role, company
+    )
+    question_record.reaction = reaction
 
     return question_record
 

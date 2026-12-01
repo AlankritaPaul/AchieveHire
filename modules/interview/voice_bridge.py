@@ -229,8 +229,9 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
 
             # ── 1. Always score & classify with evaluator so report scores are accurate ──
             from modules.interview.job_related.evaluator import evaluate_candidate_answer
+            from modules.interview.job_related.engine import build_adaptive_transition_and_question
             evaluated = evaluate_candidate_answer(current_q, candidate_answer, lang, role, company)
-            reaction = evaluated.reaction or "Good! That is noted."
+            reaction = evaluated.reaction or "Thank you, that is noted."
 
             # ── 2. Enhance conversational reaction with Ollama if running ──
             ollama_up, models = check_ollama_status()
@@ -239,9 +240,9 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 prompt = (
                     f"You are {current_q.interviewer_name}, {current_q.interviewer_title} at {company} interviewing for {role}.\n"
                     f"Question asked: \"{current_q.question_text}\"\n"
-                    f"Candidate spoke: \"{candidate_answer}\"\n"
-                    f"Provide a natural, conversational 1-sentence reaction to the candidate's answer in {lang}. "
-                    f"Keep it authentic, concise, and professional."
+                    f"Candidate spoke ({len(candidate_answer.split())} words): \"{candidate_answer}\"\n"
+                    f"Provide a natural, conversational 1-sentence reaction in {lang} that specifically references what the candidate said "
+                    f"and responds appropriately to whether the answer was brief or detailed. Keep it clear and professional."
                 )
                 ollama_reaction = query_ollama(prompt, model=preferred_model)
                 if ollama_reaction:
@@ -260,17 +261,17 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 # Authentic closing speech
                 if "hindi" in lang.lower():
                     closing = (
-                        f"{reaction} ... आज के इस इंटरव्यू राउंड के लिए आपका बहुत-बहुत धन्यवाद। "
+                        f"{reaction}. आज के इस इंटरव्यू राउंड के लिए आपका बहुत-बहुत धन्यवाद। "
                         f"हमारे पूरे पैनल ने आपके सभी जवाबों का मूल्यांकन कर लिया है। आपकी विस्तृत परफॉर्मेंस रिपोर्ट अब तैयार है।"
                     )
                 elif "hinglish" in lang.lower():
                     closing = (
-                        f"{reaction} ... Thank you so much aaj ke is interview session ke liye. "
+                        f"{reaction}. Thank you so much aaj ke is interview session ke liye. "
                         f"Hamare panel ne aapke sabhi responses evaluate kar liye hain, aur aapka scorecard report ab ready hai."
                     )
                 else:
                     closing = (
-                        f"{reaction} ... Thank you very much for your time and participation today. "
+                        f"{reaction}. Thank you very much for your time and participation today. "
                         f"That concludes all questions for this round. Our panel has completed your evaluation, and your comprehensive performance report is now ready."
                     )
 
@@ -318,15 +319,27 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 }).encode("utf-8"))
                 return
 
-            # Next Question setup
+            # Next Question setup: adapt next question based on candidate's answer length & content
             next_q = questions[next_idx]
             next_interviewer = next((p for p in panel if p.id == next_q.interviewer_id), panel[0])
+
+            adaptive_reaction, adapted_question_text = build_adaptive_transition_and_question(
+                candidate_answer=candidate_answer,
+                next_question=next_q.question_text,
+                classification=evaluated.classification,
+                language=lang,
+                job_role=role,
+                company=company,
+            )
+            if not (ollama_up and models):
+                reaction = adaptive_reaction
+            next_q.question_text = adapted_question_text
 
             self._set_cors_headers(200)
             self.wfile.write(json.dumps({
                 "is_completed": False,
                 "reaction": reaction,
-                "next_question": next_q.question_text,
+                "next_question": adapted_question_text,
                 "question_index": next_idx,
                 "total_questions": len(questions),
                 "interviewer_name": next_interviewer.name,

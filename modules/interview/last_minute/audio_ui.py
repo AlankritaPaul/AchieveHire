@@ -14,7 +14,7 @@ def render_voice_synthesis_player(
     text_to_speak: str,
     language: str = "English",
     interviewer_gender: str = "female",
-    speech_rate: float = 0.86,
+    speech_rate: float = 0.96,
     key: str = "tts_player",
 ):
     """
@@ -98,7 +98,7 @@ def render_voice_synthesis_player(
                 }} else {{
                     clearInterval(keepAlive);
                 }}
-            }}, 200);
+            }}, 10000);
 
             synth.speak(utterance);
         }}
