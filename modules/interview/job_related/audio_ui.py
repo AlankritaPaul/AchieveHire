@@ -395,29 +395,6 @@ def render_interactive_voice_studio(
                 border-radius: 4px;
                 transition: height 0.12s ease;
             }}
-            .transcript-box {{
-                background: {bg_sub};
-                border: 1px dashed {border_color};
-                border-radius: 12px;
-                padding: 12px 16px;
-                min-height: 64px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-            }}
-            .transcript-label {{
-                font-size: 0.70rem;
-                font-weight: 800;
-                color: {text_muted};
-                text-transform: uppercase;
-                margin-bottom: 4px;
-                letter-spacing: 0.05em;
-            }}
-            .transcript-content {{
-                font-size: 0.92rem;
-                color: {text_main};
-                line-height: 1.45;
-            }}
             .controls-row {{
                 display: flex;
                 align-items: center;
@@ -509,11 +486,6 @@ def render_interactive_voice_studio(
                 </div>
             </div>
 
-            <div class="transcript-box">
-                <div class="transcript-label">Your Live Spoken Words (Microphone Audio Monitor)</div>
-                <div class="transcript-content" id="transcript-display"><em>Waiting to start... Click "Start Spoken Interview" below.</em></div>
-            </div>
-
             <div class="controls-row" id="controls-row">
                 <button class="btn-action" id="btn-main-action" onclick="toggleVoiceSession()">
                     🎙️ Start Spoken Interview
@@ -569,7 +541,6 @@ def render_interactive_voice_studio(
             // DOM Elements
             const stageCaption = document.getElementById('stage-caption');
             const stageHint = document.getElementById('stage-hint');
-            const transcriptDisplay = document.getElementById('transcript-display');
             const qCounter = document.getElementById('q-counter');
             const btnMain = document.getElementById('btn-main-action');
             const btnRepeat = document.getElementById('btn-repeat');
@@ -661,10 +632,6 @@ def render_interactive_voice_studio(
                         }}
                     }}
                     latestInterim = interim;
-                    const fullText = (currentTranscript + ' ' + interim).trim();
-                    if (fullText) {{
-                        transcriptDisplay.innerHTML = '<strong>"' + escapeHtml(fullText) + '"</strong>';
-                    }}
                     btnManualDone.style.display = 'inline-flex';
                     stageCaption.innerText = '🔴 Speaking — Mic Active';
                     stageHint.innerText = 'When you finish speaking, click "Stop Mic & Send Response" below to send your answer to the interviewer.';
@@ -814,7 +781,6 @@ def render_interactive_voice_studio(
                 btnManualDone.style.display = 'inline-flex';
                 stageCaption.innerText = '🎙️ Mic On — Speak Your Answer';
                 stageHint.innerText = 'Speak freely at your own pace. Click "Stop Mic & Send Response" below when you are ready to send your answer.';
-                transcriptDisplay.innerHTML = '<em>Mic is active... Speak your answer, then click "Stop Mic &amp; Send Response".</em>';
                 animateWaveform(true, '#EF4444');
                 if (recognition) {{
                     try {{ recognition.start(); }} catch(e) {{}}
@@ -932,4 +898,4 @@ def render_interactive_voice_studio(
         </script>
     </body>
     </html>
-    """, height=500, scrolling=False)
+    """, height=420, scrolling=False)
