@@ -584,6 +584,7 @@ def render_interactive_voice_studio(
             let isUserSpeaking = false;
             let isSubmitting = false;
             let currentTranscript = "";
+            let latestInterim = "";
             let silenceTimer = null;
             let pauseHintTimer = null;
             let speechKeepAlive = null;
@@ -605,6 +606,12 @@ def render_interactive_voice_studio(
             const interviewerNameDisplay = document.getElementById('interviewer-name-display');
             const interviewerTitleDisplay = document.getElementById('interviewer-title-display');
             const waveBars = document.querySelectorAll('.wave-bar');
+
+            function escapeHtml(str) {{
+                return String(str || '').replace(/[&<>"']/g, function(m) {{
+                    return ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}})[m];
+                }});
+            }}
 
             function setSpeechRate(rate) {{
                 speechRate = rate;
@@ -667,9 +674,10 @@ def render_interactive_voice_studio(
                             interim += event.results[i][0].transcript;
                         }}
                     }}
+                    latestInterim = interim;
                     const fullText = (currentTranscript + ' ' + interim).trim();
                     if (fullText) {{
-                        transcriptDisplay.innerHTML = '<strong>"' + fullText + '"</strong>';
+                        transcriptDisplay.innerHTML = '<strong>"' + escapeHtml(fullText) + '"</strong>';
                         btnManualDone.style.display = 'inline-flex';
                     }}
 
@@ -820,6 +828,7 @@ def render_interactive_voice_studio(
             function startListening() {{
                 if (!isSessionActive || isInterviewerSpeaking) return;
                 currentTranscript = "";
+                latestInterim = "";
                 transcriptDisplay.innerHTML = '<em>Listening... Speak slowly and clearly. Thoughtful pauses will not cut you off.</em>';
                 if (recognition) {{
                     try {{ recognition.start(); }} catch(e) {{}}
@@ -853,7 +862,8 @@ def render_interactive_voice_studio(
                 stageCaption.innerText = '⏳ Evaluating Response';
                 stageHint.innerText = 'The interviewer panel is reviewing your answer across technical depth, clarity, and relevance.';
 
-                const answerToSend = currentTranscript.trim() || "Candidate spoke response.";
+                const answerToSend = (currentTranscript + ' ' + latestInterim).trim() || "Candidate spoke response.";
+                latestInterim = "";
 
                 try {{
                     const resp = await fetch(BRIDGE_URL + '/api/turn', {{
@@ -924,7 +934,7 @@ def render_interactive_voice_studio(
                         <div class="completed-banner">
                             <div style="font-size:3.5rem; margin-bottom:12px;">🏆</div>
                             <h3>Well Done! Round ${{roundNum || 1}} Completed</h3>
-                            <p style="font-style:italic; margin-bottom:16px;">"${{closingSpeech}}"</p>
+                            <p style="font-style:italic; margin-bottom:16px;">"${{escapeHtml(closingSpeech)}}"</p>
                             <p>Thank you for participating! Your comprehensive performance evaluation, scoring across all 9 competencies, and tailored improvement recommendations are ready.</p>
                             <button class="btn-action" style="margin: 20px auto 0;" onclick="window.parent.location.href='${{targetReportUrl}}'">
                                 📊 View Your Performance & Scorecard Report ➔
@@ -941,4 +951,4 @@ def render_interactive_voice_studio(
         </script>
     </body>
     </html>
-    """, height=440, scrolling=False)
+    """, height=500, scrolling=False)

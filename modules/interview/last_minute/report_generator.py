@@ -114,7 +114,7 @@ def generate_last_minute_pdf(attempt_data: Dict[str, Any]) -> bytes:
         for j in range(3):
             if i + j < len(items):
                 c_name, c_val = items[i + j]
-                row.append(Paragraph(f"<b>{c_name}:</b> {c_val}%", body_style))
+                row.append(Paragraph(f"<b>{_esc(c_name)}:</b> {c_val}%", body_style))
             else:
                 row.append(Paragraph("", body_style))
         crit_rows.append(row)
