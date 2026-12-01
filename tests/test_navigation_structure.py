@@ -113,19 +113,17 @@ class TestNavigationStructure(unittest.TestCase):
         # Inspect the source code of _render_footer
         src = inspect.getsource(_render_footer)
 
-        # 1. Career Readiness Line
-        self.assertIn("Smarter preparation. Stronger confidence. Better opportunities.", src)
-
-        # 2. Copyright & Rights
+        # 1. Preparation Slogan & Copyright
+        self.assertIn("Where Preparation Meets Opportunity.", src)
         self.assertIn("© 2026 AchieveHire", src)
-        self.assertIn("All rights reserved", src)
+        self.assertIn("Career Preparation Platform", src)
 
-        # 3. Brand Statement
+        # 2. Brand Statement
         self.assertIn("AchieveHire", src)
-        self.assertIn("Built for candidates serious about their next step.", src)
+        self.assertIn("Achieve with Preparation", src)
 
-        # 4. Creator Credit
-        self.assertIn("The brainchild of", src)
+        # 3. Creator Credit
+        self.assertIn("Crafted with dedication by", src)
         self.assertIn("ALANKRITA PAL", src)
         self.assertIn("💛", src)
 
