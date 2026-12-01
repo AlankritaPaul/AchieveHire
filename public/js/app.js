@@ -735,7 +735,7 @@
                     <button id="btn-close-drawer" class="ac-drawer-close-btn" title="Close menu">&gt;</button>
                 </div>
                 <div class="ac-drawer-brand" id="drawer-brand-link" style="cursor:pointer;">
-                    <img src="/assets/logo.png" alt="AchieveHire Logo">
+                    <img src="/assets/logo.png?v=9" alt="AchieveHire Logo">
                     <div class="ac-drawer-brand-text">
                         <span>AchieveHire</span>
                     </div>
@@ -836,8 +836,8 @@
                     </div>
 
                     <div style="text-align:center;margin:10px 0 12px;">
-                        <img src="/assets/logo.png" alt="AchieveHire Logo"
-                             style="height:140px;width:auto;display:inline-block;background:transparent;border:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 12px 28px rgba(79,70,229,0.22)) drop-shadow(0 2px 12px rgba(212,175,55,0.18));">
+                        <img src="/assets/logo.png?v=9" alt="AchieveHire Logo"
+                             style="height:140px;width:auto;display:inline-block;background:transparent;border:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 18px rgba(15,23,42,0.12));">
                     </div>
 
                     <div class="ac-tagline-cursive">Achieve with Preparation</div>
@@ -933,7 +933,7 @@
                 <div class="ah-page">
                     <div class="ah-card" style="max-width:680px;margin:0 auto;">
                         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-                            <img src="/assets/logo.png" alt="" style="width:44px;height:44px;border-radius:10px;">
+                            <img src="/assets/logo.png?v=9" alt="" style="width:44px;height:44px;border-radius:50%;">
                             <div>
                                 <h2 style="margin:0;font-size:1.35rem;font-weight:800;">AchieveHire Candidate Identity</h2>
                                 <p style="margin:2px 0 0;color:var(--text-secondary);font-size:0.9rem;">
@@ -1056,7 +1056,7 @@
                 <div class="ah-page">
                     <div class="ah-two-col">
                         <div class="ah-card" style="text-align:center;">
-                            <img id="prof-avatar-img" src="${escapeHtml(p.photoDataUrl || '/assets/logo.png')}" alt="Profile Photo"
+                            <img id="prof-avatar-img" src="${escapeHtml(p.photoDataUrl || '/assets/logo.png?v=9')}" alt="Profile Photo"
                                  style="width:116px;height:116px;border-radius:50%;object-fit:cover;border:3px solid var(--accent-primary);margin-bottom:12px;">
                             <h2 style="margin:0 0 4px;font-size:1.3rem;">${escapeHtml(p.fullName)}</h2>
                             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.14);color:#047857;padding:5px 12px;border-radius:999px;font-weight:800;font-size:0.85rem;margin-bottom:14px;">
