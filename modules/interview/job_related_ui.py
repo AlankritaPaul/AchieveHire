@@ -14,6 +14,7 @@ from modules.navigation.panel import render_top_nav_bar, render_navigation_drawe
 from modules.interview.job_related.overview_ui import render_job_interview_overview
 from modules.interview.job_related.setup_ui import render_job_interview_setup
 from modules.interview.job_related.session_ui import render_job_live_interview_session
+from modules.interview.job_related.storage import load_job_interview_session
 from modules.interview.job_related.report_ui import (
     render_job_round_report,
     render_job_overall_report,
@@ -88,7 +89,15 @@ def render_job_related_interview():
         except Exception:
             pass
 
+    user_id = st.session_state.get("user_id") or "GUEST"
+    saved_session = load_job_interview_session(user_id)
+    if "job_view_mode" not in st.session_state:
+        st.session_state["job_view_mode"] = "setup" if (saved_session and saved_session.get("completed_rounds")) else "overview"
+
     view_mode = st.session_state.get("job_view_mode", "overview")
+    if view_mode == "overview" and saved_session and saved_session.get("completed_rounds") and not st.session_state.get("job_force_overview"):
+        view_mode = "setup"
+        st.session_state["job_view_mode"] = "setup"
 
     def _go_to_setup():
         st.session_state.update({"job_view_mode": "setup"})

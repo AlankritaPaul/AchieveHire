@@ -55,7 +55,6 @@ def render_top_nav_bar(t: dict, title: str = "", show_signin: bool = False, show
     <style>
     /* ── Top Bar Container Alignment & Click Guarantee ── */
     .ac-top-nav-row,
-    div[data-testid="stHorizontalBlock"]:first-of-type,
     div[data-testid="stHorizontalBlock"]:has(.st-key-ac_hamburger_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-ac_theme_toggle_btn) {{
         display: flex;
@@ -650,6 +649,10 @@ def render_navigation_drawer(t: dict):
 
         def _guard_nav_access(feature_name: str, target_screen: str):
             if st.session_state.get("user_id"):
+                if target_screen == "interview_job" and not st.session_state.get("job_live_state"):
+                    st.session_state.pop("job_view_mode", None)
+                elif target_screen == "interview_specialized" and not st.session_state.get("spec_sess_active"):
+                    st.session_state.pop("spec_view_state", None)
                 st.session_state["ac_screen"] = target_screen
                 st.session_state["nav_open"] = False
                 st.rerun()

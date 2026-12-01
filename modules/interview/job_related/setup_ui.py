@@ -45,14 +45,14 @@ def render_job_interview_setup(on_start_round_callback=None):
     """Renders the clean Job Related Interview setup screen."""
     theme_key = st.session_state.get("ac_theme", "light")
     t = THEMES[theme_key]
-    user_id = st.session_state.get("user_id", "guest")
+    user_id = st.session_state.get("user_id") or "GUEST"
 
     session = load_job_interview_session(user_id)
     stored_profile = get_candidate_stored_profile(user_id)
 
     st.markdown(clean_html(f"""
-    <div style="max-width:980px; margin: 16px auto 20px; padding: 0 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <div style="max-width:980px; margin: 4px auto 8px; padding: 0 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:4px;">
             <div>
                 <div style="font-size:0.80rem; font-weight:700; color:{t['accent']}; text-transform:uppercase; letter-spacing:0.06em;">
                     AchieveHire — Better Preparation. Stronger Presentation.
@@ -151,7 +151,22 @@ def render_job_interview_setup(on_start_round_callback=None):
         effective_company = st.session_state.get("job_effective_company", "Google")
         effective_lang = st.session_state.get("job_effective_language", "English")
 
+        completed_list = sorted(session.get("completed_rounds", [])) if session else []
+        highest_done = max(completed_list) if completed_list else 0
+        progress_banner_html = ""
+        if completed_list:
+            if highest_done >= 6:
+                progress_note = f"🏆 All 6 rounds completed for ID <strong>{user_id}</strong>. Select any round below to view your performance."
+            else:
+                progress_note = f"✅ Progress saved for ID <strong>{user_id}</strong>: Completed up to <strong>Round {highest_done}</strong>. Next round: <strong>Round {highest_done + 1}</strong>."
+            progress_banner_html = f"""
+            <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.84rem; color:#065F46;">
+                {progress_note}
+            </div>
+            """
+
         st.markdown(clean_html(f"""
+        {progress_banner_html}
         <div style="background:{t['surface']}; border:1px solid {t['border']}; border-radius:10px; padding:12px 16px; margin-bottom:14px;">
             <div style="font-weight:700; font-size:0.92rem; color:{t['text_primary']}; margin-bottom:2px;">
                 Active Target: <span style="color:{t['accent']};">{effective_role}</span> at <span style="color:{t['accent']};">{effective_company}</span>
@@ -177,7 +192,7 @@ def render_job_interview_setup(on_start_round_callback=None):
                 status_badge = f'<span style="background:#F3F4F6; color:#6B7280; font-weight:700; font-size:0.75rem; padding:2px 8px; border-radius:50px;">🔒 Locked</span>'
 
             with st.container(border=True):
-                col_info, col_action = st.columns([65, 35])
+                col_info, col_action = st.columns([60, 40])
                 with col_info:
                     st.markdown(clean_html(f"""
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
@@ -193,7 +208,7 @@ def render_job_interview_setup(on_start_round_callback=None):
 
                 with col_action:
                     if is_completed:
-                        if st.button("📊 Report", key=f"btn_view_report_r{r_num}", use_container_width=True):
+                        if st.button("📊 View Your Performance", key=f"btn_view_report_r{r_num}", use_container_width=True):
                             st.session_state["job_view_mode"] = "report"
                             st.session_state["job_report_round"] = r_num
                             st.rerun()

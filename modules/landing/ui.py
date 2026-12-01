@@ -284,7 +284,6 @@ def _inject_css(t: dict):
     }}
 
     /* ── Header Row Alignment & Uncompromised Clickability ── */
-    div[data-testid="stHorizontalBlock"]:first-of-type,
     div[data-testid="stHorizontalBlock"]:has(.st-key-ac_hamburger_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-ac_theme_toggle_btn) {{
         align-items: center !important;

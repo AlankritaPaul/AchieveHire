@@ -63,11 +63,26 @@ def render_specialized_interview():
     render_navigation_drawer(t)
     render_top_nav_bar(t, title="Interview › Specialized Interview")
 
-    # State initialization
+    user_id = st.session_state.get("user_id") or "GUEST"
+    saved_interviews = load_all_user_interviews(user_id)
+
+    # State initialization: restore directly to setup if the candidate already has completed rounds
     if "spec_view_state" not in st.session_state:
-        st.session_state["spec_view_state"] = "overview"
+        if saved_interviews:
+            latest = saved_interviews[0]
+            if "specialized_selected_domain" not in st.session_state and latest.get("specialization"):
+                st.session_state["specialized_selected_domain"] = latest["specialization"]
+            st.session_state["spec_view_state"] = "setup"
+        else:
+            st.session_state["spec_view_state"] = "overview"
 
     view_state = st.session_state["spec_view_state"]
+    if view_state == "overview" and saved_interviews and not st.session_state.get("spec_force_overview"):
+        latest = saved_interviews[0]
+        if "specialized_selected_domain" not in st.session_state and latest.get("specialization"):
+            st.session_state["specialized_selected_domain"] = latest["specialization"]
+        view_state = "setup"
+        st.session_state["spec_view_state"] = "setup"
 
     # Callbacks
     def on_start_setup():
@@ -119,11 +134,18 @@ def render_specialized_interview():
         st.session_state["spec_view_state"] = "session"
 
     def on_return_overview():
-        st.session_state["spec_view_state"] = "overview"
+        st.session_state["spec_view_state"] = "setup"
 
-    def on_view_reports(specialization=None):
+    def on_view_reports(specialization=None, round_num=None):
         if specialization:
             st.session_state["specialized_selected_domain"] = specialization
+        spec = st.session_state.get("specialized_selected_domain", "Python")
+        progress = load_specialized_progress(user_id, spec)
+        completed_rounds = progress.get("rounds_completed", [])
+        target_round = round_num if round_num is not None else (max(completed_rounds) if completed_rounds else None)
+        if target_round is not None:
+            st.session_state["spec_current_round_report"] = load_round_report(user_id, spec, target_round)
+            st.session_state["spec_current_overall_report"] = progress.get("overall_report")
         st.session_state["spec_view_state"] = "report"
 
 

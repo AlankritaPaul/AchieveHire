@@ -350,6 +350,30 @@ def render_job_round_report(round_num: int):
         </div>
         """), unsafe_allow_html=True)
 
+    st.markdown("<div style='height:18px;'></div>", unsafe_allow_html=True)
+    c_nav1, c_nav2 = st.columns([1, 1], gap="medium")
+    with c_nav1:
+        if st.button("‹ Back to Interview Setup & Rounds", use_container_width=True, key=f"btn_rep_back_setup_r{round_num}"):
+            st.session_state["job_view_mode"] = "setup"
+            st.rerun()
+    with c_nav2:
+        completed = session.get("completed_rounds", [])
+        if round_num < 6:
+            next_r = round_num + 1
+            if next_r in completed:
+                if st.button(f"📊 View Round {next_r} Performance →", type="primary", use_container_width=True, key=f"btn_rep_next_r{round_num}"):
+                    st.session_state["job_view_mode"] = "report"
+                    st.session_state["job_report_round"] = next_r
+                    st.rerun()
+            else:
+                if st.button(f"🚀 Proceed to Round {next_r} →", type="primary", use_container_width=True, key=f"btn_rep_next_r{round_num}"):
+                    st.session_state["job_view_mode"] = "setup"
+                    st.rerun()
+        elif session.get("is_overall_completed"):
+            if st.button("🏆 View Final 6-Round Overall Report →", type="primary", use_container_width=True, key="btn_rep_to_overall"):
+                st.session_state["job_view_mode"] = "overall_report"
+                st.rerun()
+
 
 def render_job_overall_report():
     """Renders the comprehensive 6-Round Overall Performance & Improvement Report."""
