@@ -195,7 +195,7 @@
                         ctx.fill();
                     });
                 } else {
-                    // Light mode: Dreamy #EBF4FD sky + soft clouds + left corner dual ladders & climber
+                    // Light mode: Dreamy #EBF4FD sky + soft clouds
                     const grad = ctx.createLinearGradient(0, 0, 0, h);
                     grad.addColorStop(0, '#EBF4FD');
                     grad.addColorStop(1, '#F7FAFE');
@@ -213,51 +213,6 @@
                         ctx.ellipse(c.x + c.w * 0.24, c.y + 6, c.w * 0.28, 15, 0, 0, Math.PI * 2);
                         ctx.fill();
                     });
-
-                    // Draw subtle upward achievement ladder scene on far left edge when wide screen
-                    if (w >= 960 && this.currentPage === 'landing') {
-                        ctx.save();
-                        ctx.globalAlpha = 0.26;
-                        const baseX = 36;
-                        const topY = h * 0.22;
-                        const botY = h * 0.92;
-
-                        // Ladder 1 rails
-                        ctx.strokeStyle = '#D97706';
-                        ctx.lineWidth = 4;
-                        ctx.beginPath();
-                        ctx.moveTo(baseX + 8, botY);
-                        ctx.lineTo(baseX + 46, topY + 120);
-                        ctx.moveTo(baseX + 54, botY);
-                        ctx.lineTo(baseX + 92, topY + 120);
-                        ctx.stroke();
-
-                        // Rungs
-                        ctx.lineWidth = 3;
-                        for (let i = 1; i <= 9; i++) {
-                            const frac = i / 10;
-                            const lx1 = baseX + 8 + (46 - 8) * frac;
-                            const lx2 = baseX + 54 + (92 - 54) * frac;
-                            const ry = botY + (topY + 120 - botY) * frac;
-                            ctx.beginPath();
-                            ctx.moveTo(lx1, ry);
-                            ctx.lineTo(lx2, ry);
-                            ctx.stroke();
-                        }
-
-                        // Climber silhouette ascending gently
-                        const bob = Math.sin(t * 2) * 3;
-                        const cx = baseX + 56;
-                        const cy = h * 0.56 + bob;
-                        ctx.fillStyle = '#1E3A8A';
-                        ctx.beginPath();
-                        ctx.roundRect(cx - 12, cy - 26, 24, 34, 6);
-                        ctx.fill();
-                        ctx.beginPath();
-                        ctx.arc(cx, cy - 38, 10, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                    }
                 }
 
                 this.animFrameId = requestAnimationFrame(renderFrame);
@@ -586,7 +541,6 @@
         // LANDING PAGE
         // =========================================================================
         _renderLanding(root) {
-            const isSignedIn = window.state.isSignedIn();
             root.innerHTML = `
                 <section class="ac-hero-wrap">
                     <div class="ac-welcome-banner">
@@ -596,28 +550,7 @@
                         <div class="ac-welcome-subtitle">Every dream deserves preparation</div>
                     </div>
 
-                    <div style="margin: 10px 0 14px;">
-                        <img src="/assets/logo.png" alt="AchieveHire" style="width:90px;height:90px;border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,0.12);">
-                    </div>
-
-                    <h1 class="ac-brand-title">
-                        <span class="ac-brand-ascend">Achieve</span><span class="ac-brand-career">Hire</span>
-                    </h1>
                     <div class="ac-tagline-cursive">Achieve with Preparation</div>
-                    <div class="ac-opp-pill">Where Preparation Meets Opportunity.</div>
-
-                    <p class="ac-hero-desc">
-                        Practice real-world live voice interviews with intelligent AI panels calibrated specifically
-                        for your target role, technical track, and preparation timeline — receive transparent 9-criteria
-                        diagnostics after every session.
-                    </p>
-
-                    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
-                        <button class="ah-btn primary" data-nav="jr_overview">💼 Job Related Interview</button>
-                        <button class="ah-btn" data-nav="spec_overview">🎯 Specialized Technical Track</button>
-                        <button class="ah-btn" data-nav="lm_overview">⚡ 30-Min Last-Minute Prep</button>
-                        ${!isSignedIn ? `<button class="ah-btn" data-nav="signin">✨ Generate Unique User ID</button>` : ''}
-                    </div>
 
                     <div class="ac-right-features-rail">
                         <div class="ac-feature-oval-pill" data-nav="jr_overview" style="cursor:pointer;">
@@ -671,8 +604,7 @@
                 <footer class="ac-footer-container">
                     <div class="ac-footer-inner">
                         <div class="ac-footer-left">
-                            <span class="ac-footer-readiness">AchieveHire Interview Readiness Suite</span>
-                            <span class="ac-footer-copy">Simulated AI Panels · Real Voice Flow</span>
+                            <span class="ac-footer-readiness">Where Preparation Meets Opportunity.</span>
                             <span class="ac-footer-rights">© 2026 AchieveHire · Career Preparation Platform</span>
                         </div>
                         <div class="ac-footer-center">
