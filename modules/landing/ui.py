@@ -660,15 +660,35 @@ def _inject_css(t: dict):
         box-shadow: {t["card_shadow"]} !important;
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
-        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
         cursor: default;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
         text-align: left;
     }}
     .ac-feature-oval-pill:hover {{
-        transform: translateX(-6px);
+        transform: translateY(-1px) scale(1.01);
         border-color: {t["accent"]} !important;
         background: {t["surface2"]} !important;
-        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.18) !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.16) !important;
+    }}
+    .ac-feature-oval-pill.pill-highlighted,
+    .ac-feature-oval-pill:active {{
+        border-color: {t["accent"]} !important;
+        background: {t["accent_soft"]} !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.20), 0 4px 12px rgba(37, 99, 235, 0.16) !important;
+        transform: scale(1.02) !important;
+    }}
+    .ac-feature-oval-pill.pill-vibrating {{
+        animation: ahPillVibrate 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }}
+    @keyframes ahPillVibrate {{
+        0%   {{ transform: scale(1); }}
+        20%  {{ transform: scale(0.95) translateX(-3px); }}
+        45%  {{ transform: scale(1.04) translateX(3px); }}
+        70%  {{ transform: scale(0.98) translateX(-2px); }}
+        100% {{ transform: scale(1.02) translateX(0); }}
     }}
     .ac-feature-oval-icon {{
         width: 32px;
@@ -2166,6 +2186,33 @@ def _render_hero(t: dict):
         </div>
     </div>
     """), unsafe_allow_html=True)
+
+    components.html(
+        """
+        <script>
+        (function bindPills() {
+            const pills = window.parent.document.querySelectorAll('.ac-feature-oval-pill');
+            if (!pills.length) { setTimeout(bindPills, 80); return; }
+            pills.forEach((pill) => {
+                if (pill.dataset.vibrateBound) return;
+                pill.dataset.vibrateBound = '1';
+                pill.addEventListener('click', () => {
+                    pills.forEach((p) => p.classList.remove('pill-highlighted'));
+                    pill.classList.add('pill-highlighted');
+                    pill.classList.remove('pill-vibrating');
+                    void pill.offsetWidth;
+                    pill.classList.add('pill-vibrating');
+                    if (window.parent.navigator && typeof window.parent.navigator.vibrate === 'function') {
+                        try { window.parent.navigator.vibrate(20); } catch (e) {}
+                    }
+                });
+            });
+        })();
+        </script>
+        """,
+        height=0,
+        scrolling=False,
+    )
 
 
 

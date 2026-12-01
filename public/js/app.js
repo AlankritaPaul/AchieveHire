@@ -908,6 +908,20 @@
             root.querySelectorAll('[data-nav]').forEach((el) => {
                 el.onclick = () => this.navigateTo(el.getAttribute('data-nav'));
             });
+
+            const pills = root.querySelectorAll('.ac-feature-oval-pill');
+            pills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    pills.forEach((p) => p.classList.remove('pill-highlighted'));
+                    pill.classList.add('pill-highlighted');
+                    pill.classList.remove('pill-vibrating');
+                    void pill.offsetWidth;
+                    pill.classList.add('pill-vibrating');
+                    if (navigator && typeof navigator.vibrate === 'function') {
+                        try { navigator.vibrate(20); } catch (e) { /* ignore */ }
+                    }
+                });
+            });
         }
 
         // =========================================================================
