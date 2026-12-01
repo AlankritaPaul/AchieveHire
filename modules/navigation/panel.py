@@ -408,21 +408,26 @@ def render_navigation_drawer(t: dict):
         position: fixed !important;
         top: 0 !important;
         left: 0 !important;
-        width: 330px !important;
-        min-width: 330px !important;
-        max-width: 86vw !important;
+        width: 360px !important;
+        min-width: 360px !important;
+        max-width: 90vw !important;
         height: 100vh !important;
         background: {t["surface"]} !important;
         border-right: 1px solid {t["border"]} !important;
         box-shadow: 8px 0 32px rgba(0, 0, 0, 0.25) !important;
         z-index: 100001 !important;
         overflow-y: auto !important;
-        padding: 24px 20px 32px !important;
+        overflow-x: hidden !important;
+        padding: 20px 16px 28px !important;
         display: flex !important;
         flex-direction: column !important;
         transform: translateX(0) !important;
         visibility: visible !important;
         animation: acSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }}
+    [data-testid="stSidebarContent"],
+    [data-testid="stSidebarUserContent"] {{
+        overflow-x: hidden !important;
     }}
     
     /* Hide the native sidebar toggle buttons inside the drawer */
@@ -440,7 +445,7 @@ def render_navigation_drawer(t: dict):
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 8px;
+        margin-bottom: 14px;
     }}
     .ac-drawer-brand {{
         font-family: 'Cinzel Decorative', 'Palatino Linotype', Georgia, serif;
@@ -448,37 +453,6 @@ def render_navigation_drawer(t: dict):
         font-weight: 800;
         letter-spacing: 0em !important;
         margin: 0;
-    }}
-
-    /* ── Brand Status Circular Jewel ── */
-    .ac-brand-status-chip {{
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: {t["surface2"]};
-        border: 1px solid {chip_border};
-        border-radius: 9999px;
-        padding: 4px 14px;
-        margin-bottom: 20px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: {neon_green} !important;
-        letter-spacing: 0.02em;
-    }}
-    .ac-brand-status-chip span {{
-        color: {neon_green} !important;
-    }}
-    .ac-status-jewel {{
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #10B981;
-        box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
-        animation: acPulse 2.4s infinite ease-in-out;
-    }}
-    @keyframes acPulse {{
-        0%, 100% {{ transform: scale(1); opacity: 0.85; }}
-        50% {{ transform: scale(1.28); opacity: 1; }}
     }}
 
     /* ── Navigation Section Category Headers ── */
@@ -535,78 +509,97 @@ def render_navigation_drawer(t: dict):
         border: 1px solid {t["border"]} !important;
         color: {t["text_primary"]} !important;
         font-weight: 700 !important;
-        font-size: 1.15rem !important;
+        font-size: 1.02rem !important;
         border-radius: 10px !important;
-        padding: 11px 16px !important;
+        padding: 10px 14px !important;
         text-align: left !important;
         width: 100% !important;
         display: flex !important;
-        justify-content: space-between !important;
+        justify-content: flex-start !important;
         align-items: center !important;
-        margin-bottom: 4px !important;
+        margin-bottom: 6px !important;
         transition: all 0.18s ease !important;
+    }}
+    .st-key-nav_cat_interview button div,
+    .st-key-nav_cat_interview button p {{
+        width: 100% !important;
+        text-align: left !important;
+        margin: 0 !important;
     }}
     .st-key-nav_cat_interview button:hover {{
         border-color: {t["accent"]} !important;
         background: {t["accent_soft"]} !important;
     }}
 
-    /* Indented Sub-option Buttons */
+    /* Cleanly Arranged Indented Sub-option Buttons */
     .st-key-nav_sub_interview_spec button,
     .st-key-nav_sub_interview_job button,
     .st-key-nav_sub_interview_last_minute button {{
-        background: transparent !important;
-        border: 1px solid transparent !important;
-        color: {t["text_secondary"]} !important;
+        background: {t["surface2"]} !important;
+        border: 1px solid {t["border"]} !important;
+        border-left: 3px solid {t["accent"]} !important;
+        color: {t["text_primary"]} !important;
         font-weight: 600 !important;
-        font-size: 1.05rem !important;
+        font-size: 0.82rem !important;
         border-radius: 8px !important;
-        padding: 9px 14px 9px 26px !important;
+        padding: 8px 10px !important;
         text-align: left !important;
-        width: 100% !important;
-        display: block !important;
-        margin: 2px 0 2px 8px !important;
+        width: calc(100% - 10px) !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        margin: 3px 0 3px 10px !important;
         transition: all 0.15s ease !important;
+    }}
+    .st-key-nav_sub_interview_spec button div,
+    .st-key-nav_sub_interview_spec button p,
+    .st-key-nav_sub_interview_job button div,
+    .st-key-nav_sub_interview_job button p,
+    .st-key-nav_sub_interview_last_minute button div,
+    .st-key-nav_sub_interview_last_minute button p {{
+        text-align: left !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        margin: 0 !important;
     }}
     .st-key-nav_sub_interview_spec button:hover,
     .st-key-nav_sub_interview_job button:hover,
     .st-key-nav_sub_interview_last_minute button:hover {{
-        background: {t["surface2"]} !important;
-        border-color: {t["border"]} !important;
+        background: {t["accent_soft"]} !important;
+        border-color: {t["accent"]} !important;
         color: {t["text_primary"]} !important;
-        transform: translateX(4px) !important;
+        transform: translateX(2px) !important;
     }}
 
-    /* Profile, FAQ, Privacy, Terms, Home, Settings, Founder Analytics items */
+    /* Profile, FAQ, Privacy, Terms, Settings, Founder Analytics items */
     .st-key-nav_btn_profile button,
-    .st-key-nav_btn_switch_user button,
     .st-key-nav_btn_generate_id_drawer button,
     .st-key-nav_btn_faq button,
     .st-key-nav_btn_privacy button,
     .st-key-nav_btn_terms button,
-    .st-key-nav_btn_home button,
     .st-key-nav_btn_settings button,
     .st-key-nav_btn_founder_analytics button {{
         background: transparent !important;
         border: 1px solid {t["border"]} !important;
         color: {t["text_primary"]} !important;
         font-weight: 600 !important;
-        font-size: 1.08rem !important;
+        font-size: 1.02rem !important;
         border-radius: 10px !important;
-        padding: 10px 16px !important;
+        padding: 10px 14px !important;
         text-align: left !important;
         width: 100% !important;
-        display: block !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
         margin-bottom: 6px !important;
         transition: all 0.18s ease !important;
     }}
     .st-key-nav_btn_profile button:hover,
-    .st-key-nav_btn_switch_user button:hover,
     .st-key-nav_btn_generate_id_drawer button:hover,
     .st-key-nav_btn_faq button:hover,
     .st-key-nav_btn_privacy button:hover,
     .st-key-nav_btn_terms button:hover,
-    .st-key-nav_btn_home button:hover,
     .st-key-nav_btn_settings button:hover,
     .st-key-nav_btn_founder_analytics button:hover {{
         background: {t["surface2"]} !important;
@@ -648,22 +641,12 @@ def render_navigation_drawer(t: dict):
 
         # Clean Brand Header Row (below exit button)
         st.markdown(clean_html(f"""
-        <div id="ac-drawer-brand-logo" class="ac-drawer-header" style="margin-top:-6px; margin-bottom:12px; cursor:pointer;" title="Click to go to Home Page">
+        <div id="ac-drawer-brand-logo" class="ac-drawer-header" style="margin-top:-6px; margin-bottom:14px; cursor:pointer;" title="Click to go to Home Page">
             <span class="ac-drawer-brand">
                 <span style="color:{t['brand_ascend_color']};">Achieve</span><span style="color:{t['brand_career_color']};">Hire</span>
             </span>
         </div>
         """), unsafe_allow_html=True)
-
-        # Status / Brand Element (Subtle, non-promise indicator)
-        st.markdown(clean_html(f"""
-        <div class="ac-brand-status-chip">
-            <span class="ac-status-jewel"></span>
-            <span>AchievePlatform · Ready</span>
-        </div>
-        """), unsafe_allow_html=True)
-
-        st.markdown(clean_html(f'<div class="ac-nav-category-title">Voice Interview Suite</div>'), unsafe_allow_html=True)
 
         def _guard_nav_access(feature_name: str, target_screen: str):
             if st.session_state.get("user_id"):
@@ -719,10 +702,6 @@ def render_navigation_drawer(t: dict):
                 st.session_state["ac_screen"] = "profile"
                 st.session_state["nav_open"] = False
                 st.rerun()
-            if st.button("🔄  Switch / New User ID", key="nav_btn_switch_user", use_container_width=True):
-                st.session_state["ac_screen"] = "signin"
-                st.session_state["nav_open"] = False
-                st.rerun()
         else:
             if st.button("✨  Generate Unique User ID", key="nav_btn_generate_id_drawer", use_container_width=True):
                 st.session_state["ac_screen"] = "signin"
@@ -757,14 +736,8 @@ def render_navigation_drawer(t: dict):
             st.session_state["nav_open"] = False
             st.rerun()
 
-        # ── 7. Home / Landing Screen ──
+        # ── 7. Platform Settings (at the very end) ──
         st.markdown("<hr style='border:none; border-top:1px solid " + t["border"] + "; margin:16px 0 12px;'>", unsafe_allow_html=True)
-        if st.button("🏠  Home Page", key="nav_btn_home", use_container_width=True):
-            st.session_state["ac_screen"] = "landing"
-            st.session_state["nav_open"] = False
-            st.rerun()
-
-        # ── 8. Platform Settings (at the very end) ──
         if st.button("⚙️  Settings", key="nav_btn_settings", use_container_width=True):
             st.session_state["ac_screen"] = "settings"
             st.session_state["nav_open"] = False
@@ -776,9 +749,9 @@ def render_navigation_drawer(t: dict):
         const parentDoc = window.parent.document;
         const backdrop = parentDoc.getElementById('ac-nav-backdrop-el');
         const brandLogo = parentDoc.getElementById('ac-drawer-brand-logo');
-        const homeBtn = parentDoc.querySelector('.st-key-nav_btn_home button');
+        const closeBtn = parentDoc.querySelector('.st-key-nav_close_btn button');
 
-        if (!homeBtn) {
+        if (!closeBtn) {
             setTimeout(run, 50);
             return;
         }
@@ -787,7 +760,7 @@ def render_navigation_drawer(t: dict):
             backdrop.dataset.hasListener = "true";
             backdrop.style.cursor = "pointer";
             backdrop.onclick = function() {
-                homeBtn.click();
+                closeBtn.click();
             };
         }
 
@@ -795,7 +768,7 @@ def render_navigation_drawer(t: dict):
             brandLogo.dataset.hasListener = "true";
             brandLogo.style.cursor = "pointer";
             brandLogo.onclick = function() {
-                homeBtn.click();
+                closeBtn.click();
             };
         }
     })();
