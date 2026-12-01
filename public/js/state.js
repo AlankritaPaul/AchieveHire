@@ -1,139 +1,404 @@
 /**
- * AchieveHire - Persistent Client-Side State Manager
- * Ensures User ID, candidate profile, and interview scorecards are permanently stored.
- * The system NEVER forgets the user on reload or restart.
+ * AchieveHire Client-Side State Manager
+ * Pure browser persistence matching Streamlit session/user store parity.
+ * Supports isolated per-User-ID storage (XXXX1234), URL ?uid= sync,
+ * theme, profile + avatar, settings, Job Related (6 rounds),
+ * Specialized Technical (4 levels per track), and Last-Minute history.
  */
-class StateManager {
-    constructor() {
-        this.STORAGE_PREFIX = 'achievehire_';
-        this.USER_KEY = this.STORAGE_PREFIX + 'active_user';
-        this.USERS_REGISTRY_KEY = this.STORAGE_PREFIX + 'users_registry';
-        this.THEME_KEY = this.STORAGE_PREFIX + 'theme';
-        this.ACTIVE_SCREEN_KEY = this.STORAGE_PREFIX + 'screen';
 
-        this.currentUser = this.loadUser();
-        this.theme = localStorage.getItem(this.THEME_KEY) || 'light';
-        this.currentScreen = localStorage.getItem(this.ACTIVE_SCREEN_KEY) || 'landing';
+(function () {
+    const STORAGE_KEY = 'achievehire_v2_store';
+    const THEME_KEY = 'achievehire_theme';
+
+    function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
     }
 
-    // ── User ID & Profile Persistence ─────────────────────────────────────────
+    function createEmptyUser(userId, fullName, email, extra = {}) {
+        return {
+            userId: userId,
+            profile: {
+                fullName: (fullName || '').trim(),
+                email: (email || '').trim(),
+                phone: (extra.phone || '').trim(),
+                location: (extra.location || '').trim(),
+                bio: (extra.bio || '').trim(),
+                targetRole: (extra.targetRole || '').trim(),
+                targetCompany: (extra.targetCompany || '').trim(),
+                experienceLevel: extra.experienceLevel || 'Entry Level / Fresher',
+                skills: (extra.skills || '').trim(),
+                photoDataUrl: extra.photoDataUrl || '',
+                createdAt: new Date().toISOString()
+            },
+            settings: {
+                soundEffects: true,
+                autoStartMic: true,
+                speechSpeed: 0.96,
+                notifications: {
+                    reminders: true,
+                    reports: true,
+                    tips: false
+                }
+            },
+            jobRelated: {
+                selectedRole: 'Software Engineer',
+                customRole: '',
+                selectedCompany: 'Google',
+                customCompany: '',
+                language: 'English',
+                round: 1,
+                completedRounds: {}
+            },
+            specialized: {
+                selectedSpec: 'Data Structures & Algorithms',
+                customSpec: '',
+                language: 'English',
+                gender: 'Female',
+                round: 1,
+                completedBySpec: {}
+            },
+            lastMinute: {
+                role: 'Software Engineer',
+                company: 'Google',
+                language: 'English',
+                targetMinutes: 30,
+                history: []
+            }
+        };
+    }
 
-    loadUser() {
-        try {
-            const raw = localStorage.getItem(this.USER_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-            console.error('[StateManager] Failed to parse active user:', e);
-            return null;
+    class StateManager {
+        constructor() {
+            this.store = this._loadStore();
+            this._syncUidFromUrl();
+        }
+
+        _loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && parsed.users) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                // ignore parse errors
+            }
+            return {
+                users: {},
+                currentUid: null,
+                theme: localStorage.getItem(THEME_KEY) || 'light'
+            };
+        }
+
+        _saveStore() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.store));
+                localStorage.setItem(THEME_KEY, this.store.theme || 'light');
+            } catch (e) {
+                // Storage quota exceeded or restricted; keep in memory
+            }
+        }
+
+        _syncUidFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlUid = (params.get('uid') || '').trim().toUpperCase();
+                if (urlUid && this.store.users[urlUid]) {
+                    this.store.currentUid = urlUid;
+                    this._saveStore();
+                } else if (this.store.currentUid && this.store.users[this.store.currentUid]) {
+                    this._pushUidToUrl(this.store.currentUid);
+                } else {
+                    this.store.currentUid = null;
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        _pushUidToUrl(uid) {
+            try {
+                const url = new URL(window.location.href);
+                if (uid) {
+                    url.searchParams.set('uid', uid);
+                } else {
+                    url.searchParams.delete('uid');
+                }
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        getTheme() {
+            return this.store.theme === 'dark' ? 'dark' : 'light';
+        }
+
+        setTheme(theme) {
+            this.store.theme = theme === 'dark' ? 'dark' : 'light';
+            this._saveStore();
+            return this.store.theme;
+        }
+
+        toggleTheme() {
+            return this.setTheme(this.getTheme() === 'dark' ? 'light' : 'dark');
+        }
+
+        isSignedIn() {
+            return Boolean(this.store.currentUid && this.store.users[this.store.currentUid]);
+        }
+
+        getCurrentUid() {
+            return this.isSignedIn() ? this.store.currentUid : null;
+        }
+
+        getUser() {
+            if (!this.isSignedIn()) return null;
+            return this.store.users[this.store.currentUid];
+        }
+
+        _generateUniqueId(fullName) {
+            const lettersOnly = (fullName || 'USER').replace(/[^a-zA-Z]/g, '').toUpperCase();
+            const prefix = (lettersOnly + 'XXXX').slice(0, 4);
+            for (let i = 0; i < 200; i++) {
+                const num = String(Math.floor(1000 + Math.random() * 9000));
+                const candidate = prefix + num;
+                if (!this.store.users[candidate]) {
+                    return candidate;
+                }
+            }
+            return prefix + String(Date.now()).slice(-4);
+        }
+
+        createNewAccount(fullName, email, extra = {}) {
+            const cleanName = (fullName || '').trim();
+            const cleanEmail = (email || '').trim();
+            if (!cleanName || cleanName.length < 2) {
+                return { ok: false, message: 'Please enter your full name (at least 2 characters).' };
+            }
+            if (!cleanEmail || !cleanEmail.includes('@')) {
+                return { ok: false, message: 'Please enter a valid email address.' };
+            }
+
+            const uid = this._generateUniqueId(cleanName);
+            const user = createEmptyUser(uid, cleanName, cleanEmail, extra);
+            this.store.users[uid] = user;
+            this.store.currentUid = uid;
+            this._saveStore();
+            this._pushUidToUrl(uid);
+            return { ok: true, userId: uid, user: deepClone(user) };
+        }
+
+        signInWithId(rawUid) {
+            const uid = (rawUid || '').trim().toUpperCase();
+            if (!uid) {
+                return { ok: false, message: 'Please enter your Unique User ID (e.g., ALAN4821).' };
+            }
+            if (!this.store.users[uid]) {
+                return {
+                    ok: false,
+                    message: `No saved account found on this browser for User ID "${uid}". Generate a new Unique User ID first if this is a new device/browser.`
+                };
+            }
+            this.store.currentUid = uid;
+            this._saveStore();
+            this._pushUidToUrl(uid);
+            return { ok: true, userId: uid, user: deepClone(this.store.users[uid]) };
+        }
+
+        signOut() {
+            this.store.currentUid = null;
+            this._saveStore();
+            this._pushUidToUrl(null);
+        }
+
+        deleteCurrentAccount() {
+            if (!this.isSignedIn()) return false;
+            const uid = this.store.currentUid;
+            delete this.store.users[uid];
+            this.store.currentUid = null;
+            this._saveStore();
+            this._pushUidToUrl(null);
+            return true;
+        }
+
+        updateProfile(patch) {
+            const user = this.getUser();
+            if (!user) return false;
+            user.profile = Object.assign({}, user.profile, patch || {});
+            this._saveStore();
+            return true;
+        }
+
+        updateSettings(patch) {
+            const user = this.getUser();
+            if (!user) return false;
+            if (patch && patch.notifications) {
+                user.settings.notifications = Object.assign(
+                    {},
+                    user.settings.notifications || {},
+                    patch.notifications
+                );
+                const copy = Object.assign({}, patch);
+                delete copy.notifications;
+                user.settings = Object.assign({}, user.settings, copy);
+            } else {
+                user.settings = Object.assign({}, user.settings, patch || {});
+            }
+            this._saveStore();
+            return true;
+        }
+
+        getSpeechSpeed() {
+            const user = this.getUser();
+            const val = user && user.settings && user.settings.speechSpeed;
+            return typeof val === 'number' && val > 0 ? val : 0.96;
+        }
+
+        setSpeechSpeed(speed) {
+            if (this.isSignedIn()) {
+                this.updateSettings({ speechSpeed: speed });
+            }
+        }
+
+        // --- Job Related (6-Round) State ---
+        getJobState() {
+            const user = this.getUser();
+            if (!user) return null;
+            if (!user.jobRelated) {
+                user.jobRelated = createEmptyUser(user.userId, user.profile.fullName, user.profile.email).jobRelated;
+            }
+            return user.jobRelated;
+        }
+
+        setJobConfig(patch) {
+            const jr = this.getJobState();
+            if (!jr) return;
+            Object.assign(jr, patch || {});
+            this._saveStore();
+        }
+
+        saveJobRoundResult(roundNum, result) {
+            const jr = this.getJobState();
+            if (!jr) return;
+            jr.completedRounds = jr.completedRounds || {};
+            jr.completedRounds[String(roundNum)] = result;
+            // Automatically point selection to next uncompleted round
+            let nextUncompleted = 6;
+            for (let r = 1; r <= 6; r++) {
+                if (!jr.completedRounds[String(r)]) {
+                    nextUncompleted = r;
+                    break;
+                }
+            }
+            jr.round = nextUncompleted;
+            this._saveStore();
+        }
+
+        resetJobProgress() {
+            const jr = this.getJobState();
+            if (!jr) return;
+            jr.completedRounds = {};
+            jr.round = 1;
+            this._saveStore();
+        }
+
+        // --- Specialized (4-Round per track) State ---
+        getSpecState() {
+            const user = this.getUser();
+            if (!user) return null;
+            if (!user.specialized) {
+                user.specialized = createEmptyUser(user.userId, user.profile.fullName, user.profile.email).specialized;
+            }
+            return user.specialized;
+        }
+
+        setSpecConfig(patch) {
+            const sp = this.getSpecState();
+            if (!sp) return;
+            Object.assign(sp, patch || {});
+            this._saveStore();
+        }
+
+        getEffectiveSpecName() {
+            const sp = this.getSpecState();
+            if (!sp) return 'Data Structures & Algorithms';
+            if (sp.selectedSpec === 'Custom Specialization...' && (sp.customSpec || '').trim()) {
+                return sp.customSpec.trim();
+            }
+            return sp.selectedSpec || 'Data Structures & Algorithms';
+        }
+
+        getSpecCompletedMap(specName) {
+            const sp = this.getSpecState();
+            if (!sp) return {};
+            const key = (specName || this.getEffectiveSpecName()).trim();
+            sp.completedBySpec = sp.completedBySpec || {};
+            return sp.completedBySpec[key] || {};
+        }
+
+        saveSpecRoundResult(specName, roundNum, result) {
+            const sp = this.getSpecState();
+            if (!sp) return;
+            const key = (specName || this.getEffectiveSpecName()).trim();
+            sp.completedBySpec = sp.completedBySpec || {};
+            sp.completedBySpec[key] = sp.completedBySpec[key] || {};
+            sp.completedBySpec[key][String(roundNum)] = result;
+            let nextUncompleted = 4;
+            for (let r = 1; r <= 4; r++) {
+                if (!sp.completedBySpec[key][String(r)]) {
+                    nextUncompleted = r;
+                    break;
+                }
+            }
+            sp.round = nextUncompleted;
+            this._saveStore();
+        }
+
+        resetSpecProgress(specName) {
+            const sp = this.getSpecState();
+            if (!sp) return;
+            const key = (specName || this.getEffectiveSpecName()).trim();
+            if (sp.completedBySpec && sp.completedBySpec[key]) {
+                delete sp.completedBySpec[key];
+            }
+            sp.round = 1;
+            this._saveStore();
+        }
+
+        // --- Last-Minute Intensive Rehearsal State ---
+        getLastMinState() {
+            const user = this.getUser();
+            if (!user) return null;
+            if (!user.lastMinute) {
+                user.lastMinute = createEmptyUser(user.userId, user.profile.fullName, user.profile.email).lastMinute;
+            }
+            return user.lastMinute;
+        }
+
+        setLastMinConfig(patch) {
+            const lm = this.getLastMinState();
+            if (!lm) return;
+            Object.assign(lm, patch || {});
+            this._saveStore();
+        }
+
+        addLastMinAttempt(attempt) {
+            const lm = this.getLastMinState();
+            if (!lm) return;
+            lm.history = lm.history || [];
+            lm.history.unshift(attempt);
+            this._saveStore();
+        }
+
+        exportAllData() {
+            const user = this.getUser();
+            if (!user) return null;
+            return deepClone(user);
         }
     }
 
-    saveUser(userRecord) {
-        if (!userRecord || !userRecord.user_id) return;
-        this.currentUser = userRecord;
-        localStorage.setItem(this.USER_KEY, JSON.stringify(userRecord));
-
-        // Also update registry
-        const registry = this.getUsersRegistry();
-        registry[userRecord.user_id] = userRecord;
-        localStorage.setItem(this.USERS_REGISTRY_KEY, JSON.stringify(registry));
-        this.emit('userChanged', userRecord);
-    }
-
-    generateUserId(purpose = 'Interview Preparation') {
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        return `INT${randomNum}`;
-    }
-
-    createAccount(name, purpose) {
-        const userId = this.generateUserId(purpose);
-        const newUser = {
-            user_id: userId,
-            name: name || 'Candidate',
-            purpose: purpose || 'Interview Preparation',
-            created_at: new Date().toISOString(),
-            headline: `Candidate · Interview Preparation`,
-            email: `${userId.toLowerCase()}@achievehire.ai`,
-            location: 'India',
-            interview_attempts: []
-        };
-        this.saveUser(newUser);
-        return newUser;
-    }
-
-    getUsersRegistry() {
-        try {
-            const raw = localStorage.getItem(this.USERS_REGISTRY_KEY);
-            return raw ? JSON.parse(raw) : {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    signOut() {
-        localStorage.removeItem(this.USER_KEY);
-        this.currentUser = null;
-        this.emit('userChanged', null);
-    }
-
-    deleteAccount() {
-        if (!this.currentUser) return;
-        const userId = this.currentUser.user_id;
-        const registry = this.getUsersRegistry();
-        delete registry[userId];
-        localStorage.setItem(this.USERS_REGISTRY_KEY, JSON.stringify(registry));
-        this.signOut();
-    }
-
-    // ── Attempt History Management ────────────────────────────────────────────
-
-    saveInterviewAttempt(attemptRecord) {
-        if (!this.currentUser) return;
-        if (!this.currentUser.interview_attempts) this.currentUser.interview_attempts = [];
-
-        const attemptId = `ATT-${Date.now()}`;
-        const attempt = {
-            attempt_id: attemptId,
-            timestamp: new Date().toISOString(),
-            ...attemptRecord
-        };
-
-        this.currentUser.interview_attempts.push(attempt);
-        this.saveUser(this.currentUser);
-        return attempt;
-    }
-
-    getAttempts() {
-        return (this.currentUser && this.currentUser.interview_attempts) ? this.currentUser.interview_attempts : [];
-    }
-
-    // ── Theme & Navigation ───────────────────────────────────────────────────
-
-    setTheme(theme) {
-        this.theme = theme;
-        localStorage.setItem(this.THEME_KEY, theme);
-        document.documentElement.setAttribute('data-theme', theme);
-        this.emit('themeChanged', theme);
-    }
-
-    toggleTheme() {
-        const next = this.theme === 'dark' ? 'light' : 'dark';
-        this.setTheme(next);
-        return next;
-    }
-
-    setScreen(screenId) {
-        this.currentScreen = screenId;
-        localStorage.setItem(this.ACTIVE_SCREEN_KEY, screenId);
-        this.emit('screenChanged', screenId);
-    }
-
-    // ── Event Bus ────────────────────────────────────────────────────────────
-
-    emit(event, data) {
-        window.dispatchEvent(new CustomEvent(`achievehire:${event}`, { detail: data }));
-    }
-}
-
-// Global state instance
-window.state = new StateManager();
+    window.state = new StateManager();
+})();

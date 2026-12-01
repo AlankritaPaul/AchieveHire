@@ -1,152 +1,427 @@
 /**
- * AchieveHire - Speech Synthesis & Voice Input Engine
- * Handles Text-to-Speech in English, Hindi, Hinglish, microphone capture, and audio waveforms.
+ * AchieveHire Voice Studio Speech Engine
+ * Handles clear language-matched TTS (0.85x / 0.96x / 1.08x),
+ * automatic continuous microphone activation after interviewer speaks,
+ * 12-bar live animated soundwaves, and 100% user-controlled stop/submit.
  */
-class SpeechEngine {
-    constructor() {
-        this.synth = window.speechSynthesis || null;
-        this.mediaRecorder = null;
-        this.audioChunks = [];
-        this.isRecording = false;
-        this.analyser = null;
-        this.audioCtx = null;
-        this.canvasCtx = null;
-        this.animId = null;
-    }
 
-    /**
-     * Speaks the interviewer's prompt verbally in the selected language.
-     * @param {string} text - text to speak
-     * @param {string} language - 'English', 'Hindi', or 'Hinglish'
-     * @param {function} onEnd - callback when done speaking
-     */
-    speak(text, language = 'English', onEnd = null) {
-        if (!this.synth) {
-            console.warn('[SpeechEngine] SpeechSynthesis not supported in this browser.');
-            if (onEnd) onEnd();
-            return;
+(function () {
+    class SpeechEngine {
+        constructor() {
+            this.synth = window.speechSynthesis || null;
+            this.voices = [];
+            this.isSpeaking = false;
+            this.isRecording = false;
+            this.transcript = '';
+            this.interimTranscript = '';
+            this.recognition = null;
+            this.waveTimer = null;
+            this.keepAliveTimer = null;
+            this.audioCtx = null;
+            this.analyser = null;
+            this.micStream = null;
+            this.lastSpeechPulse = 0;
+            this.currentUtterance = null;
+            this.speakToken = 0;
+
+            if (this.synth) {
+                const loadVoices = () => {
+                    this.voices = this.synth.getVoices() || [];
+                };
+                loadVoices();
+                if (typeof this.synth.onvoiceschanged !== 'undefined') {
+                    this.synth.onvoiceschanged = loadVoices;
+                }
+            }
         }
 
-        this.synth.cancel(); // Stop any pending speech
+        _pickVoice(language = 'English', gender = 'Neutral') {
+            if (!this.voices || !this.voices.length) {
+                if (this.synth) this.voices = this.synth.getVoices() || [];
+            }
+            const list = this.voices || [];
+            if (!list.length) return null;
 
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.95;
-        utterance.pitch = 1.0;
+            const lang = (language || 'English').toLowerCase();
+            const g = (gender || 'Neutral').toLowerCase();
 
-        // Language code mapping
-        if (language === 'Hindi') {
-            utterance.lang = 'hi-IN';
-        } else if (language === 'Hinglish') {
-            // Use en-IN for natural Indian conversational cadence
-            utterance.lang = 'en-IN';
-        } else {
-            utterance.lang = 'en-US';
-        }
+            const femaleHints = ['heera', 'neerja', 'swara', 'kalpana', 'aria', 'jenny', 'zira', 'samantha', 'victoria', 'karen', 'female', 'woman', 'lekha', 'google uk english female', 'google us english'];
+            const maleHints = ['ravi', 'prabhat', 'madhur', 'hemant', 'guy', 'david', 'mark', 'daniel', 'alex', 'male', 'man', 'google uk english male'];
 
-        const voices = this.synth.getVoices();
-        const matchedVoice = voices.find(v => v.lang.startsWith(utterance.lang)) || voices[0];
-        if (matchedVoice) utterance.voice = matchedVoice;
+            const scoreVoice = (v) => {
+                const name = (v.name || '').toLowerCase();
+                const vLang = (v.lang || '').toLowerCase();
+                let s = 0;
 
-        utterance.onend = () => {
-            if (onEnd) onEnd();
-        };
+                if (lang === 'hindi') {
+                    if (vLang.startsWith('hi')) s += 80;
+                    else if (vLang === 'en-in') s += 40;
+                } else if (lang === 'hinglish') {
+                    if (vLang === 'en-in') s += 85;
+                    else if (vLang.startsWith('hi')) s += 60;
+                    else if (vLang.startsWith('en')) s += 30;
+                } else {
+                    if (vLang === 'en-in' || vLang === 'en-us' || vLang === 'en-gb') s += 70;
+                    else if (vLang.startsWith('en')) s += 55;
+                }
 
-        this.synth.speak(utterance);
-    }
+                // Prefer natural / neural / online Microsoft or Google voices
+                if (name.includes('natural') || name.includes('online')) s += 35;
+                if (name.includes('google') || name.includes('microsoft')) s += 15;
 
-    stopSpeaking() {
-        if (this.synth) this.synth.cancel();
-    }
+                // Gender matching
+                if (g === 'female' && femaleHints.some((h) => name.includes(h))) s += 25;
+                if (g === 'male' && maleHints.some((h) => name.includes(h))) s += 25;
 
-    /**
-     * Starts microphone recording with real-time waveform animation
-     */
-    async startRecording(canvasElement, onDataAvailable = null) {
-        if (this.isRecording) return;
-        this.audioChunks = [];
+                // Avoid robotic eSpeak / novelty voices
+                if (name.includes('espeak') || name.includes('whisper') || name.includes('zarvox')) s -= 60;
 
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            this.mediaRecorder = new MediaRecorder(stream);
-
-            this.mediaRecorder.ondataavailable = e => {
-                if (e.data.size > 0) this.audioChunks.push(e.data);
+                return s;
             };
 
-            this.mediaRecorder.start(250);
-            this.isRecording = true;
-
-            // Start Canvas Waveform Visualization
-            if (canvasElement) {
-                this.startWaveformVisualizer(stream, canvasElement);
+            let best = list[0];
+            let bestScore = -999;
+            for (const v of list) {
+                const sc = scoreVoice(v);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    best = v;
+                }
             }
-        } catch (err) {
-            console.error('[SpeechEngine] Microphone permission denied or unavailable:', err);
-            throw err;
+            return best;
         }
-    }
 
-    stopRecording() {
-        return new Promise(resolve => {
-            if (!this.mediaRecorder || !this.isRecording) {
-                resolve(null);
+        _recognitionLang(language = 'English') {
+            const lang = (language || 'English').toLowerCase();
+            if (lang === 'hindi') return 'hi-IN';
+            if (lang === 'hinglish') return 'en-IN';
+            return 'en-US';
+        }
+
+        _getWaveBars(container) {
+            if (!container) {
+                container = document.getElementById('ah-wave-canvas');
+            }
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('.wave-bar'));
+        }
+
+        startWaveAnimation(mode = 'speaking', container = null) {
+            this.stopWaveAnimation();
+            const tick = () => {
+                const bars = this._getWaveBars(container);
+                if (!bars.length) return;
+                const now = Date.now();
+                let audioLevel = 0;
+
+                if (mode === 'recording' && this.analyser) {
+                    try {
+                        const data = new Uint8Array(this.analyser.frequencyBinCount);
+                        this.analyser.getByteFrequencyData(data);
+                        let sum = 0;
+                        const slice = Math.min(24, data.length);
+                        for (let i = 0; i < slice; i++) sum += data[i];
+                        audioLevel = slice ? sum / slice / 255 : 0;
+                    } catch (e) {
+                        audioLevel = 0;
+                    }
+                }
+
+                const recentSpeech = now - this.lastSpeechPulse < 700;
+                bars.forEach((bar, idx) => {
+                    bar.classList.remove('speaking', 'recording');
+                    if (mode === 'speaking') {
+                        bar.classList.add('speaking');
+                        const phase = Math.sin(now / 110 + idx * 0.65);
+                        const h = Math.round(12 + ((phase + 1) / 2) * 32);
+                        bar.style.height = `${h}px`;
+                    } else if (mode === 'recording') {
+                        bar.classList.add('recording');
+                        const surge = audioLevel > 0.05 ? audioLevel : recentSpeech ? 0.65 : 0.14;
+                        const jitter = Math.abs(Math.sin(now / 85 + idx * 0.9));
+                        const h = Math.round(8 + surge * 38 * (0.45 + 0.55 * jitter));
+                        bar.style.height = `${Math.min(50, Math.max(7, h))}px`;
+                    } else {
+                        bar.style.height = '8px';
+                    }
+                });
+            };
+            tick();
+            this.waveTimer = window.setInterval(tick, 75);
+        }
+
+        stopWaveAnimation() {
+            if (this.waveTimer) {
+                window.clearInterval(this.waveTimer);
+                this.waveTimer = null;
+            }
+            const bars = this._getWaveBars();
+            bars.forEach((bar) => {
+                bar.classList.remove('speaking', 'recording');
+                bar.style.height = '8px';
+            });
+        }
+
+        cancelSpeech() {
+            this.speakToken += 1;
+            this.isSpeaking = false;
+            if (this.keepAliveTimer) {
+                window.clearInterval(this.keepAliveTimer);
+                this.keepAliveTimer = null;
+            }
+            if (this.synth) {
+                try {
+                    this.synth.cancel();
+                } catch (e) {
+                    // ignore
+                }
+            }
+        }
+
+        speak(text, options = {}) {
+            const {
+                language = 'English',
+                gender = 'Neutral',
+                rate = 0.96,
+                pitch = 1.0,
+                onStart = null,
+                onEnd = null
+            } = options;
+
+            this.cancelSpeech();
+            const token = this.speakToken;
+
+            if (!this.synth || !text) {
+                if (onStart) onStart();
+                this.startWaveAnimation('speaking');
+                const fallbackDelay = Math.min(2400, Math.max(800, (text || '').length * 22));
+                window.setTimeout(() => {
+                    if (token !== this.speakToken) return;
+                    this.stopWaveAnimation();
+                    if (onEnd) onEnd();
+                }, fallbackDelay);
                 return;
             }
 
-            this.mediaRecorder.onstop = () => {
-                const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-                this.isRecording = false;
-                this.stopWaveformVisualizer();
-                resolve(audioBlob);
+            const utterance = new SpeechSynthesisUtterance(text);
+            const chosen = this._pickVoice(language, gender);
+            if (chosen) {
+                utterance.voice = chosen;
+                utterance.lang = chosen.lang;
+            } else {
+                utterance.lang = this._recognitionLang(language);
+            }
+            utterance.rate = typeof rate === 'number' ? rate : 0.96;
+            utterance.pitch = pitch;
+            utterance.volume = 1.0;
+            this.currentUtterance = utterance;
+
+            let finished = false;
+            const finishOnce = () => {
+                if (finished || token !== this.speakToken) return;
+                finished = true;
+                this.isSpeaking = false;
+                if (this.keepAliveTimer) {
+                    window.clearInterval(this.keepAliveTimer);
+                    this.keepAliveTimer = null;
+                }
+                this.stopWaveAnimation();
+                if (onEnd) onEnd();
             };
 
-            this.mediaRecorder.stop();
-            // Stop media stream tracks
-            if (this.mediaRecorder.stream) {
-                this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            utterance.onstart = () => {
+                if (token !== this.speakToken) return;
+                this.isSpeaking = true;
+                this.startWaveAnimation('speaking');
+                if (onStart) onStart();
+            };
+
+            utterance.onend = finishOnce;
+            utterance.onerror = finishOnce;
+
+            // Chrome speechSynthesis pauses on longer utterances (~15s) unless nudged every 10s
+            this.keepAliveTimer = window.setInterval(() => {
+                if (!this.synth || !this.isSpeaking) return;
+                try {
+                    if (this.synth.paused) this.synth.resume();
+                } catch (e) {
+                    // ignore
+                }
+            }, 10000);
+
+            // Safety max timeout in case browser blocks autoplay audio without firing onend
+            const safetyMs = Math.max(8000, Math.min(45000, text.length * 110));
+            window.setTimeout(finishOnce, safetyMs);
+
+            try {
+                this.isSpeaking = true;
+                this.startWaveAnimation('speaking');
+                if (onStart) onStart();
+                this.synth.speak(utterance);
+            } catch (e) {
+                finishOnce();
             }
-        });
-    }
+        }
 
-    startWaveformVisualizer(stream, canvas) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        this.audioCtx = new AudioCtx();
-        this.analyser = this.audioCtx.createAnalyser();
-        this.analyser.fftSize = 128;
-
-        const source = this.audioCtx.createMediaStreamSource(stream);
-        source.connect(this.analyser);
-
-        this.canvasCtx = canvas.getContext('2d');
-        const bufferLength = this.analyser.frequencyBinCount;
-        const dataArray = new Uint8Array(bufferLength);
-
-        const draw = () => {
-            if (!this.isRecording) return;
-            this.animId = requestAnimationFrame(draw);
-            this.analyser.getByteFrequencyData(dataArray);
-
-            this.canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-            const barWidth = (canvas.width / bufferLength) * 2;
-            let x = 0;
-
-            for (let i = 0; i < bufferLength; i++) {
-                const barHeight = (dataArray[i] / 255) * canvas.height;
-                this.canvasCtx.fillStyle = '#3B82F6';
-                this.canvasCtx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
-                x += barWidth;
+        async _initAudioAnalyser() {
+            if (this.micStream) return;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+            try {
+                this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.audioCtx = new AudioCtx();
+                    const src = this.audioCtx.createMediaStreamSource(this.micStream);
+                    this.analyser = this.audioCtx.createAnalyser();
+                    this.analyser.fftSize = 64;
+                    src.connect(this.analyser);
+                }
+            } catch (e) {
+                // Mic permission denied or unavailable; waveform still animates smoothly via recognition events
             }
-        };
+        }
 
-        draw();
-    }
+        _teardownAudioAnalyser() {
+            if (this.micStream) {
+                try {
+                    this.micStream.getTracks().forEach((t) => t.stop());
+                } catch (e) {
+                    // ignore
+                }
+                this.micStream = null;
+            }
+            if (this.audioCtx) {
+                try {
+                    this.audioCtx.close();
+                } catch (e) {
+                    // ignore
+                }
+                this.audioCtx = null;
+            }
+            this.analyser = null;
+        }
 
-    stopWaveformVisualizer() {
-        if (this.animId) cancelAnimationFrame(this.animId);
-        if (this.audioCtx && this.audioCtx.state !== 'closed') {
-            this.audioCtx.close().catch(() => {});
+        startListening(options = {}) {
+            const {
+                language = 'English',
+                onInterim = null,
+                onError = null
+            } = options;
+
+            this.stopListeningOnly();
+            this.isRecording = true;
+            this.transcript = '';
+            this.interimTranscript = '';
+            this.lastSpeechPulse = 0;
+
+            this.startWaveAnimation('recording');
+            this._initAudioAnalyser();
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                if (onError) {
+                    onError('Voice recognition is unavailable in this browser. Speak conceptually or switch to Keyboard Answer mode.');
+                }
+                return false;
+            }
+
+            const setupRecognition = () => {
+                if (!this.isRecording) return;
+                const rec = new SpeechRec();
+                rec.continuous = true;
+                rec.interimResults = true;
+                rec.lang = this._recognitionLang(language);
+                this.recognition = rec;
+
+                rec.onsoundstart = () => {
+                    this.lastSpeechPulse = Date.now();
+                };
+                rec.onspeechstart = () => {
+                    this.lastSpeechPulse = Date.now();
+                };
+
+                rec.onresult = (event) => {
+                    this.lastSpeechPulse = Date.now();
+                    let finalChunk = '';
+                    let interimChunk = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        if (res.isFinal) {
+                            finalChunk += res[0].transcript + ' ';
+                        } else {
+                            interimChunk += res[0].transcript;
+                        }
+                    }
+                    if (finalChunk) {
+                        this.transcript = (this.transcript + ' ' + finalChunk).trim();
+                    }
+                    this.interimTranscript = interimChunk.trim();
+                    if (onInterim) {
+                        const combined = [this.transcript, this.interimTranscript].filter(Boolean).join(' ').trim();
+                        onInterim(combined);
+                    }
+                };
+
+                rec.onerror = (evt) => {
+                    if (evt && (evt.error === 'not-allowed' || evt.error === 'service-not-allowed')) {
+                        this.isRecording = false;
+                        this.stopWaveAnimation();
+                        if (onError) {
+                            onError('Microphone access was blocked by the browser. Allow microphone permissions or use Type Answer instead.');
+                        }
+                    }
+                };
+
+                rec.onend = () => {
+                    // Preserve user control: auto-restart if Chrome timed out on silence before user clicked Stop Mic
+                    if (this.isRecording) {
+                        window.setTimeout(() => {
+                            if (this.isRecording) {
+                                setupRecognition();
+                            }
+                        }, 180);
+                    }
+                };
+
+                try {
+                    rec.start();
+                } catch (e) {
+                    // ignore already-started errors
+                }
+            };
+
+            setupRecognition();
+            return true;
+        }
+
+        stopListeningOnly() {
+            this.isRecording = false;
+            if (this.recognition) {
+                try {
+                    this.recognition.onend = null;
+                    this.recognition.stop();
+                } catch (e) {
+                    // ignore
+                }
+                this.recognition = null;
+            }
+            this._teardownAudioAnalyser();
+            this.stopWaveAnimation();
+        }
+
+        stopListeningAndGetTranscript() {
+            const finalText = [this.transcript, this.interimTranscript].filter(Boolean).join(' ').trim();
+            this.stopListeningOnly();
+            this.transcript = '';
+            this.interimTranscript = '';
+            return finalText;
+        }
+
+        stopAll() {
+            this.cancelSpeech();
+            this.stopListeningOnly();
         }
     }
-}
 
-window.speechEngine = new SpeechEngine();
+    window.speechEngine = new SpeechEngine();
+})();
