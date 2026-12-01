@@ -161,13 +161,10 @@ def render_user_profile():
                         <div style="font-family:monospace; font-size:0.86rem; color:{t['text_primary']}; font-weight:700;">{user_id}</div>
                     </div>
                 </div>
-                <div style="font-size:0.88rem; color:{t['text_secondary']}; line-height:1.6; margin-bottom:12px;">
+                <div style="font-size:0.88rem; color:{t['text_secondary']}; line-height:1.6;">
                     Your account is tied to <strong>{user_id}</strong>. All your interview recordings, level completions, and scorecard evaluations are strictly isolated from other candidates.
                 </div>
                 """, unsafe_allow_html=True)
-                if st.button("🔄  Switch Account / Generate New ID", use_container_width=True, key="prof_btn_switch_id"):
-                    st.session_state["ac_screen"] = "signin"
-                    st.rerun()
             else:
                 st.markdown(f"""
                 <div style="font-size:0.88rem; color:{t['text_secondary']}; line-height:1.6; margin-bottom:12px;">
