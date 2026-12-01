@@ -442,6 +442,10 @@ def render_interactive_voice_studio(
             .btn-success {{
                 background: #10B981 !important;
             }}
+            .btn-stop-mic {{
+                background: #DC2626 !important;
+                color: #FFFFFF !important;
+            }}
             .btn-secondary {{
                 background: {bg_sub};
                 color: {text_main};
@@ -517,8 +521,8 @@ def render_interactive_voice_studio(
                 <button class="btn-action btn-secondary" id="btn-repeat" onclick="repeatCurrentQuestion()" style="display:none;">
                     🔁 Please Repeat Question
                 </button>
-                <button class="btn-action btn-success" id="btn-manual-done" onclick="submitCurrentAnswerImmediately()" style="display:none;">
-                    ✅ I Have Finished My Answer ➔
+                <button class="btn-action btn-stop-mic" id="btn-manual-done" onclick="submitCurrentAnswerImmediately()" style="display:none;">
+                    ⏹️ Stop Mic &amp; Send Response
                 </button>
                 <div class="speed-control">
                     <span>Voice Speed:</span>
@@ -555,8 +559,8 @@ def render_interactive_voice_studio(
             let isSubmitting = false;
             let currentTranscript = "";
             let latestInterim = "";
-            let silenceTimer = null;
-            let pauseHintTimer = null;
+            let waveInterval = null;
+            let speakingBurstUntil = 0;
             let speechKeepAlive = null;
             let speechFallbackTimer = null;
             let recognition = null;
@@ -625,14 +629,25 @@ def render_interactive_voice_studio(
                     if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
                     isUserSpeaking = true;
                     btnManualDone.style.display = 'inline-flex';
-                    stageCaption.innerText = '🔴 Listening to Your Answer';
-                    stageHint.innerText = 'Speak at your natural pace. Click "I Have Finished My Answer" anytime when done, or pause briefly to auto-submit.';
+                    stageCaption.innerText = '🎙️ Mic On — Speak Your Answer';
+                    stageHint.innerText = 'Speak freely at your own pace. Click "Stop Mic & Send Response" below when you are ready to send your answer.';
                     animateWaveform(true, '#EF4444');
+                }};
+
+                recognition.onsoundstart = function() {{
+                    if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
+                    speakingBurstUntil = Date.now() + 900;
+                }};
+
+                recognition.onspeechstart = function() {{
+                    if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
+                    speakingBurstUntil = Date.now() + 1200;
                 }};
 
                 recognition.onresult = function(event) {{
                     if (!isSessionActive || isInterviewerSpeaking || isSubmitting) return;
 
+                    speakingBurstUntil = Date.now() + 1000;
                     let interim = '';
                     for (let i = event.resultIndex; i < event.results.length; ++i) {{
                         if (event.results[i].isFinal) {{
@@ -645,83 +660,69 @@ def render_interactive_voice_studio(
                     const fullText = (currentTranscript + ' ' + interim).trim();
                     if (fullText) {{
                         transcriptDisplay.innerHTML = '<strong>"' + escapeHtml(fullText) + '"</strong>';
-                        btnManualDone.style.display = 'inline-flex';
                     }}
-
-                    // Clear pause hint timer
-                    if (pauseHintTimer) clearTimeout(pauseHintTimer);
-                    stageCaption.innerText = '🔴 Listening to Your Answer';
-                    stageHint.innerText = 'Capturing your speech... Pause briefly when finished or click "I Have Finished My Answer".';
-
-                    // Show thoughtful pause indicator after 1.8s of silence
-                    pauseHintTimer = setTimeout(() => {{
-                        if (isUserSpeaking && !isInterviewerSpeaking && !isSubmitting) {{
-                            stageCaption.innerText = '⏸️ Paused — Submitting Soon';
-                            stageHint.innerText = 'Continue speaking if you have more to add, or wait a moment for automatic submission.';
-                        }}
-                    }}, 1800);
-
-                    // 3.5-second silence buffer before auto-submitting spoken answer
-                    if (fullText.length > 0) {{
-                        if (silenceTimer) clearTimeout(silenceTimer);
-                        silenceTimer = setTimeout(() => {{
-                            submitCurrentAnswerImmediately();
-                        }}, 3500);
-                    }}
+                    btnManualDone.style.display = 'inline-flex';
+                    stageCaption.innerText = '🔴 Speaking — Mic Active';
+                    stageHint.innerText = 'When you finish speaking, click "Stop Mic & Send Response" below to send your answer to the interviewer.';
                 }};
 
                 recognition.onerror = function(event) {{
                     console.warn('SpeechRecognition error:', event.error);
                     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {{
                         isSessionActive = false;
+                        animateWaveform(false);
                         stageCaption.innerText = '⚠️ Microphone Access Blocked';
                         stageHint.innerText = 'Please allow microphone access in your browser, or use the Manual Keyboard Response Mode below.';
                         btnMain.innerText = '▶️ Resume Interview';
                         btnMain.className = 'btn-action';
                     }} else if (event.error === 'no-speech') {{
                         if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
-                            const captured = (currentTranscript + ' ' + latestInterim).trim();
-                            if (captured.length > 0) {{
-                                submitCurrentAnswerImmediately();
-                                return;
-                            }}
-                            stageCaption.innerText = '⏸️ Waiting for Your Voice';
-                            stageHint.innerText = 'Speak clearly into your microphone, or click "I Have Finished My Answer" / use Keyboard Mode below.';
+                            stageCaption.innerText = '🎙️ Mic On — Waiting for Your Voice';
+                            stageHint.innerText = 'Speak into your microphone whenever ready, then click "Stop Mic & Send Response" below.';
                         }}
                     }}
                 }};
 
                 recognition.onend = function() {{
                     isUserSpeaking = false;
-                    animateWaveform(false);
+                    // User controls when to stop: keep mic alive until user clicks "Stop Mic & Send Response"
                     if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
-                        const captured = (currentTranscript + ' ' + latestInterim).trim();
-                        if (captured.length > 0 && !silenceTimer) {{
-                            silenceTimer = setTimeout(() => {{
-                                submitCurrentAnswerImmediately();
-                            }}, 1800);
-                            return;
-                        }}
-                        // Seamless restart while waiting for candidate turn
                         setTimeout(() => {{
                             if (isSessionActive && !isInterviewerSpeaking && !isSubmitting) {{
                                 try {{ recognition.start(); }} catch(e) {{}}
                             }}
                         }}, 150);
+                    }} else {{
+                        animateWaveform(false);
                     }}
                 }};
             }}
 
             function animateWaveform(active, color = '{accent_color}') {{
-                waveBars.forEach((bar) => {{
-                    bar.style.background = color;
-                    if (active) {{
-                        const h = 8 + Math.random() * 28;
-                        bar.style.height = h + 'px';
-                    }} else {{
+                if (waveInterval) {{
+                    clearInterval(waveInterval);
+                    waveInterval = null;
+                }}
+                if (!active) {{
+                    waveBars.forEach((bar) => {{
+                        bar.style.background = color;
                         bar.style.height = '8px';
-                    }}
-                }});
+                    }});
+                    return;
+                }}
+                function tickWaves() {{
+                    const now = Date.now();
+                    const isBurst = (color === '#EF4444') ? (now < speakingBurstUntil) : true;
+                    waveBars.forEach((bar, idx) => {{
+                        bar.style.background = color;
+                        const minH = isBurst ? 10 : 6;
+                        const span = isBurst ? 28 : 9;
+                        const h = minH + Math.random() * span;
+                        bar.style.height = h.toFixed(0) + 'px';
+                    }});
+                }}
+                tickWaves();
+                waveInterval = setInterval(tickWaves, 130);
             }}
 
             function toggleVoiceSession() {{
@@ -739,6 +740,7 @@ def render_interactive_voice_studio(
                     isSessionActive = false;
                     btnMain.innerText = '▶️ Resume Interview';
                     btnMain.className = 'btn-action';
+                    btnManualDone.style.display = 'none';
                     stopListening();
                     if (synth) synth.cancel();
                     stageCaption.innerText = 'Interview Paused';
@@ -749,6 +751,7 @@ def render_interactive_voice_studio(
             function speakInterviewerText(textToSpeak, onFinishCallback) {{
                 if (speechKeepAlive) {{ clearInterval(speechKeepAlive); speechKeepAlive = null; }}
                 if (speechFallbackTimer) {{ clearTimeout(speechFallbackTimer); speechFallbackTimer = null; }}
+                btnManualDone.style.display = 'none';
 
                 if (!synth) {{
                     if (onFinishCallback) onFinishCallback();
@@ -803,18 +806,18 @@ def render_interactive_voice_studio(
                 if (!isSessionActive || isInterviewerSpeaking) return;
                 currentTranscript = "";
                 latestInterim = "";
+                speakingBurstUntil = 0;
                 btnManualDone.style.display = 'inline-flex';
-                stageCaption.innerText = '🔴 Listening to Your Answer';
-                stageHint.innerText = 'Speak at your natural pace. Click "I Have Finished My Answer" anytime when done, or pause briefly to auto-submit.';
-                transcriptDisplay.innerHTML = '<em>Listening... Speak clearly into your microphone.</em>';
+                stageCaption.innerText = '🎙️ Mic On — Speak Your Answer';
+                stageHint.innerText = 'Speak freely at your own pace. Click "Stop Mic & Send Response" below when you are ready to send your answer.';
+                transcriptDisplay.innerHTML = '<em>Mic is active... Speak your answer, then click "Stop Mic &amp; Send Response".</em>';
+                animateWaveform(true, '#EF4444');
                 if (recognition) {{
                     try {{ recognition.start(); }} catch(e) {{}}
                 }}
             }}
 
             function stopListening() {{
-                if (silenceTimer) {{ clearTimeout(silenceTimer); silenceTimer = null; }}
-                if (pauseHintTimer) {{ clearTimeout(pauseHintTimer); pauseHintTimer = null; }}
                 if (recognition) {{
                     try {{ recognition.stop(); }} catch(e) {{}}
                 }}
@@ -885,7 +888,7 @@ def render_interactive_voice_studio(
                     console.error('Turn submission failed:', err);
                     isSubmitting = false;
                     stageCaption.innerText = '⚠️ Connection Error — Retry';
-                    stageHint.innerText = 'Could not reach the voice evaluation bridge. Click "I Have Finished My Answer" to retry.';
+                    stageHint.innerText = 'Could not reach the voice evaluation bridge. Click "Stop Mic & Send Response" to retry.';
                     btnManualDone.style.display = 'inline-flex';
                 }}
             }}
