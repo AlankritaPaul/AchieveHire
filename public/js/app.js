@@ -779,7 +779,7 @@
                                     <div style="font-size:0.78rem;color:var(--text-secondary);">Job Rounds Done</div>
                                 </div>
                                 <div class="ah-card" style="padding:12px;">
-                                    <div style="font-size:1.4rem;font-weight:800;color:#7C3AED;">${lmCount}</div>
+                                    <div style="font-size:1.4rem;font-weight:800;color:var(--text-primary);">${lmCount}</div>
                                     <div style="font-size:0.78rem;color:var(--text-secondary);">Last-Minute Runs</div>
                                 </div>
                             </div>
@@ -1903,7 +1903,7 @@
                                         <span>${val} / 10</span>
                                     </div>
                                     <div style="height:7px;background:rgba(148,163,184,0.22);border-radius:999px;overflow:hidden;">
-                                        <div style="height:100%;width:${Math.min(100, val * 10)}%;background:linear-gradient(90deg,#2563EB,#7C3AED);"></div>
+                                        <div style="height:100%;width:${Math.min(100, val * 10)}%;background:var(--accent);"></div>
                                     </div>
                                 </div>
                             `).join('')}

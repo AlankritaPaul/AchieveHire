@@ -1,34 +1,36 @@
-/* AchieveHire — Unified Web Stylesheet matching localhost:8501 */
+/* AchieveHire — Unified Web Stylesheet */
 :root {
     --bg: #F8FAFF;
     --surface: #FFFFFF;
     --surface2: #F0F4FF;
-    --border: #DDE3F0;
-    --text-primary: #000000;
-    --text-secondary: #111827;
-    --text-muted: #475569;
-    --accent: #4F46E5;
-    --accent-hover: #4338CA;
-    --accent-soft: #EEF2FF;
-    --gold: #D97706;
-    --gold-soft: #FEF3C7;
-    --card-shadow: 0 2px 16px rgba(79, 70, 229, 0.08);
-    --brand-ascend: #7C3AED;
-    --brand-ascend-glow: rgba(124, 58, 237, 0.22);
-    --brand-career: #D97706;
-    --brand-career-glow: rgba(217, 119, 6, 0.25);
+    --border: #DCE3EE;
+    --glass-border: #DCE3EE;
+    --text-primary: #0F1111;
+    --text-secondary: #1F2937;
+    --text-muted: #4B5563;
+    --accent: #1D4ED8;
+    --accent-primary: #1D4ED8;
+    --accent-hover: #1E40AF;
+    --accent-soft: #EFF6FF;
+    --gold: #0F1111;
+    --gold-soft: #F3F4F6;
+    --card-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    --brand-ascend: #1D4ED8;
+    --brand-ascend-glow: transparent;
+    --brand-career: #0F1111;
+    --brand-career-glow: transparent;
     --welcome-achieve: #1D4ED8;
-    --welcome-achieve-glow: rgba(29, 78, 216, 0.20);
-    --welcome-hire: #D97706;
-    --welcome-hire-glow: rgba(217, 119, 6, 0.25);
-    --cursive-color: #B45309;
-    --cursive-glow: 0 1px 4px rgba(180, 83, 9, 0.15);
-    --principle-title: #D97706;
-    --principle-sub: #475569;
-    --principle-text: #5B21B6;
-    --metal-primary: #334155;
-    --metal-secondary: #475569;
-    --metal-muted: #64748B;
+    --welcome-achieve-glow: transparent;
+    --welcome-hire: #0F1111;
+    --welcome-hire-glow: transparent;
+    --cursive-color: #0F1111;
+    --cursive-glow: none;
+    --principle-title: #0F1111;
+    --principle-sub: #4B5563;
+    --principle-text: #1F2937;
+    --metal-primary: #0F1111;
+    --metal-secondary: #1F2937;
+    --metal-muted: #4B5563;
 }
 
 [data-theme="dark"] {
@@ -36,31 +38,33 @@
     --surface: #141827;
     --surface2: #1C2035;
     --border: #2D3450;
+    --glass-border: #2D3450;
     --text-primary: #FFFFFF;
     --text-secondary: #E2E8F0;
     --text-muted: #CBD5E1;
-    --accent: #818CF8;
-    --accent-hover: #A5B4FC;
-    --accent-soft: #1E2347;
-    --gold: #FCD34D;
-    --gold-soft: #2D2710;
-    --card-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
-    --brand-ascend: #A78BFA;
-    --brand-ascend-glow: rgba(167, 139, 250, 0.55);
-    --brand-career: #FCD34D;
-    --brand-career-glow: rgba(252, 211, 77, 0.55);
+    --accent: #60A5FA;
+    --accent-primary: #60A5FA;
+    --accent-hover: #93C5FD;
+    --accent-soft: #1E293B;
+    --gold: #FFFFFF;
+    --gold-soft: #1E293B;
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --brand-ascend: #60A5FA;
+    --brand-ascend-glow: transparent;
+    --brand-career: #FFFFFF;
+    --brand-career-glow: transparent;
     --welcome-achieve: #60A5FA;
-    --welcome-achieve-glow: rgba(96, 165, 250, 0.50);
-    --welcome-hire: #FBBF24;
-    --welcome-hire-glow: rgba(251, 191, 36, 0.55);
-    --cursive-color: #FDE68A;
-    --cursive-glow: 0 0 16px rgba(253, 230, 138, 0.60);
-    --principle-title: #FCD34D;
-    --principle-sub: #FDE68A;
-    --principle-text: #38BDF8;
-    --metal-primary: #F1F5F9;
-    --metal-secondary: #CBD5E1;
-    --metal-muted: #94A3B8;
+    --welcome-achieve-glow: transparent;
+    --welcome-hire: #FFFFFF;
+    --welcome-hire-glow: transparent;
+    --cursive-color: #FFFFFF;
+    --cursive-glow: none;
+    --principle-title: #FFFFFF;
+    --principle-sub: #CBD5E1;
+    --principle-text: #E2E8F0;
+    --metal-primary: #FFFFFF;
+    --metal-secondary: #E2E8F0;
+    --metal-muted: #CBD5E1;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -288,11 +292,21 @@ html[data-theme="dark"] .ac-dark-summit-hero {
 .ac-drawer-close-btn:hover { background: var(--surface2); color: var(--accent); }
 
 .ac-drawer-brand {
-    font-family: 'Cinzel Decorative', Georgia, serif;
-    font-size: 1.75rem;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1.45rem;
     font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 14px;
     cursor: pointer;
+}
+.ac-drawer-brand img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
 }
 
 .ac-nav-cat-btn {
@@ -392,42 +406,44 @@ html[data-theme="dark"] .ac-dark-summit-hero {
     padding: 0 24px 32px;
     position: relative;
 }
-.ac-welcome-banner { margin: 0 auto 16px; }
+.ac-welcome-banner { margin: 0 auto 14px; }
 .ac-welcome-title {
-    font-family: 'Cinzel Decorative', 'Playfair Display', Georgia, serif;
-    font-size: clamp(1.4rem, 3.0vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
     margin-bottom: 6px;
 }
-.ac-welcome-achieve { color: var(--welcome-achieve); font-weight: 900; text-shadow: 0 2px 16px var(--welcome-achieve-glow); }
-.ac-welcome-hire { color: var(--welcome-hire); font-weight: 900; text-shadow: 0 2px 16px var(--welcome-hire-glow); }
+.ac-welcome-achieve { color: var(--welcome-achieve); font-weight: 800; text-shadow: none; }
+.ac-welcome-hire { color: var(--welcome-hire); font-weight: 800; text-shadow: none; }
 .ac-welcome-subtitle {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(1.05rem, 2.2vw, 1.45rem);
-    font-style: italic;
-    font-weight: 600;
-    color: var(--text-secondary);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(1rem, 1.8vw, 1.18rem);
+    font-style: normal;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
 .ac-brand-title {
-    font-family: 'Cinzel Decorative', Georgia, serif;
-    font-size: clamp(2.6rem, 5.8vw, 4.3rem);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
     font-weight: 800;
     line-height: 1.1;
     margin: 0 auto 8px;
 }
-.ac-brand-ascend { color: var(--brand-ascend); text-shadow: 0 2px 16px var(--brand-ascend-glow); }
-.ac-brand-career { color: var(--brand-career); text-shadow: 0 2px 16px var(--brand-career-glow); }
+.ac-brand-ascend { color: var(--brand-ascend); text-shadow: none; }
+.ac-brand-career { color: var(--brand-career); text-shadow: none; }
 
 .ac-tagline-cursive {
-    font-family: 'Great Vibes', 'Alex Brush', 'Dancing Script', cursive;
-    font-size: clamp(2.2rem, 4.4vw, 3.1rem);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    font-weight: 700;
     color: var(--cursive-color);
-    text-shadow: var(--cursive-glow);
+    text-shadow: none;
+    letter-spacing: -0.01em;
     margin: 6px 0 4px;
-    line-height: 1.3;
+    line-height: 1.35;
 }
 
 .ac-opp-pill {
@@ -468,16 +484,11 @@ html[data-theme="dark"] .ac-dark-summit-hero {
     align-items: center;
     gap: 12px;
     background: var(--surface);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 9999px;
     padding: 8px 18px 8px 10px;
     box-shadow: var(--card-shadow);
-    transition: all 0.2s ease;
-}
-.ac-feature-oval-pill:hover {
-    transform: translateX(-6px);
-    border-color: var(--accent);
-    background: var(--surface2);
+    cursor: default;
 }
 .ac-feature-oval-icon {
     width: 32px; height: 32px;
@@ -489,9 +500,9 @@ html[data-theme="dark"] .ac-dark-summit-hero {
     font-size: 1.05rem;
 }
 .ac-feature-oval-text {
-    font-family: 'DM Sans', 'Inter', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 700;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.90rem;
+    font-weight: 600;
     color: var(--text-primary);
     white-space: nowrap;
 }
@@ -512,31 +523,32 @@ html[data-theme="dark"] .ac-dark-summit-hero {
 .ac-principle-wrap { padding: 0 24px; max-width: 920px; margin: 0 auto; }
 .ac-divider { border: none; border-top: 1px solid var(--border); margin-bottom: 32px; }
 .ac-principle-title {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.85rem;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1.55rem;
     font-weight: 800;
     color: var(--principle-title);
     margin-bottom: 6px;
 }
-.ac-principle-sub { font-size: 1.12rem; color: var(--principle-sub); font-weight: 500; }
+.ac-principle-sub { font-size: 1.02rem; color: var(--principle-sub); font-weight: 500; }
 .ac-principle-block {
     max-width: 860px;
     margin: 16px auto 0;
-    font-family: 'DM Sans', 'Inter', sans-serif;
-    font-size: 1.14rem;
-    line-height: 1.9;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1.04rem;
+    line-height: 1.8;
     color: var(--principle-text);
     text-align: justify;
-    font-weight: 500;
+    font-weight: 400;
 }
 .ac-clarification-box {
-    margin: 28px auto 0;
-    padding: 20px 28px;
-    border-radius: 12px;
-    background: rgba(59, 130, 246, 0.12);
-    border-left: 5px solid #2563EB;
+    margin: 24px auto 0;
+    padding: 16px 24px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
     text-align: center;
-    font-size: 1.12rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -545,9 +557,9 @@ html[data-theme="dark"] .ac-dark-summit-hero {
     width: 100%;
     background: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 32px 48px 36px;
-    margin-top: 56px;
-    font-family: 'Consolas', 'SF Mono', monospace;
+    padding: 28px 48px 32px;
+    margin-top: 48px;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 .ac-footer-inner {
     display: flex;
