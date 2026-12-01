@@ -442,8 +442,8 @@
 
             const user = window.state.getUser();
             const uid = user ? user.userId : null;
-            const fullName = (user && user.profile && user.profile.fullName) || 'Guest Candidate';
-            const avatarSrc = user && user.profile && user.profile.photoDataUrl ? user.profile.photoDataUrl : '/assets/logo.png';
+            const fullName = (user && user.profile && user.profile.fullName) || '';
+            const avatarSrc = user && user.profile && user.profile.photoDataUrl ? user.profile.photoDataUrl : '/assets/user_verified_symbol.png';
 
             drawer.innerHTML = `
                 <div class="ac-drawer-close-row">
@@ -466,18 +466,18 @@
                     <button class="ac-nav-sub-btn" data-go="lm_overview">⚡ Last-Minute Intensive Rehearsal</button>
                 </div>
 
-                <div class="ac-nav-profile-card">
-                    <img class="ac-nav-avatar" src="${escapeHtml(avatarSrc)}" alt="Avatar">
-                    <div style="min-width:0;">
-                        <div class="ac-nav-profile-name">${escapeHtml(fullName)}</div>
-                        <div class="ac-nav-profile-id">${uid ? `ID: ${escapeHtml(uid)}` : 'Not signed in yet'}</div>
+                ${uid ? `
+                    <div class="ac-nav-profile-card">
+                        <img class="ac-nav-avatar" src="${escapeHtml(avatarSrc)}" alt="Avatar">
+                        <div style="min-width:0;">
+                            <div class="ac-nav-profile-name">${escapeHtml(fullName)}</div>
+                            <div class="ac-nav-profile-id">ID: ${escapeHtml(uid)}</div>
+                        </div>
                     </div>
-                </div>
-
-                ${uid
-                    ? `<button class="ac-nav-item-btn" data-go="profile">👤 View Complete Profile</button>`
-                    : `<button class="ac-nav-item-btn" data-go="signin">✨ Generate Unique User ID</button>`
-                }
+                    <button class="ac-nav-item-btn" data-go="profile">👤 View Complete Profile</button>
+                ` : `
+                    <button class="ac-nav-item-btn" data-go="signin" style="margin-top:8px;">✨ Generate Unique User ID</button>
+                `}
 
                 <div class="ac-nav-section-title">Platform Policies</div>
                 <button class="ac-nav-item-btn" data-go="faq">❓ FAQ</button>
@@ -548,6 +548,11 @@
                             Welcome 😊 to <span class="ac-welcome-achieve">Achieve</span><span class="ac-welcome-hire">Hire</span>
                         </h2>
                         <div class="ac-welcome-subtitle">Every dream deserves preparation</div>
+                    </div>
+
+                    <div style="text-align:center;margin:10px 0 12px;">
+                        <img src="/assets/logo.png" alt="AchieveHire Logo"
+                             style="height:140px;width:auto;display:inline-block;background:transparent;border:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 12px 28px rgba(79,70,229,0.22)) drop-shadow(0 2px 12px rgba(212,175,55,0.18));">
                     </div>
 
                     <div class="ac-tagline-cursive">Achieve with Preparation</div>
