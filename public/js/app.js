@@ -874,23 +874,12 @@
                 <section class="ac-principle-wrap">
                     <div class="ac-divider"></div>
                     <h2 class="ac-principle-title">💡 Core Principle</h2>
-                    <div class="ac-principle-sub">The philosophy behind everything AchieveHire does.</div>
+                    <div class="ac-principle-sub">Personalized preparation, honest feedback, real readiness.</div>
                     <div class="ac-principle-block">
-                        AchieveHire aims to bridge the gap between preparation and real-world professional interview
-                        opportunities. Behind every candidate is a person with a different journey, background,
-                        skill set, strengths, goals, and challenges. Interview preparation should recognise that
-                        individuality rather than treating every candidate the same. AchieveHire provides realistic
-                        practice, personalised guidance, honest feedback, and continuous improvement to help users
-                        understand their strengths, identify areas for growth, and present their genuine abilities
-                        with clarity. The platform is built around preparation rather than promises—it does not
-                        guarantee a job or selection, but helps users become better prepared for the opportunities
-                        they pursue. At the same time, AchieveHire respects user independence and privacy, keeping
-                        users in control of their information, professional profile, choices, and career journey.
-                        AchieveHire is built to prepare, not promise; to guide, not control; and to improve, not
-                        replace the person behind the profile.
+                        AchieveHire gives every candidate personalized voice interview practice, clear feedback, and skill-building tailored to your goals. You stay in complete control of your profile and preparation.
                     </div>
                     <div class="ac-clarification-box">
-                        📌 <strong>Important Clarification:</strong> AchieveHire prepares you for opportunities; it does not guarantee job or interview selection.
+                        📌 <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
                     </div>
                 </section>
 

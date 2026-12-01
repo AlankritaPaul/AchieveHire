@@ -2227,17 +2227,17 @@ def _render_core_principle(t: dict):
     st.markdown(clean_html(f"""
     <div class="ac-content" style="padding: 0 24px;">
         <hr class="ac-divider" style="margin-bottom:32px;" />
-        <div style="text-align:center; margin-bottom:20px;">
+        <div style="text-align:center; margin-bottom:14px;">
             <div class="ac-principle-title">💡 Core Principle</div>
             <p class="ac-principle-sub">
-                The philosophy behind everything AchieveHire does.
+                Personalized preparation, honest feedback, real readiness.
             </p>
         </div>
         <div class="ac-principle-block">
             {CORE_PRINCIPLE}
         </div>
-        <div style="margin-top:28px; padding:20px 28px; border-radius:12px; background:rgba(59, 130, 246, 0.12); border-left:5px solid #2563EB; text-align:center; font-size:1.18rem; font-weight:600; color:{t['text_primary']}; line-height:1.6; box-shadow:0 4px 20px rgba(37, 99, 235, 0.12);">
-            <span style="font-size:1.40rem; margin-right:6px; vertical-align:middle;">📌</span> <strong style="font-size:1.24rem; font-weight:800; color:{t['text_primary']};">Important Clarification:</strong> AchieveHire prepares you for opportunities; it does not guarantee job or interview selection.
+        <div style="margin-top:18px; padding:13px 18px; border-radius:10px; background:rgba(59, 130, 246, 0.10); border-left:4px solid #2563EB; text-align:center; font-size:0.96rem; font-weight:600; color:{t['text_primary']}; line-height:1.5;">
+            <span>📌</span> <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
         </div>
     </div>
     """), unsafe_allow_html=True)
