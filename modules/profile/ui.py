@@ -122,12 +122,6 @@ def render_user_profile():
     with col_media:
         st.markdown(f"<h3 style='font-size:1.18rem; font-weight:700; color:{t['text_primary']}; margin-bottom:12px;'>Profile Picture</h3>", unsafe_allow_html=True)
         with st.container(border=True):
-            st.markdown(f"""
-            <div style="font-size:0.86rem; color:{t['text_secondary']}; margin-bottom:12px; line-height:1.5;">
-                You are not required to upload a profile photo. If not provided, your verified user ID symbol is displayed automatically.
-            </div>
-            """, unsafe_allow_html=True)
-
             uploaded_photo = st.file_uploader(
                 "Upload Custom Profile Photo (PNG, JPG, WebP)",
                 type=["png", "jpg", "jpeg", "webp"],
