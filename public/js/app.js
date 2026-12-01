@@ -159,60 +159,345 @@
             }
             this._resizeCanvas();
 
-            const isDark = window.state.getTheme() === 'dark';
-            const stars = Array.from({ length: 42 }, () => ({
+            const stars = Array.from({ length: 48 }, () => ({
                 x: Math.random(),
                 y: Math.random(),
                 r: 1 + Math.random() * 2.2,
                 vy: 0.00018 + Math.random() * 0.00032,
                 phase: Math.random() * Math.PI * 2
             }));
-            const clouds = Array.from({ length: 5 }, (_, i) => ({
-                x: (i * 0.24) * window.innerWidth,
-                y: 65 + (i % 3) * 70,
-                w: 130 + (i % 2) * 55,
-                speed: 0.16 + i * 0.04
-            }));
+            const clouds = [
+                { x: 0.04, y: 0.08, s: 1.0, speed: 0.00010 },
+                { x: 0.35, y: 0.15, s: 1.3, speed: 0.00008 },
+                { x: 0.68, y: 0.06, s: 0.85, speed: 0.00012 },
+                { x: 0.08, y: 0.48, s: 1.1, speed: 0.00009 },
+                { x: 0.75, y: 0.38, s: 1.4, speed: 0.00007 },
+                { x: 0.42, y: 0.68, s: 0.8, speed: 0.00010 }
+            ];
 
-            let t = 0;
-            const renderFrame = () => {
-                t += 0.015;
-                const w = canvas.width;
-                const h = canvas.height;
-                ctx.clearRect(0, 0, w, h);
+            function drawCloud(cx, cy, sc) {
+                ctx.fillStyle = 'rgba(220, 235, 252, 0.70)';
+                ctx.beginPath();
+                const r = 24 * sc;
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.arc(cx + r * 0.95, cy - r * 0.35, r * 1.15, 0, Math.PI * 2);
+                ctx.arc(cx + r * 1.85, cy, r * 0.85, 0, Math.PI * 2);
+                ctx.arc(cx + r * 0.95, cy + r * 0.22, r * 0.95, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const startTime = performance.now();
+            const renderFrame = (now) => {
+                const elapsed = ((now || performance.now()) - startTime) / 1000;
+                const progress = (elapsed % 11.0) / 11.0;
+                const W = canvas.width;
+                const H = canvas.height;
+                ctx.clearRect(0, 0, W, H);
 
                 if (window.state.getTheme() === 'dark') {
-                    // Dark mode twilight shimmer particles rising near horizon & left summit glow
                     stars.forEach((p) => {
                         p.y -= p.vy;
                         if (p.y < -0.02) p.y = 1.02;
-                        const alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + p.phase));
+                        const alpha = 0.20 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * 1.8 + p.phase));
                         ctx.beginPath();
-                        ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+                        ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
                         ctx.fillStyle = p.phase > 3.2
-                            ? `rgba(251, 191, 36, ${alpha.toFixed(3)})`
-                            : `rgba(129, 140, 248, ${alpha.toFixed(3)})`;
+                            ? `rgba(241, 245, 249, ${alpha.toFixed(3)})`
+                            : `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
                         ctx.fill();
                     });
                 } else {
-                    // Light mode: Dreamy #EBF4FD sky + soft clouds
-                    const grad = ctx.createLinearGradient(0, 0, 0, h);
-                    grad.addColorStop(0, '#EBF4FD');
-                    grad.addColorStop(1, '#F7FAFE');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, w, h);
+                    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+                    bgGrad.addColorStop(0, '#EBF4FD');
+                    bgGrad.addColorStop(0.45, '#F3F8FE');
+                    bgGrad.addColorStop(1, '#FAFCFF');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, W, H);
 
-                    // Soft drifting clouds
+                    const scale = Math.min(Math.max(W / 1280, 0.75), 1.20);
+
                     clouds.forEach((c) => {
-                        c.x += c.speed;
-                        if (c.x - c.w > w + 40) c.x = -c.w - 40;
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                        ctx.beginPath();
-                        ctx.ellipse(c.x, c.y, c.w * 0.5, 20, 0, 0, Math.PI * 2);
-                        ctx.ellipse(c.x - c.w * 0.24, c.y + 5, c.w * 0.3, 16, 0, 0, Math.PI * 2);
-                        ctx.ellipse(c.x + c.w * 0.24, c.y + 6, c.w * 0.28, 15, 0, 0, Math.PI * 2);
-                        ctx.fill();
+                        c.x = (c.x + c.speed) % 1.25;
+                        const drawX = (c.x > 1.1 ? c.x - 1.2 : c.x) * W;
+                        drawCloud(drawX, c.y * H, c.s * scale);
                     });
+
+                    // Realistic Rear-View Ladder Climbing Scene on Landing (matches localhost:8501)
+                    if (this.currentPage === 'landing' && W >= 860) {
+                        const sceneLeft = Math.max(28 * scale, W * 0.04);
+                        const ladderW = 42 * scale;
+                        const ladderGap = 58 * scale;
+                        const rungDist = 28 * scale;
+                        const railThick = 4.5 * scale;
+                        const rungThick = 3.5 * scale;
+                        const ladderColor = '#50282E';
+
+                        const leftLadderX = sceneLeft;
+                        const leftLadderBottom = H + 40;
+                        const leftLadderTop = H * 0.38;
+
+                        const rightLadderX = leftLadderX + ladderW + ladderGap;
+                        const rightLadderBottom = H * 0.42;
+                        const rightLadderTop = -40;
+
+                        // Left Ladder
+                        ctx.fillStyle = ladderColor;
+                        ctx.strokeStyle = ladderColor;
+                        ctx.lineWidth = railThick;
+                        ctx.beginPath();
+                        ctx.moveTo(leftLadderX, leftLadderBottom);
+                        ctx.lineTo(leftLadderX, leftLadderTop);
+                        ctx.moveTo(leftLadderX + ladderW, leftLadderBottom);
+                        ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
+                        ctx.stroke();
+
+                        ctx.lineWidth = rungThick;
+                        for (let y = leftLadderBottom; y >= leftLadderTop + 4; y -= rungDist) {
+                            ctx.beginPath();
+                            ctx.moveTo(leftLadderX, y);
+                            ctx.lineTo(leftLadderX + ladderW, y);
+                            ctx.stroke();
+                        }
+
+                        // Right Ladder
+                        ctx.lineWidth = railThick;
+                        ctx.beginPath();
+                        ctx.moveTo(rightLadderX, rightLadderBottom);
+                        ctx.lineTo(rightLadderX, rightLadderTop);
+                        ctx.moveTo(rightLadderX + ladderW, rightLadderBottom);
+                        ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
+                        ctx.stroke();
+
+                        ctx.lineWidth = rungThick;
+                        for (let y = rightLadderBottom; y >= rightLadderTop - 10; y -= rungDist) {
+                            ctx.beginPath();
+                            ctx.moveTo(rightLadderX, y);
+                            ctx.lineTo(rightLadderX + ladderW, y);
+                            ctx.stroke();
+                        }
+
+                        // Supportive Hand sliding in when climber reaches transfer height
+                        let handSlide = 0;
+                        if (progress >= 0.36 && progress < 0.46) {
+                            handSlide = (progress - 0.36) / 0.10;
+                        } else if (progress >= 0.46 && progress < 0.72) {
+                            handSlide = 1.0;
+                        } else if (progress >= 0.72 && progress < 0.82) {
+                            handSlide = 1.0 - (progress - 0.72) / 0.10;
+                        }
+
+                        if (handSlide > 0.01) {
+                            ctx.save();
+                            const handTargetX = rightLadderX - 22 * scale;
+                            const handTargetY = rightLadderBottom + 12 * scale;
+                            const handOffscreenX = handTargetX + 220 * scale;
+                            const currentHandX = handOffscreenX - handSlide * (handOffscreenX - handTargetX);
+                            ctx.globalAlpha = Math.min(1.0, handSlide * 1.5);
+
+                            const armEndX = currentHandX + 125 * scale;
+                            ctx.fillStyle = '#112240';
+                            ctx.beginPath();
+                            ctx.moveTo(armEndX, handTargetY - 22 * scale);
+                            ctx.lineTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
+                            ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
+                            ctx.lineTo(armEndX, handTargetY + 44 * scale);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.beginPath();
+                            ctx.moveTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
+                            ctx.lineTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
+                            ctx.lineTo(currentHandX + 75 * scale, handTargetY + 36 * scale);
+                            ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.fillStyle = '#F4BA94';
+                            ctx.beginPath();
+                            ctx.moveTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
+                            ctx.bezierCurveTo(currentHandX + 58 * scale, handTargetY - 24 * scale, currentHandX + 38 * scale, handTargetY - 30 * scale, currentHandX + 26 * scale, handTargetY - 22 * scale);
+                            ctx.bezierCurveTo(currentHandX + 30 * scale, handTargetY - 12 * scale, currentHandX + 46 * scale, handTargetY - 8 * scale, currentHandX + 54 * scale, handTargetY - 4 * scale);
+                            ctx.bezierCurveTo(currentHandX + 26 * scale, handTargetY - 8 * scale, currentHandX + 4 * scale, handTargetY - 6 * scale, currentHandX - 16 * scale, handTargetY + 4 * scale);
+                            ctx.bezierCurveTo(currentHandX - 22 * scale, handTargetY + 12 * scale, currentHandX - 14 * scale, handTargetY + 22 * scale, currentHandX + 4 * scale, handTargetY + 24 * scale);
+                            ctx.bezierCurveTo(currentHandX + 34 * scale, handTargetY + 28 * scale, currentHandX + 64 * scale, handTargetY + 32 * scale, currentHandX + 75 * scale, handTargetY + 36 * scale);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            ctx.strokeStyle = '#D89972';
+                            ctx.lineWidth = 1.6 * scale;
+                            ctx.beginPath();
+                            ctx.moveTo(currentHandX - 2 * scale, handTargetY + 12 * scale);
+                            ctx.lineTo(currentHandX + 32 * scale, handTargetY + 10 * scale);
+                            ctx.moveTo(currentHandX - 8 * scale, handTargetY + 19 * scale);
+                            ctx.lineTo(currentHandX + 28 * scale, handTargetY + 18 * scale);
+                            ctx.stroke();
+
+                            ctx.restore();
+                        }
+
+                        // Climber State Machine (Rear View)
+                        let climberCenterX = leftLadderX + ladderW * 0.5;
+                        let climberY = H * 0.90;
+                        let climbCycle = 0;
+                        let isTransferring = false;
+                        let charOpacity = 1.0;
+
+                        if (progress < 0.38) {
+                            const p = progress / 0.38;
+                            climberCenterX = leftLadderX + ladderW * 0.5;
+                            climberY = (H * 0.92) - p * (H * 0.92 - (leftLadderTop + 30 * scale));
+                            climbCycle = (progress * 14) % 1;
+                        } else if (progress < 0.48) {
+                            climberCenterX = leftLadderX + ladderW * 0.5;
+                            climberY = leftLadderTop + 30 * scale;
+                            climbCycle = 0;
+                        } else if (progress < 0.68) {
+                            const p = (progress - 0.48) / 0.20;
+                            const startX = leftLadderX + ladderW * 0.5;
+                            const targetX = rightLadderX + ladderW * 0.5;
+                            climberCenterX = startX + p * (targetX - startX);
+                            climberY = (leftLadderTop + 30 * scale) - Math.sin(p * Math.PI) * (10 * scale) - p * (16 * scale);
+                            isTransferring = true;
+                            climbCycle = p;
+                        } else if (progress < 0.92) {
+                            const p = (progress - 0.68) / 0.24;
+                            climberCenterX = rightLadderX + ladderW * 0.5;
+                            climberY = (rightLadderBottom + 4 * scale) - p * (rightLadderBottom + 4 * scale - (-35));
+                            climbCycle = ((progress - 0.68) * 14) % 1;
+                        } else {
+                            const p = (progress - 0.92) / 0.08;
+                            charOpacity = Math.max(0, 1 - p);
+                            climberCenterX = rightLadderX + ladderW * 0.5;
+                            climberY = -35 - p * 20;
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = charOpacity;
+                        const pScale = 0.92 * scale;
+                        const stride = Math.sin(climbCycle * Math.PI * 2);
+                        const bodyX = climberCenterX;
+                        const bodyY = climberY;
+
+                        const legThickness = 7.0 * pScale;
+                        const hipY = bodyY + 18 * pScale;
+                        const leftHipX = bodyX - 7 * pScale;
+                        const rightHipX = bodyX + 7 * pScale;
+                        const leftLegLift = isTransferring ? 0.3 : stride;
+                        const rightLegLift = isTransferring ? -0.3 : -stride;
+
+                        const leftKneeX = leftHipX - (leftLegLift > 0 ? 12 * pScale : 3 * pScale);
+                        const leftKneeY = hipY + (leftLegLift > 0 ? 14 * pScale : 22 * pScale);
+                        const leftFootX = leftHipX - (leftLegLift > 0 ? 4 * pScale : 2 * pScale);
+                        const leftFootY = leftKneeY + (leftLegLift > 0 ? 14 * pScale : 20 * pScale);
+
+                        ctx.strokeStyle = '#142035';
+                        ctx.lineWidth = legThickness;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(leftHipX, hipY);
+                        ctx.lineTo(leftKneeX, leftKneeY);
+                        ctx.lineTo(leftFootX, leftFootY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0A0E18';
+                        ctx.fillRect(leftFootX - 4 * pScale, leftFootY - 1, 9 * pScale, 6 * pScale);
+
+                        const rightKneeX = rightHipX + (rightLegLift > 0 ? 12 * pScale : 3 * pScale);
+                        const rightKneeY = hipY + (rightLegLift > 0 ? 14 * pScale : 22 * pScale);
+                        const rightFootX = rightHipX + (rightLegLift > 0 ? 4 * pScale : 2 * pScale);
+                        const rightFootY = rightKneeY + (rightLegLift > 0 ? 14 * pScale : 20 * pScale);
+
+                        ctx.beginPath();
+                        ctx.moveTo(rightHipX, hipY);
+                        ctx.lineTo(rightKneeX, rightKneeY);
+                        ctx.lineTo(rightFootX, rightFootY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0A0E18';
+                        ctx.fillRect(rightFootX - 4 * pScale, rightFootY - 1, 9 * pScale, 6 * pScale);
+
+                        const shoulderY = bodyY - 18 * pScale;
+                        const shoulderLeftX = bodyX - 16 * pScale;
+                        const shoulderRightX = bodyX + 16 * pScale;
+
+                        ctx.fillStyle = '#16243D';
+                        ctx.beginPath();
+                        ctx.moveTo(shoulderLeftX, shoulderY);
+                        ctx.lineTo(shoulderRightX, shoulderY);
+                        ctx.lineTo(bodyX + 14 * pScale, bodyY + 18 * pScale);
+                        ctx.lineTo(bodyX - 14 * pScale, bodyY + 18 * pScale);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.strokeStyle = '#0F1A2E';
+                        ctx.lineWidth = 1.4 * pScale;
+                        ctx.beginPath();
+                        ctx.moveTo(bodyX, shoulderY + 4 * pScale);
+                        ctx.lineTo(bodyX, bodyY + 18 * pScale);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.moveTo(bodyX - 6 * pScale, shoulderY - 1);
+                        ctx.lineTo(bodyX + 6 * pScale, shoulderY - 1);
+                        ctx.lineTo(bodyX + 5 * pScale, shoulderY + 4 * pScale);
+                        ctx.lineTo(bodyX - 5 * pScale, shoulderY + 4 * pScale);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        const armThickness = 5.5 * pScale;
+                        const leftHandGripY = shoulderY - (stride > 0 ? 18 * pScale : 6 * pScale);
+                        const leftHandGripX = bodyX - 12 * pScale;
+                        const leftElbowX = bodyX - 20 * pScale;
+                        const leftElbowY = shoulderY + 2 * pScale;
+
+                        ctx.strokeStyle = '#16243D';
+                        ctx.lineWidth = armThickness;
+                        ctx.beginPath();
+                        ctx.moveTo(shoulderLeftX, shoulderY + 2 * pScale);
+                        ctx.lineTo(leftElbowX, leftElbowY);
+                        ctx.lineTo(leftHandGripX, leftHandGripY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#F4BA94';
+                        ctx.beginPath();
+                        ctx.arc(leftHandGripX, leftHandGripY, 4.0 * pScale, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const rightHandGripY = shoulderY - (stride < 0 ? 18 * pScale : 6 * pScale);
+                        const rightHandGripX = bodyX + (isTransferring ? 18 * pScale : 12 * pScale);
+                        const rightElbowX = bodyX + (isTransferring ? 24 * pScale : 20 * pScale);
+                        const rightElbowY = shoulderY + 2 * pScale;
+
+                        ctx.beginPath();
+                        ctx.moveTo(shoulderRightX, shoulderY + 2 * pScale);
+                        ctx.lineTo(rightElbowX, rightElbowY);
+                        ctx.lineTo(rightHandGripX, rightHandGripY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#F4BA94';
+                        ctx.beginPath();
+                        ctx.arc(rightHandGripX, rightHandGripY, 4.0 * pScale, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const headCenterY = shoulderY - 12 * pScale;
+                        ctx.fillStyle = '#E8B08A';
+                        ctx.fillRect(bodyX - 4 * pScale, shoulderY - 6 * pScale, 8 * pScale, 6 * pScale);
+
+                        ctx.beginPath();
+                        ctx.arc(bodyX, headCenterY, 8.5 * pScale, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#422F22';
+                        ctx.beginPath();
+                        ctx.arc(bodyX, headCenterY - 1.5 * pScale, 9.0 * pScale, Math.PI * 0.9, Math.PI * 2.1);
+                        ctx.bezierCurveTo(bodyX + 7 * pScale, headCenterY + 4 * pScale, bodyX - 7 * pScale, headCenterY + 4 * pScale, bodyX - 8.5 * pScale, headCenterY);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
                 }
 
                 this.animFrameId = requestAnimationFrame(renderFrame);
