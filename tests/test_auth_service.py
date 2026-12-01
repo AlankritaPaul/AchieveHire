@@ -26,10 +26,13 @@ class TestAuthAndUserIdService(unittest.TestCase):
         # Create temp file for isolated user storage during tests
         self.temp_dir = tempfile.TemporaryDirectory()
         self.temp_users_file = Path(self.temp_dir.name) / "test_users.json"
+        self.temp_backup_file = Path(self.temp_dir.name) / "test_users_backup.json"
         self.temp_session_file = Path(self.temp_dir.name) / "test_session.json"
         self.patcher = patch("modules.auth.user_service.USERS_FILE", self.temp_users_file)
+        self.patcher_backup = patch("modules.auth.user_service.BACKUP_USERS_FILE", self.temp_backup_file)
         self.patcher_session = patch("modules.auth.user_service.SESSION_FILE", self.temp_session_file)
         self.patcher.start()
+        self.patcher_backup.start()
         self.patcher_session.start()
 
         # Reset session state for test isolation
@@ -39,6 +42,7 @@ class TestAuthAndUserIdService(unittest.TestCase):
 
     def tearDown(self):
         self.patcher_session.stop()
+        self.patcher_backup.stop()
         self.patcher.stop()
         self.temp_dir.cleanup()
 

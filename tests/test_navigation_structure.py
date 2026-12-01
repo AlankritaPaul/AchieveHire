@@ -145,13 +145,22 @@ class TestNavigationStructure(unittest.TestCase):
         self.assertIn("Delete Account", src)
         self.assertIn("🗑️", src)
 
-        # Test account deletion logic
-        test_user = register_user("Delete Target User", "Both")
-        uid = test_user["user_id"]
-        self.assertIsNotNone(get_user_by_id(uid))
+        # Test account deletion logic in an isolated temporary store
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            with (
+                patch("modules.auth.user_service.USERS_FILE", tmp_path / "users.json"),
+                patch("modules.auth.user_service.BACKUP_USERS_FILE", tmp_path / "users_backup.json"),
+                patch("modules.auth.user_service.SESSION_FILE", tmp_path / "active_session.json"),
+            ):
+                test_user = register_user("Delete Target User", "Both")
+                uid = test_user["user_id"]
+                self.assertIsNotNone(get_user_by_id(uid))
 
-        delete_user_account(uid)
-        self.assertIsNone(get_user_by_id(uid))
+                delete_user_account(uid)
+                self.assertIsNone(get_user_by_id(uid))
 
 
 if __name__ == "__main__":
