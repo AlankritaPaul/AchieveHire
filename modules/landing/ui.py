@@ -2250,25 +2250,20 @@ def _render_core_principle(t: dict):
 def _render_footer(t: dict):
     st.markdown(clean_html(f"""
     <div class="ac-content ac-footer-container" role="contentinfo">
-        <div class="ac-footer-inner">
-            <!-- 1 & 2. Left Group: Career Readiness Line & Copyright -->
-            <div class="ac-footer-col ac-footer-left">
-                <div class="ac-footer-readiness">Smarter preparation. Stronger confidence. Better opportunities.</div>
-                <div class="ac-footer-copyright-group">
-                    <div class="ac-footer-copy">© 2026 AchieveHire</div>
-                    <div class="ac-footer-rights">All rights reserved</div>
-                </div>
+        <div class="ac-footer-inner" style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:28px;">
+            <div class="ac-footer-col ac-footer-left" style="display:flex;flex-direction:column;gap:4px;text-align:left;">
+                <div class="ac-footer-readiness">Where Preparation Meets Opportunity.</div>
+                <div class="ac-footer-rights">© 2026 AchieveHire · Career Preparation Platform</div>
             </div>
 
-            <!-- 3. Center Group: Brand Statement -->
-            <div class="ac-footer-col ac-footer-center">
+            <div class="ac-footer-col ac-footer-center" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;">
                 <div class="ac-footer-brand">AchieveHire</div>
-                <div class="ac-footer-tagline">Built for candidates serious about their next step.</div>
+                <div class="ac-footer-tagline">Achieve with Preparation</div>
             </div>
 
-            <!-- 4. Right Group: Creator Credit -->
-            <div class="ac-footer-col ac-footer-right">
-                <div class="ac-footer-creator">The brainchild of <span class="ac-footer-creator-name">ALANKRITA PAL</span> 💛</div>
+            <div class="ac-footer-col ac-footer-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;">
+                <div class="ac-footer-creator">Crafted with dedication by</div>
+                <div class="ac-footer-creator-name">ALANKRITA PAL 💛</div>
             </div>
         </div>
     </div>

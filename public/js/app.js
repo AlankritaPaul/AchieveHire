@@ -886,16 +886,16 @@
                 <footer class="ac-footer-container">
                     <div class="ac-footer-inner">
                         <div class="ac-footer-left">
-                            <span class="ac-footer-readiness">Where Preparation Meets Opportunity.</span>
-                            <span class="ac-footer-rights">© 2026 AchieveHire · Career Preparation Platform</span>
+                            <div class="ac-footer-readiness">Where Preparation Meets Opportunity.</div>
+                            <div class="ac-footer-rights">© 2026 AchieveHire · Career Preparation Platform</div>
                         </div>
                         <div class="ac-footer-center">
-                            <span class="ac-footer-brand">AchieveHire</span>
-                            <span class="ac-footer-tagline">Achieve with Preparation</span>
+                            <div class="ac-footer-brand">AchieveHire</div>
+                            <div class="ac-footer-tagline">Achieve with Preparation</div>
                         </div>
                         <div class="ac-footer-right">
-                            <span class="ac-footer-creator">Crafted with dedication by</span>
-                            <span class="ac-footer-creator-name">ALANKRITA PAL 💛</span>
+                            <div class="ac-footer-creator">Crafted with dedication by</div>
+                            <div class="ac-footer-creator-name">ALANKRITA PAL 💛</div>
                         </div>
                     </div>
                 </footer>
