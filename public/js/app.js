@@ -840,13 +840,6 @@
                         <div class="ac-welcome-subtitle">Every dream deserves preparation</div>
                     </div>
 
-                    <div style="text-align:center;margin:10px 0 12px;">
-                        <img src="/assets/logo.png?v=9" alt="AchieveHire Logo"
-                             style="height:140px;width:auto;display:inline-block;background:transparent;border:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 18px rgba(15,23,42,0.12));">
-                    </div>
-
-                    <div class="ac-tagline-cursive">Achieve with Preparation</div>
-
                     <div class="ac-right-features-rail">
                         <div class="ac-feature-oval-pill">
                             <span class="ac-feature-oval-icon">🎙️</span>

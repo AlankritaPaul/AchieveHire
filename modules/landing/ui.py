@@ -2108,30 +2108,8 @@ def _render_hero(t: dict):
             </div>
         </div>
 
-        <!-- Logo — centered above brand name without overlap -->
-        <div style="text-align: center; margin-bottom: 12px;">
-            <img src="{logo_data_uri}"
-                 alt="AchieveHire Logo"
-                 style="height: 140px; width: auto; display: inline-block;
-                        filter: drop-shadow(0 12px 28px rgba(79,70,229,0.25))
-                                drop-shadow(0 2px 12px rgba(212,175,55,0.22));" />
-        </div>
-
         <!-- Brand name — stylish Cinzel dual-tone (Achieve in Peach, Hire in Lime) -->
         <div class="ac-brand-title" style="margin-top: 0px; margin-bottom: 8px;"><span class="ac-brand-ascend">Achieve</span><span class="ac-brand-career">Hire</span></div>
-
-        <!-- Tagline 1: Achieve with Preparation in elegant cursive handwriting matching Image 4 -->
-        <div class="ac-tagline-cursive" style="
-            font-family: 'Great Vibes', 'Alex Brush', 'Dancing Script', cursive;
-            font-size: clamp(2.2rem, 4.4vw, 3.1rem);
-            font-weight: 400;
-            letter-spacing: 0.02em;
-            color: {t['cursive_tagline_color']};
-            text-shadow: {t['cursive_tagline_glow']};
-            margin-top: 6px;
-            margin-bottom: 4px;
-            line-height: 1.3;
-        ">Achieve with Preparation</div>
 
         <!-- Tagline 2: Where Preparation Meets Opportunity -->
         <div style="margin-top:12px;">
