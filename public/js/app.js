@@ -1164,7 +1164,6 @@
         _renderSettings(root) {
             const user = window.state.getUser();
             const isDark = window.state.getTheme() === 'dark';
-            const speed = window.state.getSpeechSpeed();
 
             root.innerHTML = `
                 <div class="ah-page">
@@ -1176,15 +1175,6 @@
                             <div style="display:flex;gap:10px;flex-wrap:wrap;">
                                 <button id="btn-set-light" class="ah-btn ${!isDark ? 'primary' : ''}">☀️ Light Sky Mode</button>
                                 <button id="btn-set-dark" class="ah-btn ${isDark ? 'primary' : ''}">🌙 Twilight Dark Mode</button>
-                            </div>
-                        </div>
-
-                        <div style="margin-bottom:20px;">
-                            <label class="ah-label">Default Interviewer Speaking Speed</label>
-                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                <button class="ah-btn set-spd ${Math.abs(speed - 0.85) < 0.02 ? 'primary' : ''}" data-spd="0.85">0.85x Slow</button>
-                                <button class="ah-btn set-spd ${Math.abs(speed - 0.96) < 0.02 ? 'primary' : ''}" data-spd="0.96">0.96x Natural</button>
-                                <button class="ah-btn set-spd ${Math.abs(speed - 1.08) < 0.02 ? 'primary' : ''}" data-spd="1.08">1.08x Fast</button>
                             </div>
                         </div>
 
@@ -1225,13 +1215,6 @@
                 this.renderTopBar();
                 this._renderSettings(root);
             };
-
-            root.querySelectorAll('.set-spd').forEach((btn) => {
-                btn.onclick = () => {
-                    window.state.setSpeechSpeed(parseFloat(btn.getAttribute('data-spd')));
-                    this._renderSettings(root);
-                };
-            });
 
             const signOutBtn = document.getElementById('btn-signout-now');
             if (signOutBtn) {
