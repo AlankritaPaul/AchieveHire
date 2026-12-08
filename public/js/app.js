@@ -209,6 +209,7 @@
             this.sessionAudioMap = {};
             this.pendingSessionAudio = [];
             this.animFrameId = null;
+            this.ladderFrameId = null;
             this.authTab = 'new'; // 'new' | 'existing' | 'transfer'
             this.libraryTab = 'role'; // 'role' | 'tech' | 'rapid'
             this.libraryLang = 'English';
@@ -315,311 +316,328 @@
                     drawCloud(c.x * W, c.y * H, c.w, isLight);
                 });
 
-                // Authentic Rear-View Ladder Climbing & Supportive Helping Hand Scene on Landing
-                if (this.currentPage === 'landing') {
-                    const isWide = W > 960;
-                    const scrollFade = isWide
-                        ? Math.max(0, 1 - (window.scrollY || 0) / 260)
-                        : 0.22;
-                    if (scrollFade > 0.02) {
-                    ctx.save();
-                    ctx.globalAlpha = scrollFade;
-
-                    const scale = isWide
-                        ? Math.min(Math.max(W / 1280, 0.72), 1.06)
-                        : Math.max(W / 920, 0.44);
-
-                    const shellOffset = Math.max(0, (W - 1360) / 2);
-                    const sceneLeft = isWide ? shellOffset + Math.max(28, W * 0.025) : 14;
-                    const ladderW = 42 * scale;
-                    const ladderGap = 56 * scale;
-                    const rungDist = 28 * scale;
-                    const railThick = 4.5 * scale;
-                    const rungThick = 3.5 * scale;
-                    const ladderColor = isLight ? '#50282E' : '#9A634E';
-
-                    const leftLadderX = sceneLeft;
-                    const leftLadderBottom = H + 40;
-                    const leftLadderTop = H * 0.38;
-
-                    const rightLadderX = leftLadderX + ladderW + ladderGap;
-                    const rightLadderBottom = H * 0.44;
-                    const rightLadderTop = -40;
-
-                    // Left Ladder
-                    ctx.strokeStyle = ladderColor;
-                    ctx.lineWidth = railThick;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(leftLadderX, leftLadderBottom);
-                    ctx.lineTo(leftLadderX, leftLadderTop);
-                    ctx.moveTo(leftLadderX + ladderW, leftLadderBottom);
-                    ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
-                    ctx.stroke();
-
-                    ctx.lineWidth = rungThick;
-                    for (let y = leftLadderBottom; y >= leftLadderTop + 4; y -= rungDist) {
-                        ctx.beginPath();
-                        ctx.moveTo(leftLadderX, y);
-                        ctx.lineTo(leftLadderX + ladderW, y);
-                        ctx.stroke();
-                    }
-
-                    // Right Ladder
-                    ctx.lineWidth = railThick;
-                    ctx.beginPath();
-                    ctx.moveTo(rightLadderX, rightLadderBottom);
-                    ctx.lineTo(rightLadderX, rightLadderTop);
-                    ctx.moveTo(rightLadderX + ladderW, rightLadderBottom);
-                    ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
-                    ctx.stroke();
-
-                    ctx.lineWidth = rungThick;
-                    for (let y = rightLadderBottom; y >= rightLadderTop - 10; y -= rungDist) {
-                        ctx.beginPath();
-                        ctx.moveTo(rightLadderX, y);
-                        ctx.lineTo(rightLadderX + ladderW, y);
-                        ctx.stroke();
-                    }
-
-                    // Original Realistic Bezier Supportive Hand sliding in during handoff
-                    let handSlide = 0;
-                    if (progress >= 0.36 && progress < 0.46) {
-                        handSlide = (progress - 0.36) / 0.10;
-                    } else if (progress >= 0.46 && progress < 0.72) {
-                        handSlide = 1.0;
-                    } else if (progress >= 0.72 && progress < 0.82) {
-                        handSlide = 1.0 - (progress - 0.72) / 0.10;
-                    }
-
-                    if (handSlide > 0.01) {
-                        ctx.save();
-                        const handTargetX = rightLadderX - 22 * scale;
-                        const handTargetY = rightLadderBottom + 12 * scale;
-                        const handOffscreenX = handTargetX + 195 * scale;
-                        const currentHandX = handOffscreenX - handSlide * (handOffscreenX - handTargetX);
-                        ctx.globalAlpha = scrollFade * Math.min(1.0, handSlide * 1.5);
-
-                        // Navy sleeve with soft right edge gradient so it blends cleanly into sky
-                        const armEndX = currentHandX + 150 * scale;
-                        const sleeveGrad = ctx.createLinearGradient(currentHandX + 90 * scale, 0, armEndX, 0);
-                        sleeveGrad.addColorStop(0, '#112240');
-                        sleeveGrad.addColorStop(0.75, '#112240');
-                        sleeveGrad.addColorStop(1, 'rgba(17, 34, 64, 0)');
-                        ctx.fillStyle = sleeveGrad;
-                        ctx.beginPath();
-                        ctx.moveTo(armEndX, handTargetY - 22 * scale);
-                        ctx.lineTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
-                        ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
-                        ctx.lineTo(armEndX, handTargetY + 44 * scale);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        // White shirt cuff
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.beginPath();
-                        ctx.moveTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
-                        ctx.lineTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
-                        ctx.lineTo(currentHandX + 75 * scale, handTargetY + 36 * scale);
-                        ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        // Realistic palm, thumb, and fingers
-                        ctx.fillStyle = '#F4BA94';
-                        ctx.beginPath();
-                        ctx.moveTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
-                        ctx.bezierCurveTo(currentHandX + 58 * scale, handTargetY - 24 * scale, currentHandX + 38 * scale, handTargetY - 30 * scale, currentHandX + 26 * scale, handTargetY - 22 * scale);
-                        ctx.bezierCurveTo(currentHandX + 30 * scale, handTargetY - 12 * scale, currentHandX + 46 * scale, handTargetY - 8 * scale, currentHandX + 54 * scale, handTargetY - 4 * scale);
-                        ctx.bezierCurveTo(currentHandX + 26 * scale, handTargetY - 8 * scale, currentHandX + 4 * scale, handTargetY - 6 * scale, currentHandX - 16 * scale, handTargetY + 4 * scale);
-                        ctx.bezierCurveTo(currentHandX - 22 * scale, handTargetY + 12 * scale, currentHandX - 14 * scale, handTargetY + 22 * scale, currentHandX + 4 * scale, handTargetY + 24 * scale);
-                        ctx.bezierCurveTo(currentHandX + 34 * scale, handTargetY + 28 * scale, currentHandX + 64 * scale, handTargetY + 32 * scale, currentHandX + 75 * scale, handTargetY + 36 * scale);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        // Finger crease lines
-                        ctx.strokeStyle = '#D89972';
-                        ctx.lineWidth = 1.6 * scale;
-                        ctx.beginPath();
-                        ctx.moveTo(currentHandX - 2 * scale, handTargetY + 12 * scale);
-                        ctx.lineTo(currentHandX + 32 * scale, handTargetY + 10 * scale);
-                        ctx.moveTo(currentHandX - 8 * scale, handTargetY + 19 * scale);
-                        ctx.lineTo(currentHandX + 28 * scale, handTargetY + 18 * scale);
-                        ctx.stroke();
-
-                        ctx.restore();
-                    }
-
-                    // Rear-View Climber State Machine
-                    let climberCenterX = leftLadderX + ladderW * 0.5;
-                    let climberY = H * 0.90;
-                    let climbCycle = 0;
-                    let isTransferring = false;
-                    let charOpacity = 1.0;
-
-                    if (progress < 0.38) {
-                        const p = progress / 0.38;
-                        climberCenterX = leftLadderX + ladderW * 0.5;
-                        climberY = (H * 0.92) - p * (H * 0.92 - (leftLadderTop + 30 * scale));
-                        climbCycle = (progress * 14) % 1;
-                    } else if (progress < 0.48) {
-                        climberCenterX = leftLadderX + ladderW * 0.5;
-                        climberY = leftLadderTop + 30 * scale;
-                        climbCycle = 0;
-                    } else if (progress < 0.68) {
-                        const p = (progress - 0.48) / 0.20;
-                        const startX = leftLadderX + ladderW * 0.5;
-                        const targetX = rightLadderX + ladderW * 0.5;
-                        climberCenterX = startX + p * (targetX - startX);
-                        climberY = (leftLadderTop + 30 * scale) - Math.sin(p * Math.PI) * (10 * scale) - p * (16 * scale);
-                        isTransferring = true;
-                        climbCycle = p;
-                    } else if (progress < 0.92) {
-                        const p = (progress - 0.68) / 0.24;
-                        climberCenterX = rightLadderX + ladderW * 0.5;
-                        climberY = (rightLadderBottom + 4 * scale) - p * (rightLadderBottom + 4 * scale - (-35));
-                        climbCycle = ((progress - 0.68) * 14) % 1;
-                    } else {
-                        const p = (progress - 0.92) / 0.08;
-                        charOpacity = Math.max(0, 1 - p);
-                        climberCenterX = rightLadderX + ladderW * 0.5;
-                        climberY = -35 - p * 20;
-                    }
-
-                    ctx.save();
-                    ctx.globalAlpha = scrollFade * charOpacity;
-                    const pScale = 0.92 * scale;
-                    const stride = Math.sin(climbCycle * Math.PI * 2);
-                    const bodyX = climberCenterX;
-                    const bodyY = climberY;
-
-                    const legThickness = 7.0 * pScale;
-                    const hipY = bodyY + 18 * pScale;
-                    const leftHipX = bodyX - 7 * pScale;
-                    const rightHipX = bodyX + 7 * pScale;
-                    const leftLegLift = isTransferring ? 0.3 : stride;
-                    const rightLegLift = isTransferring ? -0.3 : -stride;
-
-                    const leftKneeX = leftHipX - (leftLegLift > 0 ? 12 * pScale : 3 * pScale);
-                    const leftKneeY = hipY + (leftLegLift > 0 ? 14 * pScale : 22 * pScale);
-                    const leftFootX = leftHipX - (leftLegLift > 0 ? 4 * pScale : 2 * pScale);
-                    const leftFootY = leftKneeY + (leftLegLift > 0 ? 14 * pScale : 20 * pScale);
-
-                    ctx.strokeStyle = '#142035';
-                    ctx.lineWidth = legThickness;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(leftHipX, hipY);
-                    ctx.lineTo(leftKneeX, leftKneeY);
-                    ctx.lineTo(leftFootX, leftFootY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#0A0E18';
-                    ctx.fillRect(leftFootX - 4 * pScale, leftFootY - 1, 9 * pScale, 6 * pScale);
-
-                    const rightKneeX = rightHipX + (rightLegLift > 0 ? 12 * pScale : 3 * pScale);
-                    const rightKneeY = hipY + (rightLegLift > 0 ? 14 * pScale : 22 * pScale);
-                    const rightFootX = rightHipX + (rightLegLift > 0 ? 4 * pScale : 2 * pScale);
-                    const rightFootY = rightKneeY + (rightLegLift > 0 ? 14 * pScale : 20 * pScale);
-
-                    ctx.beginPath();
-                    ctx.moveTo(rightHipX, hipY);
-                    ctx.lineTo(rightKneeX, rightKneeY);
-                    ctx.lineTo(rightFootX, rightFootY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#0A0E18';
-                    ctx.fillRect(rightFootX - 4 * pScale, rightFootY - 1, 9 * pScale, 6 * pScale);
-
-                    const shoulderY = bodyY - 18 * pScale;
-                    const shoulderLeftX = bodyX - 16 * pScale;
-                    const shoulderRightX = bodyX + 16 * pScale;
-
-                    ctx.fillStyle = '#16243D';
-                    ctx.beginPath();
-                    ctx.moveTo(shoulderLeftX, shoulderY);
-                    ctx.lineTo(shoulderRightX, shoulderY);
-                    ctx.lineTo(bodyX + 14 * pScale, bodyY + 18 * pScale);
-                    ctx.lineTo(bodyX - 14 * pScale, bodyY + 18 * pScale);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    ctx.strokeStyle = '#0F1A2E';
-                    ctx.lineWidth = 1.4 * pScale;
-                    ctx.beginPath();
-                    ctx.moveTo(bodyX, shoulderY + 4 * pScale);
-                    ctx.lineTo(bodyX, bodyY + 18 * pScale);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.beginPath();
-                    ctx.moveTo(bodyX - 6 * pScale, shoulderY - 1);
-                    ctx.lineTo(bodyX + 6 * pScale, shoulderY - 1);
-                    ctx.lineTo(bodyX + 5 * pScale, shoulderY + 4 * pScale);
-                    ctx.lineTo(bodyX - 5 * pScale, shoulderY + 4 * pScale);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    const armThickness = 5.5 * pScale;
-                    const leftHandGripY = shoulderY - (stride > 0 ? 18 * pScale : 6 * pScale);
-                    const leftHandGripX = bodyX - 12 * pScale;
-                    const leftElbowX = bodyX - 20 * pScale;
-                    const leftElbowY = shoulderY + 2 * pScale;
-
-                    ctx.strokeStyle = '#16243D';
-                    ctx.lineWidth = armThickness;
-                    ctx.beginPath();
-                    ctx.moveTo(shoulderLeftX, shoulderY + 2 * pScale);
-                    ctx.lineTo(leftElbowX, leftElbowY);
-                    ctx.lineTo(leftHandGripX, leftHandGripY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#F4BA94';
-                    ctx.beginPath();
-                    ctx.arc(leftHandGripX, leftHandGripY, 4.0 * pScale, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const rightHandGripY = shoulderY - (stride < 0 ? 18 * pScale : 6 * pScale);
-                    const rightHandGripX = bodyX + (isTransferring ? 18 * pScale : 12 * pScale);
-                    const rightElbowX = bodyX + (isTransferring ? 24 * pScale : 20 * pScale);
-                    const rightElbowY = shoulderY + 2 * pScale;
-
-                    ctx.beginPath();
-                    ctx.moveTo(shoulderRightX, shoulderY + 2 * pScale);
-                    ctx.lineTo(rightElbowX, rightElbowY);
-                    ctx.lineTo(rightHandGripX, rightHandGripY);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#F4BA94';
-                    ctx.beginPath();
-                    ctx.arc(rightHandGripX, rightHandGripY, 4.0 * pScale, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const headCenterY = shoulderY - 12 * pScale;
-                    ctx.fillStyle = '#E8B08A';
-                    ctx.fillRect(bodyX - 4 * pScale, shoulderY - 6 * pScale, 8 * pScale, 6 * pScale);
-
-                    ctx.beginPath();
-                    ctx.arc(bodyX, headCenterY, 8.5 * pScale, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#422F22';
-                    ctx.beginPath();
-                    ctx.arc(bodyX, headCenterY - 1.5 * pScale, 9.0 * pScale, Math.PI * 0.9, Math.PI * 2.1);
-                    ctx.bezierCurveTo(bodyX + 7 * pScale, headCenterY + 4 * pScale, bodyX - 7 * pScale, headCenterY + 4 * pScale, bodyX - 8.5 * pScale, headCenterY);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    ctx.restore();
-                    ctx.restore();
-                    }
-                }
-
+                // Full-page open sky gradient + drifting clouds only (ladder lives in its dedicated unobstructed aside stage)
                 this.animFrameId = requestAnimationFrame(renderFrame);
             };
 
             this.animFrameId = requestAnimationFrame(renderFrame);
+        }
+
+        _stopLadderAside() {
+            if (this.ladderFrameId) {
+                cancelAnimationFrame(this.ladderFrameId);
+                this.ladderFrameId = null;
+            }
+        }
+
+        _startLadderAsideCanvas() {
+            this._stopLadderAside();
+            const canvas = document.getElementById('ah-ladder-stage');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const startTime = performance.now();
+
+            const renderScene = (now) => {
+                if (!document.body.contains(canvas)) {
+                    this.ladderFrameId = null;
+                    return;
+                }
+                const elapsed = ((now || performance.now()) - startTime) / 1000;
+                const progress = (elapsed % 11.0) / 11.0;
+                const W = canvas.width;
+                const H = canvas.height;
+                const isLight = window.state.getTheme() !== 'dark';
+
+                ctx.clearRect(0, 0, W, H);
+
+                const scale = 0.88;
+                const ladderW = 40 * scale;
+                const ladderGap = 54 * scale;
+                const rungDist = 28 * scale;
+                const railThick = 4.5 * scale;
+                const rungThick = 3.5 * scale;
+                const ladderColor = isLight ? '#50282E' : '#B46E54';
+
+                const leftLadderX = 48;
+                const leftLadderBottom = H - 8;
+                const leftLadderTop = H * 0.42;
+
+                const rightLadderX = leftLadderX + ladderW + ladderGap;
+                const rightLadderBottom = H * 0.50;
+                const rightLadderTop = 8;
+
+                // Left Ladder
+                ctx.strokeStyle = ladderColor;
+                ctx.lineWidth = railThick;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(leftLadderX, leftLadderBottom);
+                ctx.lineTo(leftLadderX, leftLadderTop);
+                ctx.moveTo(leftLadderX + ladderW, leftLadderBottom);
+                ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
+                ctx.stroke();
+
+                ctx.lineWidth = rungThick;
+                for (let y = leftLadderBottom - 10; y >= leftLadderTop + 6; y -= rungDist) {
+                    ctx.beginPath();
+                    ctx.moveTo(leftLadderX, y);
+                    ctx.lineTo(leftLadderX + ladderW, y);
+                    ctx.stroke();
+                }
+
+                // Right Ladder
+                ctx.lineWidth = railThick;
+                ctx.beginPath();
+                ctx.moveTo(rightLadderX, rightLadderBottom);
+                ctx.lineTo(rightLadderX, rightLadderTop);
+                ctx.moveTo(rightLadderX + ladderW, rightLadderBottom);
+                ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
+                ctx.stroke();
+
+                ctx.lineWidth = rungThick;
+                for (let y = rightLadderBottom - 6; y >= rightLadderTop + 10; y -= rungDist) {
+                    ctx.beginPath();
+                    ctx.moveTo(rightLadderX, y);
+                    ctx.lineTo(rightLadderX + ladderW, y);
+                    ctx.stroke();
+                }
+
+                // Original Realistic Bezier Supportive Hand sliding in smoothly during handoff
+                let handSlide = 0;
+                if (progress >= 0.36 && progress < 0.46) {
+                    handSlide = (progress - 0.36) / 0.10;
+                } else if (progress >= 0.46 && progress < 0.72) {
+                    handSlide = 1.0;
+                } else if (progress >= 0.72 && progress < 0.82) {
+                    handSlide = 1.0 - (progress - 0.72) / 0.10;
+                }
+
+                if (handSlide > 0.01) {
+                    ctx.save();
+                    const handTargetX = rightLadderX - 18 * scale;
+                    const handTargetY = rightLadderBottom + 10 * scale;
+                    const handOffscreenX = W + 24;
+                    const currentHandX = handOffscreenX - handSlide * (handOffscreenX - handTargetX);
+                    ctx.globalAlpha = Math.min(1.0, handSlide * 1.5);
+
+                    // Navy sleeve softly blending out cleanly before right boundary
+                    const armEndX = Math.min(W - 4, currentHandX + 150 * scale);
+                    const sleeveGrad = ctx.createLinearGradient(currentHandX + 86 * scale, 0, armEndX, 0);
+                    sleeveGrad.addColorStop(0, '#112240');
+                    sleeveGrad.addColorStop(0.70, '#112240');
+                    sleeveGrad.addColorStop(1, 'rgba(17, 34, 64, 0)');
+                    ctx.fillStyle = sleeveGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(armEndX, handTargetY - 22 * scale);
+                    ctx.lineTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
+                    ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
+                    ctx.lineTo(armEndX, handTargetY + 44 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // White shirt cuff
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.moveTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
+                    ctx.lineTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
+                    ctx.lineTo(currentHandX + 75 * scale, handTargetY + 36 * scale);
+                    ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Realistic palm, thumb, and curved fingers
+                    ctx.fillStyle = '#F4BA94';
+                    ctx.beginPath();
+                    ctx.moveTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
+                    ctx.bezierCurveTo(currentHandX + 58 * scale, handTargetY - 24 * scale, currentHandX + 38 * scale, handTargetY - 30 * scale, currentHandX + 26 * scale, handTargetY - 22 * scale);
+                    ctx.bezierCurveTo(currentHandX + 30 * scale, handTargetY - 12 * scale, currentHandX + 46 * scale, handTargetY - 8 * scale, currentHandX + 54 * scale, handTargetY - 4 * scale);
+                    ctx.bezierCurveTo(currentHandX + 26 * scale, handTargetY - 8 * scale, currentHandX + 4 * scale, handTargetY - 6 * scale, currentHandX - 16 * scale, handTargetY + 4 * scale);
+                    ctx.bezierCurveTo(currentHandX - 22 * scale, handTargetY + 12 * scale, currentHandX - 14 * scale, handTargetY + 22 * scale, currentHandX + 4 * scale, handTargetY + 24 * scale);
+                    ctx.bezierCurveTo(currentHandX + 34 * scale, handTargetY + 28 * scale, currentHandX + 64 * scale, handTargetY + 32 * scale, currentHandX + 75 * scale, handTargetY + 36 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Finger crease lines
+                    ctx.strokeStyle = '#D89972';
+                    ctx.lineWidth = 1.6 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(currentHandX - 2 * scale, handTargetY + 12 * scale);
+                    ctx.lineTo(currentHandX + 32 * scale, handTargetY + 10 * scale);
+                    ctx.moveTo(currentHandX - 8 * scale, handTargetY + 19 * scale);
+                    ctx.lineTo(currentHandX + 28 * scale, handTargetY + 18 * scale);
+                    ctx.stroke();
+
+                    ctx.restore();
+                }
+
+                // Rear-View Climber State Machine
+                let climberCenterX = leftLadderX + ladderW * 0.5;
+                let climberY = H * 0.88;
+                let climbCycle = 0;
+                let isTransferring = false;
+                let charOpacity = 1.0;
+
+                if (progress < 0.38) {
+                    const p = progress / 0.38;
+                    climberCenterX = leftLadderX + ladderW * 0.5;
+                    climberY = (H * 0.88) - p * ((H * 0.88) - (leftLadderTop + 26 * scale));
+                    climbCycle = (progress * 14) % 1;
+                } else if (progress < 0.48) {
+                    climberCenterX = leftLadderX + ladderW * 0.5;
+                    climberY = leftLadderTop + 26 * scale;
+                    climbCycle = 0;
+                } else if (progress < 0.68) {
+                    const p = (progress - 0.48) / 0.20;
+                    const startX = leftLadderX + ladderW * 0.5;
+                    const targetX = rightLadderX + ladderW * 0.5;
+                    climberCenterX = startX + p * (targetX - startX);
+                    climberY = (leftLadderTop + 26 * scale) - Math.sin(p * Math.PI) * (10 * scale) - p * (14 * scale);
+                    isTransferring = true;
+                    climbCycle = p;
+                } else if (progress < 0.92) {
+                    const p = (progress - 0.68) / 0.24;
+                    climberCenterX = rightLadderX + ladderW * 0.5;
+                    climberY = (rightLadderBottom + 4 * scale) - p * ((rightLadderBottom + 4 * scale) - 24);
+                    climbCycle = ((progress - 0.68) * 14) % 1;
+                } else {
+                    const p = (progress - 0.92) / 0.08;
+                    charOpacity = Math.max(0, 1 - p);
+                    climberCenterX = rightLadderX + ladderW * 0.5;
+                    climberY = 24 - p * 28;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = charOpacity;
+                const pScale = 0.90 * scale;
+                const stride = Math.sin(climbCycle * Math.PI * 2);
+                const bodyX = climberCenterX;
+                const bodyY = climberY;
+
+                const legThickness = 7.0 * pScale;
+                const hipY = bodyY + 18 * pScale;
+                const leftHipX = bodyX - 7 * pScale;
+                const rightHipX = bodyX + 7 * pScale;
+                const leftLegLift = isTransferring ? 0.3 : stride;
+                const rightLegLift = isTransferring ? -0.3 : -stride;
+
+                const leftKneeX = leftHipX - (leftLegLift > 0 ? 12 * pScale : 3 * pScale);
+                const leftKneeY = hipY + (leftLegLift > 0 ? 14 * pScale : 22 * pScale);
+                const leftFootX = leftHipX - (leftLegLift > 0 ? 4 * pScale : 2 * pScale);
+                const leftFootY = leftKneeY + (leftLegLift > 0 ? 14 * pScale : 20 * pScale);
+
+                ctx.strokeStyle = '#142035';
+                ctx.lineWidth = legThickness;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(leftHipX, hipY);
+                ctx.lineTo(leftKneeX, leftKneeY);
+                ctx.lineTo(leftFootX, leftFootY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#0A0E18';
+                ctx.fillRect(leftFootX - 4 * pScale, leftFootY - 1, 9 * pScale, 6 * pScale);
+
+                const rightKneeX = rightHipX + (rightLegLift > 0 ? 12 * pScale : 3 * pScale);
+                const rightKneeY = hipY + (rightLegLift > 0 ? 14 * pScale : 22 * pScale);
+                const rightFootX = rightHipX + (rightLegLift > 0 ? 4 * pScale : 2 * pScale);
+                const rightFootY = rightKneeY + (rightLegLift > 0 ? 14 * pScale : 20 * pScale);
+
+                ctx.beginPath();
+                ctx.moveTo(rightHipX, hipY);
+                ctx.lineTo(rightKneeX, rightKneeY);
+                ctx.lineTo(rightFootX, rightFootY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#0A0E18';
+                ctx.fillRect(rightFootX - 4 * pScale, rightFootY - 1, 9 * pScale, 6 * pScale);
+
+                const shoulderY = bodyY - 18 * pScale;
+                const shoulderLeftX = bodyX - 16 * pScale;
+                const shoulderRightX = bodyX + 16 * pScale;
+
+                ctx.fillStyle = '#16243D';
+                ctx.beginPath();
+                ctx.moveTo(shoulderLeftX, shoulderY);
+                ctx.lineTo(shoulderRightX, shoulderY);
+                ctx.lineTo(bodyX + 14 * pScale, bodyY + 18 * pScale);
+                ctx.lineTo(bodyX - 14 * pScale, bodyY + 18 * pScale);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#0F1A2E';
+                ctx.lineWidth = 1.4 * pScale;
+                ctx.beginPath();
+                ctx.moveTo(bodyX, shoulderY + 4 * pScale);
+                ctx.lineTo(bodyX, bodyY + 18 * pScale);
+                ctx.stroke();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.moveTo(bodyX - 6 * pScale, shoulderY - 1);
+                ctx.lineTo(bodyX + 6 * pScale, shoulderY - 1);
+                ctx.lineTo(bodyX + 5 * pScale, shoulderY + 4 * pScale);
+                ctx.lineTo(bodyX - 5 * pScale, shoulderY + 4 * pScale);
+                ctx.closePath();
+                ctx.fill();
+
+                const armThickness = 5.5 * pScale;
+                const leftHandGripY = shoulderY - (stride > 0 ? 18 * pScale : 6 * pScale);
+                const leftHandGripX = bodyX - 12 * pScale;
+                const leftElbowX = bodyX - 20 * pScale;
+                const leftElbowY = shoulderY + 2 * pScale;
+
+                ctx.strokeStyle = '#16243D';
+                ctx.lineWidth = armThickness;
+                ctx.beginPath();
+                ctx.moveTo(shoulderLeftX, shoulderY + 2 * pScale);
+                ctx.lineTo(leftElbowX, leftElbowY);
+                ctx.lineTo(leftHandGripX, leftHandGripY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#F4BA94';
+                ctx.beginPath();
+                ctx.arc(leftHandGripX, leftHandGripY, 4.0 * pScale, 0, Math.PI * 2);
+                ctx.fill();
+
+                const rightHandGripY = shoulderY - (stride < 0 ? 18 * pScale : 6 * pScale);
+                const rightHandGripX = bodyX + (isTransferring ? 18 * pScale : 12 * pScale);
+                const rightElbowX = bodyX + (isTransferring ? 24 * pScale : 20 * pScale);
+                const rightElbowY = shoulderY + 2 * pScale;
+
+                ctx.beginPath();
+                ctx.moveTo(shoulderRightX, shoulderY + 2 * pScale);
+                ctx.lineTo(rightElbowX, rightElbowY);
+                ctx.lineTo(rightHandGripX, rightHandGripY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#F4BA94';
+                ctx.beginPath();
+                ctx.arc(rightHandGripX, rightHandGripY, 4.0 * pScale, 0, Math.PI * 2);
+                ctx.fill();
+
+                const headCenterY = shoulderY - 12 * pScale;
+                ctx.fillStyle = '#E8B08A';
+                ctx.fillRect(bodyX - 4 * pScale, shoulderY - 6 * pScale, 8 * pScale, 6 * pScale);
+
+                ctx.beginPath();
+                ctx.arc(bodyX, headCenterY, 8.5 * pScale, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#422F22';
+                ctx.beginPath();
+                ctx.arc(bodyX, headCenterY - 1.5 * pScale, 9.0 * pScale, Math.PI * 0.9, Math.PI * 2.1);
+                ctx.bezierCurveTo(bodyX + 7 * pScale, headCenterY + 4 * pScale, bodyX - 7 * pScale, headCenterY + 4 * pScale, bodyX - 8.5 * pScale, headCenterY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+                this.ladderFrameId = requestAnimationFrame(renderScene);
+            };
+
+            this.ladderFrameId = requestAnimationFrame(renderScene);
         }
 
         // --- Navigation Stack (True One-Step-Back) ---
@@ -630,6 +648,7 @@
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
+            this._stopLadderAside();
 
             this.drawerOpen = false;
             this.manualInputOpen = false;
@@ -650,6 +669,7 @@
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
+            this._stopLadderAside();
             this.manualInputOpen = false;
 
             const hierarchicalParent = ONE_STEP_PARENT[this.currentPage];
@@ -966,9 +986,11 @@
             ];
 
             root.innerHTML = `
-                <!-- Section 6: Clean Above-The-Fold Hero + Right Interactive Capabilities -->
+                <!-- Section 6: Clean Above-The-Fold Hero + Left Unobstructed Ladder Stage + Right Interactive Capabilities -->
                 <section class="ah-split-grid">
-                    <div class="ah-hero-spacer" aria-hidden="true"></div>
+                    <div class="ah-ladder-aside">
+                        <canvas id="ah-ladder-stage" width="380" height="520" aria-label="Candidate climbing preparation ladders"></canvas>
+                    </div>
 
                     <div>
                         <div class="ah-hero-wrap">
@@ -1046,14 +1068,14 @@
                 <!-- Section 8: Calm Left-to-Right Readable Marquee Strip -->
                 <div class="ah-reel-wrapper" aria-label="Platform highlights">
                     <div class="ah-reel-track">
-                        <div class="ah-reel-item">Voice-to-Voice Live Interview Simulation <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">English, Hindi &amp; Hinglish Interview Panels <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">User-Controlled Mic Submission — Think Without Cutoff <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">9-Criteria Deep Audit &amp; Printable PDF Report <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">Voice-to-Voice Live Interview Simulation <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">English, Hindi &amp; Hinglish Interview Panels <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">User-Controlled Mic Submission — Think Without Cutoff <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">9-Criteria Deep Audit &amp; Printable PDF Report <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Live Voice Interviews <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">No Mic Cutoff <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">9-Criteria PDF Audit <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Live Voice Interviews <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">No Mic Cutoff <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">9-Criteria PDF Audit <span class="ah-reel-sep">·</span></div>
                     </div>
                 </div>
 
@@ -1064,6 +1086,8 @@
                     <div class="ah-footer-right">PREPARATION MEETS OPPORTUNITY</div>
                 </footer>
             `;
+
+            this._startLadderAsideCanvas();
 
             const cards = root.querySelectorAll('.ah-feature-card');
             cards.forEach((card) => {

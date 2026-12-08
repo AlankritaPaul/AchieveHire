@@ -407,7 +407,7 @@ html, body {
     font-weight: 600;
 }
 
-/* Split-Screen Landing Layout (Open Left Column for Full-Page Ladder Scene) */
+/* Split-Screen Landing Layout (Dedicated Transparent Left-Aside Stage) */
 .ah-split-grid {
     display: grid;
     grid-template-columns: 1.05fr 1.55fr 1.2fr;
@@ -415,17 +415,36 @@ html, body {
     align-items: start;
 }
 
-.ah-hero-spacer {
-    min-height: 440px;
+.ah-ladder-aside {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.ah-ladder-aside canvas {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    aspect-ratio: 380 / 520;
+    display: block;
+    background: transparent;
 }
 
 @media (max-width: 1080px) {
     .ah-split-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 16px;
     }
-    .ah-hero-spacer {
-        display: none;
+    .ah-ladder-aside {
+        max-width: 330px;
+        margin: 0 auto;
+    }
+    .ah-ladder-aside canvas {
+        aspect-ratio: 380 / 400;
     }
 }
 
@@ -635,7 +654,7 @@ html, body {
 .ah-reel-track {
     display: flex;
     width: max-content;
-    animation: ahCinemaReel 68s linear infinite;
+    animation: ahCinemaReel 48s linear infinite;
     will-change: transform;
 }
 .ah-reel-wrapper:hover .ah-reel-track {
@@ -643,15 +662,15 @@ html, body {
 }
 .ah-reel-item {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.94rem;
+    font-size: 0.90rem;
     font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--reel-text);
-    padding: 0 38px;
+    padding: 0 28px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 .ah-reel-sep {
     color: var(--accent);
