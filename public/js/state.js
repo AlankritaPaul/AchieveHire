@@ -398,6 +398,69 @@
             if (!user) return null;
             return deepClone(user);
         }
+
+        exportSyncPackage() {
+            const user = this.getUser();
+            if (!user) return null;
+            const payload = {
+                format: 'achievehire_sync_v1',
+                exportedAt: new Date().toISOString(),
+                user: deepClone(user)
+            };
+            const jsonText = JSON.stringify(payload, null, 2);
+            const compactJson = JSON.stringify(payload);
+            const utf8Bytes = new TextEncoder().encode(compactJson);
+            let binary = '';
+            utf8Bytes.forEach((b) => { binary += String.fromCharCode(b); });
+            const syncCode = 'AH1:' + btoa(binary);
+            return { userId: user.userId, jsonText, syncCode };
+        }
+
+        importSyncPackage(rawInput) {
+            const clean = (rawInput || '').trim();
+            if (!clean) {
+                return { ok: false, message: 'Paste an AH1:... Sync Code or select a valid .json backup file.' };
+            }
+
+            try {
+                let jsonStr = clean;
+                if (clean.startsWith('AH1:')) {
+                    const b64 = clean.slice(4).trim();
+                    const bin = atob(b64);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    jsonStr = new TextDecoder().decode(bytes);
+                }
+
+                const parsed = JSON.parse(jsonStr);
+                const incoming = (parsed && parsed.user && parsed.user.userId)
+                    ? parsed.user
+                    : (parsed && parsed.userId ? parsed : null);
+
+                if (!incoming || !incoming.userId || !incoming.profile) {
+                    return { ok: false, message: 'Invalid AchieveHire backup format. Missing User ID or profile record.' };
+                }
+
+                const uid = String(incoming.userId).trim().toUpperCase();
+                const template = createEmptyUser(uid, incoming.profile.fullName, incoming.profile.email);
+                const merged = {
+                    userId: uid,
+                    profile: Object.assign({}, template.profile, incoming.profile),
+                    settings: Object.assign({}, template.settings, incoming.settings || {}),
+                    jobRelated: Object.assign({}, template.jobRelated, incoming.jobRelated || {}),
+                    specialized: Object.assign({}, template.specialized, incoming.specialized || {}),
+                    lastMinute: Object.assign({}, template.lastMinute, incoming.lastMinute || {})
+                };
+
+                this.store.users[uid] = merged;
+                this.store.currentUid = uid;
+                this._saveStore();
+                this._pushUidToUrl(uid);
+                return { ok: true, userId: uid, fullName: merged.profile.fullName || uid };
+            } catch (e) {
+                return { ok: false, message: 'Could not read that Sync Code or JSON backup file. Check that nothing was cut off while copying.' };
+            }
+        }
     }
 
     window.state = new StateManager();

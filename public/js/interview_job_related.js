@@ -525,9 +525,16 @@
             };
         }
 
-        submitAnswerAndAdvance(session, answerText) {
+        submitAnswerAndAdvance(session, answerInput) {
+            const payload = typeof answerInput === 'object' && answerInput !== null
+                ? answerInput
+                : { text: answerInput, durationSeconds: 0, usedVoice: false };
+            const answerText = payload.text || '';
             const qText = session.activeQuestionText;
             const evalResult = evaluateAnswer(qText, answerText, session.role, session.company, session.language);
+            if (window.speechEngine && typeof window.speechEngine.analyzeDelivery === 'function') {
+                evalResult.delivery = window.speechEngine.analyzeDelivery(answerText, payload.durationSeconds, payload.usedVoice);
+            }
             session.evaluations.push(evalResult);
 
             const nextIdx = session.currentIndex + 1;

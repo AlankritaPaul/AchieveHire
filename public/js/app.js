@@ -67,6 +67,103 @@
         return `${m}:${rem}`;
     }
 
+    const PRACTICE_LIBRARY_DATA = {
+        role: [
+            {
+                id: 'lib_r1',
+                tag: 'Opening',
+                q: {
+                    English: 'Tell me about yourself and why this role fits your career goals.',
+                    Hindi: 'अपने बारे में बताएं और यह भूमिका आपके लक्ष्यों से कैसे जुड़ती है।',
+                    Hinglish: 'Apne baare mein batayein aur yeh role aapke goals ke saath kaise align karta hai?'
+                },
+                structure: 'Present Role/Focus -> 1 Quantified Achievement -> Why This Role & Company',
+                sample: 'I am a software developer focused on backend APIs and cloud databases. In my recent project, I cut query latency by 42% by redesigning PostgreSQL indexes and caching. I want to bring this performance-focused mindset to your engineering team.'
+            },
+            {
+                id: 'lib_r2',
+                tag: 'STAR Behavioral',
+                q: {
+                    English: 'Describe a tight deadline or production outage you handled under pressure.',
+                    Hindi: 'किसी कठिन समय-सीमा या सिस्टम समस्या को आपने दबाव में कैसे संभाला?',
+                    Hinglish: 'Kisi tight deadline ya production issue ko aapne pressure mein kaise handle kiya?'
+                },
+                structure: 'Situation -> Task -> Specific Actions Taken -> Measurable Result & Lesson',
+                sample: 'During a peak release, checkout API latency spiked 4x (Situation). I had 2 hours to restore SLA without rolling back features (Task). I profiled DB locks, bypassed a synchronous webhook onto a retry queue, and added alerts (Action), cutting errors to 0% in 35 minutes (Result).'
+            },
+            {
+                id: 'lib_r3',
+                tag: 'Conflict & Alignment',
+                q: {
+                    English: 'Tell me about a time you disagreed with a teammate or manager constructively.',
+                    Hindi: 'किसी सहकर्मी से असहमति होने पर आपने सकारात्मक समाधान कैसे निकाला?',
+                    Hinglish: 'Jab teammate ya manager se approach par disagreement hua, aapne use kaise resolve kiya?'
+                },
+                structure: 'Acknowledge Goal -> Present Evidence/Trade-offs -> Align on Shared Outcome',
+                sample: 'My lead wanted a quick schema shortcut before launch, while I noticed it would block multi-tenant queries later. I built a 15-minute benchmark showing the trade-offs and proposed a lightweight migration plan we shipped safely in one afternoon.'
+            }
+        ],
+        tech: [
+            {
+                id: 'lib_t1',
+                tag: 'Data & APIs',
+                q: {
+                    English: 'When do you choose SQL vs NoSQL, and how do you optimize slow database queries?',
+                    Hindi: 'SQL और NoSQL के बीच चयन कैसे करते हैं और धीमी क्वेरी को तेज़ कैसे बनाते हैं?',
+                    Hinglish: 'SQL vs NoSQL kab choose karte hain aur slow queries kaise optimize karte hain?'
+                },
+                structure: 'Consistency & Schema Needs -> Access Patterns -> EXPLAIN Plans, Indexing & Caching',
+                sample: 'Use relational SQL when strict ACID transactions and structured joins matter; use NoSQL for flexible schemas or high write throughput at partition scale. For slow queries, check EXPLAIN ANALYZE, eliminate N+1 loops, add selective composite indexes, and cache hot reads cleanly.'
+            },
+            {
+                id: 'lib_t2',
+                tag: 'Frontend & State',
+                q: {
+                    English: 'How do you keep a complex web application fast, responsive, and resilient across mobile and desktop?',
+                    Hindi: 'वेब ऐप को मोबाइल और डेस्कटॉप दोनों पर तेज़ और रिस्पॉन्सिव कैसे रखते हैं?',
+                    Hinglish: 'Complex web app ko mobile aur desktop par fast aur responsive rakhne ke key practices kya hain?'
+                },
+                structure: 'Rendering Bottlenecks -> Network Payload -> Responsive Layout & Graceful Fallbacks',
+                sample: 'Minimize heavy DOM reflows, lazy-load non-critical modules, debounce expensive handlers, use CSS Grid/Flexbox fluid breakpoints, and always degrade network or permission failures into clear inline fallbacks.'
+            },
+            {
+                id: 'lib_t3',
+                tag: 'System Design',
+                q: {
+                    English: 'How do you design rate limiting and fault tolerance for a public API?',
+                    Hindi: 'पब्लिक API के लिए रेट लिमिटिंग और फॉल्ट टॉलरेंस कैसे डिज़ाइन करते हैं?',
+                    Hinglish: 'Public API ke liye rate limiting aur fault tolerance kaise design karenge?'
+                },
+                structure: 'Requirements -> Token Bucket / Sliding Window -> Circuit Breakers & Graceful 429s',
+                sample: 'Track per-key/IP tokens in fast atomic counters (e.g., Redis Lua sliding window) returning clear 429 + Retry-After headers. Wrap slow downstream services with short timeouts, jittered retries, and circuit breakers to stop cascading failures.'
+            }
+        ],
+        rapid: [
+            {
+                id: 'lib_w1',
+                tag: '45-Sec Warm-Up',
+                q: {
+                    English: 'Explain your strongest technical project in under 45 seconds cleanly.',
+                    Hindi: 'अपना सबसे मज़बूत प्रोजेक्ट 45 सेकंड से कम समय में स्पष्ट रूप से समझाएं।',
+                    Hinglish: 'Apna strongest project 45 seconds mein crisp format mein explain karein.'
+                },
+                structure: 'Problem -> Stack & Your Ownership -> Concrete Impact Number',
+                sample: 'Lead with the problem solved, name the 2–3 core technologies you personally owned, and close immediately with one measurable result (speed, reliability, users, or cost saved).'
+            },
+            {
+                id: 'lib_w2',
+                tag: 'Closing Hook',
+                q: {
+                    English: 'What smart questions should you ask the interviewer at the end?',
+                    Hindi: 'इंटरव्यू के अंत में इंटरव्यूअर से कौन से अच्छे प्रश्न पूछने चाहिए?',
+                    Hinglish: 'Interview ke end mein aapko kaunse thoughtful questions poochne chahiye?'
+                },
+                structure: 'Team Success in 90 Days -> Engineering Quality Bar -> Upcoming Challenges',
+                sample: 'Ask: "What would make someone wildly successful in this role in their first 90 days?" and "What is the biggest technical bottleneck the team is tackling right now?"'
+            }
+        ]
+    };
+
     const ONE_STEP_PARENT = {
         jr_live: 'jr_setup',
         jr_report: 'jr_setup',
@@ -85,6 +182,7 @@
         lm_setup: 'lm_overview',
         lm_overview: 'landing',
 
+        library: 'landing',
         signin: 'landing',
         profile: 'landing',
         settings: 'landing',
@@ -106,8 +204,14 @@
             this.manualInputOpen = false;
             this.interviewerFinishedFirstSpeak = false;
             this.lmCountdownTimer = null;
+            this.answerClockTimer = null;
+            this.answerElapsedSec = 0;
+            this.sessionAudioMap = {};
+            this.pendingSessionAudio = [];
             this.animFrameId = null;
-            this.authTab = 'new'; // 'new' | 'existing'
+            this.authTab = 'new'; // 'new' | 'existing' | 'transfer'
+            this.libraryTab = 'role'; // 'role' | 'tech' | 'rapid'
+            this.libraryLang = 'English';
         }
 
         init() {
@@ -517,6 +621,7 @@
             // Clean up any running speech / mic / timer before changing pages
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
+            this._stopAnswerClock();
 
             this.drawerOpen = false;
             this.manualInputOpen = false;
@@ -536,6 +641,7 @@
         goOneStepBack() {
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
+            this._stopAnswerClock();
             this.manualInputOpen = false;
 
             const hierarchicalParent = ONE_STEP_PARENT[this.currentPage];
@@ -655,9 +761,10 @@
 
             const breadcrumbs = {
                 landing: '',
-                signin: 'Sign In / Generate ID',
+                signin: 'Sign In / Transfer ID',
                 profile: 'Candidate Profile',
                 settings: 'Platform Settings',
+                library: 'Practice Question Library',
                 faq: 'FAQ',
                 privacy: 'Privacy Policy',
                 terms: 'Terms & Conditions',
@@ -756,6 +863,8 @@
                     <button class="ac-nav-sub-btn" data-go="lm_overview">⚡ Last-Minute Intensive Rehearsal</button>
                 </div>
 
+                <button class="ac-nav-item-btn" data-go="library">📚 Practice Question Library</button>
+
                 ${uid ? `
                     <div class="ac-nav-profile-card">
                         <img class="ac-nav-avatar" src="${escapeHtml(avatarSrc)}" alt="Avatar">
@@ -802,6 +911,7 @@
                 case 'signin': return this._renderSignIn(root);
                 case 'profile': return this._renderProfile(root);
                 case 'settings': return this._renderSettings(root);
+                case 'library': return this._renderLibrary(root);
                 case 'faq': return this._renderFAQ(root);
                 case 'privacy': return this._renderPrivacy(root);
                 case 'terms': return this._renderTerms(root);
@@ -945,6 +1055,7 @@
                         <div class="ah-tabs">
                             <button id="tab-auth-new" class="ah-tab-btn ${this.authTab === 'new' ? 'active' : ''}">✨ Generate Unique User ID</button>
                             <button id="tab-auth-old" class="ah-tab-btn ${this.authTab === 'existing' ? 'active' : ''}">🔑 Sign In with Existing User ID</button>
+                            <button id="tab-auth-transfer" class="ah-tab-btn ${this.authTab === 'transfer' ? 'active' : ''}">📲 Restore Sync / Backup</button>
                         </div>
 
                         <div id="auth-feedback" style="margin-bottom:14px;"></div>
@@ -965,13 +1076,25 @@
                                 </div>
                                 <button id="btn-create-id" class="ah-btn primary full">✨ Generate My Unique User ID &amp; Enter</button>
                             </div>
-                        ` : `
+                        ` : this.authTab === 'existing' ? `
                             <div style="display:flex;flex-direction:column;gap:14px;">
                                 <div>
                                     <label class="ah-label" for="inp-old-uid">Enter Your Unique User ID</label>
                                     <input id="inp-old-uid" class="ah-input" placeholder="e.g., ALAN4821" style="text-transform:uppercase;font-weight:700;letter-spacing:0.06em;">
                                 </div>
                                 <button id="btn-login-id" class="ah-btn primary full">🔓 Restore My Progress</button>
+                            </div>
+                        ` : `
+                            <div style="display:flex;flex-direction:column;gap:14px;">
+                                <div>
+                                    <label class="ah-label" for="inp-sync-code">Paste Sync Code (<code>AH1:...</code>) from another device</label>
+                                    <textarea id="inp-sync-code" class="ah-textarea" rows="3" placeholder="Paste your AH1:... sync code or JSON backup here..."></textarea>
+                                </div>
+                                <div>
+                                    <label class="ah-label" for="inp-sync-file">Or upload your downloaded <code>.json</code> backup file</label>
+                                    <input id="inp-sync-file" type="file" accept=".json,application/json" class="ah-input">
+                                </div>
+                                <button id="btn-import-sync" class="ah-btn primary full">📲 Restore Account &amp; Progress Here</button>
                             </div>
                         `}
                     </div>
@@ -985,10 +1108,43 @@
 
             document.getElementById('tab-auth-new').onclick = () => { this.authTab = 'new'; this._renderSignIn(root); };
             document.getElementById('tab-auth-old').onclick = () => { this.authTab = 'existing'; this._renderSignIn(root); };
+            document.getElementById('tab-auth-transfer').onclick = () => { this.authTab = 'transfer'; this._renderSignIn(root); };
 
             const showMsg = (html, isErr) => {
                 document.getElementById('auth-feedback').innerHTML = `<div class="${isErr ? 'ah-warn-callout' : 'ah-success-banner'}">${html}</div>`;
             };
+
+            const fileInp = document.getElementById('inp-sync-file');
+            if (fileInp) {
+                fileInp.onchange = (e) => {
+                    const f = e.target.files && e.target.files[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const area = document.getElementById('inp-sync-code');
+                        if (area) area.value = reader.result || '';
+                    };
+                    reader.readAsText(f);
+                };
+            }
+
+            const importBtn = document.getElementById('btn-import-sync');
+            if (importBtn) {
+                importBtn.onclick = () => {
+                    const raw = document.getElementById('inp-sync-code').value;
+                    const res = window.state.importSyncPackage(raw);
+                    if (!res.ok) {
+                        showMsg(escapeHtml(res.message), true);
+                        return;
+                    }
+                    const nextTarget = this.pendingPostAuthPage || 'profile';
+                    this.pendingPostAuthPage = null;
+                    this.renderTopBar();
+                    this.renderDrawer();
+                    showMsg(`✅ Restored account <strong>${escapeHtml(res.fullName)}</strong> (<code>${escapeHtml(res.userId)}</code>)! Opening your dashboard...`, false);
+                    window.setTimeout(() => this.navigateTo(nextTarget, { replace: true }), 800);
+                };
+            }
 
             const createBtn = document.getElementById('btn-create-id');
             if (createBtn) {
@@ -1031,6 +1187,61 @@
         // =========================================================================
         // PROFILE & SETTINGS & LEGAL / FAQ
         // =========================================================================
+        _renderSyncCardHtml(uid) {
+            return `
+                <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+                    <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">📲 Transfer Progress Across Devices</div>
+                    <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">
+                        Moving between laptop and mobile? Copy your Sync Code or download a backup file for <code>${escapeHtml(uid)}</code>, then open <strong>Restore Sync / Backup</strong> on your other device.
+                    </p>
+                    <div id="sync-status-msg" style="margin-bottom:8px;"></div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" id="btn-copy-sync-code" class="ah-btn">📋 Copy Sync Code</button>
+                        <button type="button" id="btn-download-backup" class="ah-btn">⬇️ Download Backup (.json)</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        _bindSyncControls(container) {
+            const copyBtn = container.querySelector('#btn-copy-sync-code');
+            const dlBtn = container.querySelector('#btn-download-backup');
+            const statusEl = container.querySelector('#sync-status-msg');
+            if (!copyBtn || !dlBtn) return;
+
+            copyBtn.onclick = async () => {
+                const pkg = window.state.exportSyncPackage();
+                if (!pkg) return;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(pkg.syncCode);
+                        if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">✅ Sync Code copied! Paste it in <strong>Sign In → Restore Sync / Backup</strong> on your other device.</div>`;
+                        return;
+                    }
+                } catch (e) {
+                    // Fallback below
+                }
+                if (statusEl) {
+                    statusEl.innerHTML = `<textarea class="ah-textarea" rows="3" readonly onclick="this.select()">${escapeHtml(pkg.syncCode)}</textarea>`;
+                }
+            };
+
+            dlBtn.onclick = () => {
+                const pkg = window.state.exportSyncPackage();
+                if (!pkg) return;
+                const blob = new Blob([pkg.jsonText], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `AchieveHire_${pkg.userId}_backup.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">✅ Downloaded <code>AchieveHire_${escapeHtml(pkg.userId)}_backup.json</code>.</div>`;
+            };
+        }
+
         _renderProfile(root) {
             const user = window.state.getUser();
             if (!user) {
@@ -1117,6 +1328,7 @@
                             <div style="margin-top:16px;">
                                 <button id="btn-save-profile" class="ah-btn primary">💾 Save Profile Changes</button>
                             </div>
+                            ${this._renderSyncCardHtml(user.userId)}
                         </div>
                     </div>
                 </div>
@@ -1159,6 +1371,7 @@
                 this.renderDrawer();
                 document.getElementById('prof-save-banner').innerHTML = `<div class="ah-success-banner" style="margin-bottom:12px;">✅ Profile details saved to ${escapeHtml(user.userId)}.</div>`;
             };
+            this._bindSyncControls(root);
         }
 
         _renderSettings(root) {
@@ -1192,6 +1405,7 @@
                                     <button id="btn-delete-acc" class="ah-btn danger">🗑️ Delete Account</button>
                                 </div>
                             </div>
+                            ${this._renderSyncCardHtml(user.userId)}
                         ` : `
                             <div class="ah-warn-callout">
                                 You are not currently signed in. <button id="btn-settings-signin" class="ah-btn primary" style="margin-left:10px;">Sign In / Generate ID</button>
@@ -1239,6 +1453,70 @@
             }
             const sBtn = document.getElementById('btn-settings-signin');
             if (sBtn) sBtn.onclick = () => this.navigateTo('signin');
+            this._bindSyncControls(root);
+        }
+
+        _renderLibrary(root) {
+            const list = PRACTICE_LIBRARY_DATA[this.libraryTab] || PRACTICE_LIBRARY_DATA.role;
+            const langs = ['English', 'Hindi', 'Hinglish'];
+
+            root.innerHTML = `
+                <div class="ah-page">
+                    <div class="ah-card">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+                            <div>
+                                <h2 style="margin:0 0 4px;">📚 Practice Question Library</h2>
+                                <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
+                                    Self-study sample questions, speaking structures, and model answers across roles, technical topics, and rapid drills.
+                                </p>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                ${langs.map((l) => `
+                                    <button class="ah-btn lib-lang-btn ${this.libraryLang === l ? 'primary' : ''}" data-lang="${l}" style="padding:7px 12px;font-size:0.84rem;">${l}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="ah-tabs">
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'role' ? 'active' : ''}" data-tab="role">💼 Role &amp; Behavioral</button>
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'tech' ? 'active' : ''}" data-tab="tech">🎯 Technical Core</button>
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'rapid' ? 'active' : ''}" data-tab="rapid">⚡ Rapid Warm-Up</button>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            ${list.map((item) => `
+                                <details class="ac-qa-item">
+                                    <summary>
+                                        <span>${escapeHtml((item.q && (item.q[this.libraryLang] || item.q.English)) || '')}</span>
+                                        <span class="ah-badge-open" style="margin-left:10px;flex-shrink:0;">${escapeHtml(item.tag)}</span>
+                                    </summary>
+                                    <div class="ac-qa-body">
+                                        <div style="margin-bottom:8px;">
+                                            <strong>Recommended Structure:</strong> ${escapeHtml(item.structure)}
+                                        </div>
+                                        <div>
+                                            <strong>Sample Answer Guide:</strong> ${escapeHtml(item.sample)}
+                                        </div>
+                                    </div>
+                                </details>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            root.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+                btn.onclick = () => {
+                    this.libraryTab = btn.getAttribute('data-tab');
+                    this._renderLibrary(root);
+                };
+            });
+            root.querySelectorAll('.lib-lang-btn').forEach((btn) => {
+                btn.onclick = () => {
+                    this.libraryLang = btn.getAttribute('data-lang');
+                    this._renderLibrary(root);
+                };
+            });
         }
 
         _renderFAQ(root) {
@@ -1866,11 +2144,37 @@
             }
         }
 
+        _startAnswerClock() {
+            this._stopAnswerClock();
+            this.answerElapsedSec = 0;
+            const updateEl = () => {
+                const el = document.getElementById('ah-answer-timer');
+                if (el) el.textContent = `⏱️ ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s`;
+            };
+            updateEl();
+            this.answerClockTimer = window.setInterval(() => {
+                if (!this.activeSession || !['jr_live', 'spec_live', 'lm_live'].includes(this.currentPage)) {
+                    this._stopAnswerClock();
+                    return;
+                }
+                this.answerElapsedSec += 1;
+                updateEl();
+            }, 1000);
+        }
+
+        _stopAnswerClock() {
+            if (this.answerClockTimer) {
+                window.clearInterval(this.answerClockTimer);
+                this.answerClockTimer = null;
+            }
+        }
+
         // =========================================================================
         // SHARED LIVE VOICE STUDIO (JR / SPEC / LM)
         // =========================================================================
         _speakActiveQuestion(spokenText, { language, gender }) {
             this.liveDraftAnswer = '';
+            this._stopAnswerClock();
             window.speechEngine.stopListeningOnly();
             window.speechEngine.speak(spokenText, {
                 language,
@@ -1879,6 +2183,7 @@
                 onEnd: () => {
                     // Only auto-start mic if user hasn't navigated away or switched to manual input
                     if (!this.activeSession || !['jr_live', 'spec_live', 'lm_live'].includes(this.currentPage)) return;
+                    this._startAnswerClock();
                     if (this.manualInputOpen) return;
                     window.speechEngine.startListening({
                         language,
@@ -1943,6 +2248,7 @@
                             </div>
                             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
                                 <span class="q-counter-badge">${escapeHtml(badgeText)}</span>
+                                <span id="ah-answer-timer" class="q-counter-badge" style="text-transform:none;letter-spacing:0;">⏱️ ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s</span>
                                 ${timerBadge}
                             </div>
                         </div>
@@ -2032,17 +2338,29 @@
             if (manualBtn) {
                 manualBtn.onclick = () => {
                     const val = document.getElementById('inp-manual-answer').value;
-                    this._submitCurrentAnswer(mode, val);
+                    this._submitCurrentAnswer(mode, {
+                        text: val,
+                        durationSeconds: this.answerElapsedSec,
+                        usedVoice: false,
+                        audioUrl: null
+                    });
                 };
             }
 
             // Primary Stop Mic & Send Response
             document.getElementById('btn-stop-mic').onclick = () => {
                 window.speechEngine.cancelSpeech();
-                const voiceText = window.speechEngine.stopListeningAndGetTranscript();
+                const captured = window.speechEngine.stopListeningAndGetData();
                 const manualEl = document.getElementById('inp-manual-answer');
-                const finalText = (manualEl ? manualEl.value : '') || voiceText || this.liveDraftAnswer || '';
-                this._submitCurrentAnswer(mode, finalText);
+                const typedVal = manualEl ? manualEl.value : '';
+                const finalText = typedVal || captured.transcript || this.liveDraftAnswer || '';
+                const usedVoice = Boolean(!typedVal && (captured.transcript || captured.audioUrl));
+                this._submitCurrentAnswer(mode, {
+                    text: finalText,
+                    durationSeconds: captured.durationSeconds || this.answerElapsedSec,
+                    usedVoice,
+                    audioUrl: captured.audioUrl || null
+                });
             };
 
             // Cancel session warning modal
@@ -2080,21 +2398,35 @@
             };
         }
 
-        _submitCurrentAnswer(mode, answerText) {
+        _submitCurrentAnswer(mode, answerInput) {
             const s = this.activeSession;
             if (!s) return;
 
+            this._stopAnswerClock();
+            const payload = typeof answerInput === 'object' && answerInput !== null
+                ? answerInput
+                : { text: answerInput, durationSeconds: this.answerElapsedSec, usedVoice: false, audioUrl: null };
+
+            if (s.currentIndex === 0) {
+                this.pendingSessionAudio = [];
+            }
+            this.pendingSessionAudio[s.currentIndex] = payload.audioUrl || null;
+
             this.manualInputOpen = false;
             this.liveDraftAnswer = '';
+            this.answerElapsedSec = 0;
 
             let outcome;
-            if (mode === 'jr') outcome = window.jobManager.submitAnswerAndAdvance(s, answerText);
-            else if (mode === 'spec') outcome = window.specializedManager.submitAnswerAndAdvance(s, answerText);
-            else outcome = window.lastMinuteManager.submitAnswerAndAdvance(s, answerText);
+            if (mode === 'jr') outcome = window.jobManager.submitAnswerAndAdvance(s, payload);
+            else if (mode === 'spec') outcome = window.specializedManager.submitAnswerAndAdvance(s, payload);
+            else outcome = window.lastMinuteManager.submitAnswerAndAdvance(s, payload);
 
             if (outcome.completed) {
                 window.speechEngine.stopAll();
                 this._stopLastMinTimer();
+                const reportKey = `${mode}_${outcome.summary.date}`;
+                this.sessionAudioMap[reportKey] = this.pendingSessionAudio.slice();
+                this.pendingSessionAudio = [];
                 if (mode === 'jr') window.state.saveJobRoundResult(s.round, outcome.summary);
                 else if (mode === 'spec') window.state.saveSpecRoundResult(s.spec, s.round, outcome.summary);
                 else window.state.addLastMinAttempt(outcome.summary);
@@ -2118,6 +2450,120 @@
             this._speakActiveQuestion(s.activeSpokenText, { language: s.language, gender });
         }
 
+        _buildRadarSvg(metricsObj) {
+            const entries = Object.entries(metricsObj || {});
+            if (!entries.length) return '';
+
+            const shortLabel = {
+                'Technical/Professional Knowledge': 'Knowledge',
+                'Relevance': 'Relevance',
+                'Communication': 'Communication',
+                'Clarity': 'Clarity',
+                'Completeness': 'Completeness',
+                'Depth': 'Depth',
+                'Conciseness': 'Conciseness',
+                'Follow-up Handling': 'Follow-up',
+                'Interview Behaviour': 'Behaviour'
+            };
+
+            const cx = 180;
+            const cy = 160;
+            const maxR = 104;
+            const n = entries.length;
+            const rings = [2, 4, 6, 8, 10];
+
+            const pointFor = (idx, val) => {
+                const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / n;
+                const r = (Math.max(0, Math.min(10, Number(val) || 0)) / 10) * maxR;
+                return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+            };
+
+            const ringPolys = rings.map((lvl) => {
+                const pts = entries.map((_, i) => pointFor(i, lvl).map((v) => v.toFixed(1)).join(',')).join(' ');
+                return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+            }).join('');
+
+            const axes = entries.map(([name], i) => {
+                const [x2, y2] = pointFor(i, 10);
+                const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+                const lx = cx + (maxR + 24) * Math.cos(angle);
+                const ly = cy + (maxR + 20) * Math.sin(angle);
+                const anchor = lx < cx - 12 ? 'end' : lx > cx + 12 ? 'start' : 'middle';
+                const label = shortLabel[name] || name;
+                return `
+                    <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+                    <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle"
+                          fill="var(--text-primary)" font-size="11" font-weight="600" font-family="Inter, sans-serif">${escapeHtml(label)}</text>
+                `;
+            }).join('');
+
+            const dataPts = entries.map(([, val], i) => pointFor(i, val));
+            const polyStr = dataPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+            const dots = dataPts.map((p) =>
+                `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" />`
+            ).join('');
+
+            return `
+                <div class="ah-chart-box">
+                    <div class="ah-chart-title">9-Axis Competency Radar</div>
+                    <svg viewBox="-20 -10 400 340" class="ah-radar-svg" role="img" aria-label="9-Criteria Competency Radar Chart">
+                        ${ringPolys}
+                        ${axes}
+                        <polygon points="${polyStr}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2.2" />
+                        ${dots}
+                    </svg>
+                </div>
+            `;
+        }
+
+        _buildTrendSvg(roundsArr) {
+            const list = (roundsArr || []).slice().sort((a, b) => a.round - b.round);
+            if (!list.length) return '';
+
+            const W = 520;
+            const H = 190;
+            const padL = 42;
+            const padR = 24;
+            const padT = 22;
+            const padB = 34;
+            const innerW = W - padL - padR;
+            const innerH = H - padT - padB;
+
+            const coords = list.map((r, i) => {
+                const x = list.length === 1
+                    ? padL + innerW / 2
+                    : padL + (i / (list.length - 1)) * innerW;
+                const y = padT + innerH - (Math.max(0, Math.min(100, r.pct || 0)) / 100) * innerH;
+                return { x, y, r };
+            });
+
+            const yLines = [0, 50, 100].map((v) => {
+                const y = padT + innerH - (v / 100) * innerH;
+                return `
+                    <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1" />
+                    <text x="${padL - 8}" y="${y.toFixed(1)}" text-anchor="end" dominant-baseline="middle" fill="var(--text-muted)" font-size="10.5" font-family="Inter, sans-serif">${v}%</text>
+                `;
+            }).join('');
+
+            const polyPts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const nodes = coords.map((c) => `
+                <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" />
+                <text x="${c.x.toFixed(1)}" y="${(c.y - 11).toFixed(1)}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700" font-family="Inter, sans-serif">${c.r.pct}%</text>
+                <text x="${c.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="600" font-family="Inter, sans-serif">R${c.r.round}</text>
+            `).join('');
+
+            return `
+                <div class="ah-chart-box">
+                    <div class="ah-chart-title">Round-over-Round Score Progression</div>
+                    <svg viewBox="0 0 ${W} ${H}" class="ah-trend-svg" role="img" aria-label="Round Score Progression Chart">
+                        ${yLines}
+                        ${coords.length > 1 ? `<polyline points="${polyPts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+                        ${nodes}
+                    </svg>
+                </div>
+            `;
+        }
+
         // =========================================================================
         // REPORTS (SINGLE ROUND + 6-ROUND / 4-ROUND OVERALL)
         // =========================================================================
@@ -2136,6 +2582,7 @@
 
             const metricsEntries = Object.entries(rep.metrics || {});
             const setupPage = mode === 'jr' ? 'jr_setup' : mode === 'spec' ? 'spec_setup' : 'lm_setup';
+            const audioClips = this.sessionAudioMap[`${mode}_${rep.date}`] || [];
 
             root.innerHTML = `
                 <div class="ah-page">
@@ -2166,28 +2613,54 @@
                         </div>
 
                         <h3>9-Criteria Competency Breakdown</h3>
-                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:22px;">
-                            ${metricsEntries.map(([name, val]) => `
-                                <div style="padding:10px 14px;border:1px solid var(--glass-border);border-radius:10px;">
-                                    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.88rem;margin-bottom:6px;">
-                                        <span>${escapeHtml(name)}</span>
-                                        <span>${val} / 10</span>
+                        <div class="ah-report-visual-grid">
+                            ${this._buildRadarSvg(rep.metrics)}
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-content:start;">
+                                ${metricsEntries.map(([name, val]) => `
+                                    <div style="padding:10px 14px;border:1px solid var(--glass-border);border-radius:10px;">
+                                        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.86rem;margin-bottom:6px;">
+                                            <span>${escapeHtml(name)}</span>
+                                            <span>${val} / 10</span>
+                                        </div>
+                                        <div style="height:7px;background:rgba(148,163,184,0.22);border-radius:999px;overflow:hidden;">
+                                            <div style="height:100%;width:${Math.min(100, val * 10)}%;background:var(--accent);"></div>
+                                        </div>
                                     </div>
-                                    <div style="height:7px;background:rgba(148,163,184,0.22);border-radius:999px;overflow:hidden;">
-                                        <div style="height:100%;width:${Math.min(100, val * 10)}%;background:var(--accent);"></div>
-                                    </div>
-                                </div>
-                            `).join('')}
+                                `).join('')}
+                            </div>
                         </div>
 
                         <h3>Question-by-Question Diagnostics</h3>
                         <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px;">
-                            ${(rep.qaList || []).map((qa, i) => `
+                            ${(rep.qaList || []).map((qa, i) => {
+                                const d = qa.delivery;
+                                const clipUrl = audioClips[i];
+                                const starText = d && d.starSignals
+                                    ? ['S', 'T', 'A', 'R'].map((k, idx) => {
+                                        const key = ['situation', 'task', 'action', 'result'][idx];
+                                        return `${k}:${d.starSignals[key] ? '✓' : '·'}`;
+                                    }).join(' ')
+                                    : '';
+                                return `
                                 <div class="ah-card" style="padding:14px 16px;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                                         <strong>Q${i + 1}: ${escapeHtml(qa.questionText)}</strong>
                                         <span class="${qa.classification === 'Unanswered' ? 'ah-badge-locked' : 'ah-badge-done'}">${escapeHtml(qa.classification)} (${qa.total}/${qa.maxTotal})</span>
                                     </div>
+                                    ${d ? `
+                                        <div class="ah-delivery-pills">
+                                            ${d.durationSeconds > 0 ? `<span class="ah-mini-badge">⏱️ ${d.durationSeconds}s</span>` : ''}
+                                            ${d.wpm > 0 ? `<span class="ah-mini-badge">🗣️ ${d.wpm} WPM · ${escapeHtml(d.paceLabel)}</span>` : `<span class="ah-mini-badge">${escapeHtml(d.paceLabel)}</span>`}
+                                            <span class="ah-mini-badge">💬 Fillers: ${d.fillerCount}${d.detectedFillers && d.detectedFillers.length ? ' (' + escapeHtml(d.detectedFillers.join(', ')) + ')' : ''}</span>
+                                            <span class="ah-mini-badge">⭐ STAR ${starText}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${clipUrl ? `
+                                        <div style="margin:8px 0;">
+                                            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">🎙️ Replay Your Voice Response:</div>
+                                            <audio controls src="${clipUrl}" style="width:100%;max-width:420px;height:36px;"></audio>
+                                        </div>
+                                    ` : ''}
                                     <div style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:6px;">
                                         <strong>Your Response:</strong> ${escapeHtml(qa.userAnswer)}
                                     </div>
@@ -2200,7 +2673,8 @@
                                         </div>
                                     ` : ''}
                                 </div>
-                            `).join('')}
+                                `;
+                            }).join('')}
                         </div>
 
                         <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -2233,6 +2707,11 @@
 
                         <div class="ah-success-banner" style="margin-bottom:18px;">
                             Aggregate Score: <strong>${sum.totalScore} / ${sum.maxScore} (${sum.overallPct}%)</strong> — Standing: <strong>${escapeHtml(sum.band)}</strong>
+                        </div>
+
+                        <div class="ah-report-visual-grid">
+                            ${this._buildRadarSvg(sum.avgCriteria)}
+                            ${this._buildTrendSvg(sum.rounds)}
                         </div>
 
                         <h3>Completed Rounds Breakdown</h3>
@@ -2288,6 +2767,11 @@
 
                         <div class="ah-success-banner" style="margin-bottom:18px;">
                             Cumulative Track Score: <strong>${sum.totalScore} / ${sum.maxScore} (${sum.overallPct}%)</strong>
+                        </div>
+
+                        <div class="ah-report-visual-grid">
+                            ${this._buildRadarSvg(sum.avgCriteria)}
+                            ${this._buildTrendSvg(sum.rounds)}
                         </div>
 
                         <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">

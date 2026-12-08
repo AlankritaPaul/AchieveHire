@@ -23,6 +23,10 @@
             this.lastSpeechPulse = 0;
             this.currentUtterance = null;
             this.speakToken = 0;
+            this.mediaRecorder = null;
+            this.recordedChunks = [];
+            this.lastAudioUrl = null;
+            this.answerStartTime = 0;
 
             if (this.synth) {
                 const loadVoices = () => {
@@ -276,12 +280,34 @@
                     this.analyser.fftSize = 64;
                     src.connect(this.analyser);
                 }
+                if (typeof window.MediaRecorder !== 'undefined' && this.isRecording) {
+                    try {
+                        this.recordedChunks = [];
+                        this.mediaRecorder = new MediaRecorder(this.micStream);
+                        this.mediaRecorder.ondataavailable = (ev) => {
+                            if (ev.data && ev.data.size > 0) this.recordedChunks.push(ev.data);
+                        };
+                        this.mediaRecorder.start(250);
+                    } catch (recErr) {
+                        this.mediaRecorder = null;
+                    }
+                }
             } catch (e) {
                 // Mic permission denied or unavailable; waveform still animates smoothly via recognition events
             }
         }
 
         _teardownAudioAnalyser() {
+            if (this.mediaRecorder) {
+                try {
+                    if (this.mediaRecorder.state !== 'inactive') {
+                        this.mediaRecorder.stop();
+                    }
+                } catch (e) {
+                    // ignore
+                }
+                this.mediaRecorder = null;
+            }
             if (this.micStream) {
                 try {
                     this.micStream.getTracks().forEach((t) => t.stop());
@@ -312,6 +338,9 @@
             this.isRecording = true;
             this.transcript = '';
             this.interimTranscript = '';
+            this.recordedChunks = [];
+            this.lastAudioUrl = null;
+            this.answerStartTime = Date.now();
             this.lastSpeechPulse = 0;
 
             this.startWaveAnimation('recording');
@@ -415,6 +444,91 @@
             this.transcript = '';
             this.interimTranscript = '';
             return finalText;
+        }
+
+        stopListeningAndGetData() {
+            const finalText = [this.transcript, this.interimTranscript].filter(Boolean).join(' ').trim();
+            const durationSeconds = this.answerStartTime
+                ? Math.max(1, Math.round((Date.now() - this.answerStartTime) / 1000))
+                : 0;
+
+            let audioUrl = null;
+            if (this.recordedChunks && this.recordedChunks.length > 0 && typeof Blob !== 'undefined') {
+                try {
+                    const mime = (this.mediaRecorder && this.mediaRecorder.mimeType) || 'audio/webm';
+                    const blob = new Blob(this.recordedChunks, { type: mime });
+                    if (blob.size > 0) {
+                        audioUrl = URL.createObjectURL(blob);
+                    }
+                } catch (e) {
+                    audioUrl = null;
+                }
+            }
+
+            this.stopListeningOnly();
+            this.transcript = '';
+            this.interimTranscript = '';
+            this.recordedChunks = [];
+            this.answerStartTime = 0;
+            return { transcript: finalText, durationSeconds, audioUrl };
+        }
+
+        analyzeDelivery(answerText, durationSeconds = 0, usedVoice = false) {
+            const clean = (answerText || '').trim();
+            const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+            const wordCount = words.length;
+            const secs = Math.max(0, Number(durationSeconds) || 0);
+            const wpm = (usedVoice && secs >= 3 && wordCount >= 3) ? Math.round((wordCount / secs) * 60) : 0;
+
+            let paceLabel = 'Typed Response';
+            if (usedVoice) {
+                if (wordCount === 0) paceLabel = 'No Audio Captured';
+                else if (secs < 10 || wordCount < 15) paceLabel = 'Very Brief';
+                else if (wpm > 175) paceLabel = 'Fast Pace — Slow Slightly';
+                else if (wpm >= 105 && wpm <= 165) paceLabel = 'Ideal Pace';
+                else paceLabel = 'Steady Pace';
+            }
+
+            const fillerPatterns = [
+                ['um', /\bum+\b/gi],
+                ['uh', /\buh+\b/gi],
+                ['like', /\blike\b/gi],
+                ['basically', /\bbasically\b/gi],
+                ['actually', /\bactually\b/gi],
+                ['literally', /\bliterally\b/gi],
+                ['you know', /\byou know\b/gi],
+                ['sort of', /\bsort of\b/gi],
+                ['kind of', /\bkind of\b/gi]
+            ];
+            let fillerCount = 0;
+            const detectedFillers = [];
+            fillerPatterns.forEach(([label, rx]) => {
+                const m = clean.match(rx);
+                if (m && m.length) {
+                    fillerCount += m.length;
+                    detectedFillers.push(`${label} (${m.length})`);
+                }
+            });
+
+            const starSignals = {
+                situation: /\b(when|during|while|project|at my|previously|last year|context|background|experience)\b/i.test(clean),
+                task: /\b(goal|task|responsible|needed to|challenge|problem|issue|requirement|assigned|target)\b/i.test(clean),
+                action: /\b(built|designed|implemented|created|led|optimized|debugged|tested|resolved|used|i did|we decided|refactored)\b/i.test(clean),
+                result: /\b(result|outcome|improved|reduced|increased|achieved|delivered|faster|saved|%|percent|learned|impact)\b/i.test(clean)
+            };
+            const starScore = Object.values(starSignals).filter(Boolean).length;
+
+            return {
+                wordCount,
+                durationSeconds: secs,
+                usedVoice: Boolean(usedVoice),
+                wpm,
+                paceLabel,
+                fillerCount,
+                detectedFillers: detectedFillers.slice(0, 3),
+                starSignals,
+                starScore
+            };
         }
 
         stopAll() {

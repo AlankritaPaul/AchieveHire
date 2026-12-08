@@ -195,9 +195,16 @@
             };
         }
 
-        submitAnswerAndAdvance(session, answerText) {
+        submitAnswerAndAdvance(session, answerInput) {
+            const payload = typeof answerInput === 'object' && answerInput !== null
+                ? answerInput
+                : { text: answerInput, durationSeconds: 0, usedVoice: false };
+            const answerText = payload.text || '';
             const currentQ = session.questions[session.currentIndex];
             const evalItem = scoreRapidAnswer(currentQ, answerText);
+            if (window.speechEngine && typeof window.speechEngine.analyzeDelivery === 'function') {
+                evalItem.delivery = window.speechEngine.analyzeDelivery(answerText, payload.durationSeconds, payload.usedVoice);
+            }
             session.evaluations.push(evalItem);
 
             const nextIdx = session.currentIndex + 1;
