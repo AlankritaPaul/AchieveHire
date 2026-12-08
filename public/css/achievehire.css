@@ -617,58 +617,45 @@ html, body {
     color: var(--text-secondary);
 }
 
-/* Continuous Cinema-Reel Horizontal Strip */
+/* Gentle Left-to-Right Marquee Strip (Calm, Readable, Zero Blur) */
 .ah-reel-wrapper {
     margin-top: 38px;
     background-color: var(--reel-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    padding: 12px 0;
+    padding: 15px 0;
     position: relative;
 }
-.ah-reel-wrapper::before,
-.ah-reel-wrapper::after {
-    content: "";
-    display: block;
-    height: 3px;
-    background-image: repeating-linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.28) 0px,
-        rgba(255, 255, 255, 0.28) 10px,
-        transparent 10px,
-        transparent 22px
-    );
-}
-.ah-reel-wrapper::before { margin-bottom: 10px; }
-.ah-reel-wrapper::after  { margin-top: 10px; }
 
 .ah-reel-track {
     display: flex;
     width: max-content;
-    animation: ahCinemaReel 28s linear infinite;
+    animation: ahCinemaReel 68s linear infinite;
+    will-change: transform;
 }
 .ah-reel-wrapper:hover .ah-reel-track {
     animation-play-state: paused;
 }
 .ah-reel-item {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.94rem;
     font-weight: 500;
+    letter-spacing: 0.01em;
     color: var(--reel-text);
-    padding: 0 32px;
+    padding: 0 38px;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 .ah-reel-sep {
     color: var(--accent);
     font-weight: 700;
 }
 @keyframes ahCinemaReel {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0%   { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
 }
 
 /* Monospace Three-Column Footer */
