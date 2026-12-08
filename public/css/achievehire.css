@@ -530,49 +530,64 @@ html, body {
     color: var(--text-primary);
 }
 
-/* Right Capabilities Column (Vibrate + Border Accent on Click) */
-@keyframes ahVibrate {
-    0%   { transform: translate3d(0, 0, 0); }
-    15%  { transform: translate3d(-7px, 0, 0); }
-    30%  { transform: translate3d(7px, 0, 0); }
-    45%  { transform: translate3d(-5px, 0, 0); }
-    60%  { transform: translate3d(5px, 0, 0); }
-    75%  { transform: translate3d(-3px, 0, 0); }
-    90%  { transform: translate3d(3px, 0, 0); }
-    100% { transform: translate3d(0, 0, 0); }
-}
-
-.ah-feature-card {
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 13px 15px;
-    margin-bottom: 10px;
+/* Right Capabilities Column (3D Black-Backed Pop-Up Cards) */
+.ah-feature-stack {
+    position: relative;
+    margin-bottom: 14px;
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    perspective: 720px;
     user-select: none;
     touch-action: manipulation;
-    will-change: transform;
     -webkit-tap-highlight-color: transparent;
 }
-.ah-feature-card:hover {
+.ah-feature-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background-color: #090C12;
+    border: 1px solid #090C12;
+    transform: translate3d(5px, 5px, 0);
+    transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    z-index: 0;
+    pointer-events: none;
+}
+[data-theme="dark"] .ah-feature-back {
+    background-color: #020306;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.ah-feature-card {
+    position: relative;
+    z-index: 1;
+    background-color: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.20s ease;
+    will-change: transform;
+}
+.ah-feature-stack:hover .ah-feature-back,
+.ah-feature-stack:active .ah-feature-back,
+.ah-feature-stack.touch-pop .ah-feature-back,
+.ah-feature-stack.selected .ah-feature-back {
+    transform: translate3d(6px, 7px, 0);
+}
+.ah-feature-stack:hover .ah-feature-card,
+.ah-feature-stack:active .ah-feature-card,
+.ah-feature-stack.touch-pop .ah-feature-card,
+.ah-feature-stack.selected .ah-feature-card {
+    transform: translate3d(-4px, -6px, 0) scale(1.015);
     border-color: var(--brand-navy);
-}
-[data-theme="dark"] .ah-feature-card:hover {
-    border-color: var(--accent);
-}
-.ah-feature-card.selected,
-.ah-feature-card.active {
-    border: 1.5px solid var(--brand-navy);
     border-left: 4px solid var(--brand-navy);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
 }
-[data-theme="dark"] .ah-feature-card.selected,
-[data-theme="dark"] .ah-feature-card.active {
-    border: 1.5px solid var(--accent);
+[data-theme="dark"] .ah-feature-stack:hover .ah-feature-card,
+[data-theme="dark"] .ah-feature-stack:active .ah-feature-card,
+[data-theme="dark"] .ah-feature-stack.touch-pop .ah-feature-card,
+[data-theme="dark"] .ah-feature-stack.selected .ah-feature-card {
+    border-color: var(--accent);
     border-left: 4px solid var(--accent);
-}
-.ah-feature-card.vibrating {
-    animation: ahVibrate 0.38s ease-in-out both;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
 }
 .ah-feature-title {
     font-family: 'Plus Jakarta Sans', sans-serif;

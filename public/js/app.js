@@ -1017,9 +1017,12 @@
                         ${features.map((f) => {
                             const isSelected = this.activeFeature === f.title;
                             return `
-                                <div class="ah-feature-card ${isSelected ? 'selected' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
-                                    <div class="ah-feature-title">${escapeHtml(f.title)}</div>
-                                    <div class="ah-feature-desc">${escapeHtml(f.desc)}</div>
+                                <div class="ah-feature-stack ${isSelected ? 'selected' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
+                                    <div class="ah-feature-back" aria-hidden="true"></div>
+                                    <div class="ah-feature-card">
+                                        <div class="ah-feature-title">${escapeHtml(f.title)}</div>
+                                        <div class="ah-feature-desc">${escapeHtml(f.desc)}</div>
+                                    </div>
                                 </div>
                             `;
                         }).join('')}
@@ -1089,45 +1092,25 @@
 
             this._startLadderAsideCanvas();
 
-            const cards = root.querySelectorAll('.ah-feature-card');
-            cards.forEach((card) => {
-                const activate = () => {
-                    this.activeFeature = card.getAttribute('data-feature');
-                    cards.forEach((c) => {
-                        c.classList.remove('selected');
-                        c.classList.remove('vibrating');
-                    });
-                    card.classList.add('selected');
-                    if (typeof card.animate === 'function') {
-                        if (card._ahVibAnim) {
-                            try { card._ahVibAnim.cancel(); } catch (e) { /* ignore */ }
-                        }
-                        card._ahVibAnim = card.animate(
-                            [
-                                { transform: 'translate3d(0, 0, 0)' },
-                                { transform: 'translate3d(-7px, 0, 0)' },
-                                { transform: 'translate3d(7px, 0, 0)' },
-                                { transform: 'translate3d(-5px, 0, 0)' },
-                                { transform: 'translate3d(5px, 0, 0)' },
-                                { transform: 'translate3d(-3px, 0, 0)' },
-                                { transform: 'translate3d(3px, 0, 0)' },
-                                { transform: 'translate3d(0, 0, 0)' }
-                            ],
-                            { duration: 380, easing: 'ease-in-out' }
-                        );
-                    } else {
-                        void card.offsetWidth;
-                        card.classList.add('vibrating');
-                    }
-                    if (navigator && typeof navigator.vibrate === 'function') {
-                        try { navigator.vibrate([45, 25, 45]); } catch (e) { /* ignore */ }
-                    }
+            const cards = root.querySelectorAll('.ah-feature-stack');
+            cards.forEach((stack) => {
+                const triggerPop = () => {
+                    this.activeFeature = stack.getAttribute('data-feature');
+                    cards.forEach((s) => s.classList.remove('selected', 'touch-pop'));
+                    stack.classList.add('selected', 'touch-pop');
+                    window.setTimeout(() => stack.classList.remove('touch-pop'), 260);
                 };
-                card.addEventListener('click', activate);
-                card.addEventListener('keydown', (e) => {
+                stack.addEventListener('pointerdown', () => {
+                    stack.classList.add('touch-pop');
+                });
+                stack.addEventListener('pointerleave', () => {
+                    stack.classList.remove('touch-pop');
+                });
+                stack.addEventListener('click', triggerPop);
+                stack.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        activate();
+                        triggerPop();
                     }
                 });
             });
