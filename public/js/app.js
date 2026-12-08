@@ -15,7 +15,7 @@
         },
         {
             q: 'Can I retake a completed Job-Related or Specialized round?',
-            a: 'To mirror real hiring progression, completed rounds remain locked with a ✓ Completed badge and your permanent 📊 View Your Performance report. You advance sequentially to the next unlocked round—or reset progress cleanly from Setup if you want a fresh full-track run.'
+            a: 'To mirror real hiring progression, completed rounds remain locked with a Completed badge and your permanent View Your Performance report. You advance sequentially to the next unlocked round—or reset progress cleanly from Setup if you want a fresh full-track run.'
         },
         {
             q: 'Does the interviewer voice work in Hindi and Hinglish too?',
@@ -23,7 +23,7 @@
         },
         {
             q: 'Will the microphone cut me off if I pause to think?',
-            a: 'No. AchieveHire automatically activates continuous listening after the interviewer finishes speaking and keeps listening while you pause or think. You stay in complete control and submit your response only when you click "⏹️ Stop Mic & Send Response" (or use Type Answer).'
+            a: 'No. AchieveHire automatically activates continuous listening after the interviewer finishes speaking and keeps listening while you pause or think. You stay in complete control and submit your response only when you click "Stop Mic & Send Response" (or use Type Answer).'
         },
         {
             q: 'What if I cancel an ongoing interview round midway?',
@@ -31,7 +31,7 @@
         },
         {
             q: 'Can I print or save my Performance Report as a PDF?',
-            a: 'Yes! Every Round Report, 6-Round Job Overall Report, 4-Round Specialized Overall Report, and Last-Minute Scorecard includes a 🖨️ Print / Save Report (PDF) button with clean official formatting and AchieveHire verification stamp.'
+            a: 'Yes! Every Round Report, 6-Round Job Overall Report, 4-Round Specialized Overall Report, and Last-Minute Scorecard includes a Print / Save Report (PDF) button with clean official formatting and AchieveHire verification stamp.'
         },
         {
             q: 'Does AchieveHire guarantee job offers or placement?',
@@ -212,18 +212,16 @@
             this.authTab = 'new'; // 'new' | 'existing' | 'transfer'
             this.libraryTab = 'role'; // 'role' | 'tech' | 'rapid'
             this.libraryLang = 'English';
+            this.activeFeature = 'Live Voice AI';
         }
 
         init() {
             this.applyTheme(window.state.getTheme());
             this.bindModals();
-            this.initBackdropAnimation();
             this.renderAll();
-
-            window.addEventListener('resize', () => this._resizeCanvas());
         }
 
-        // --- Theme & Animated Canvas Backdrop ---
+        // --- Theme & Framed Ladder Illustration ---
         applyTheme(theme) {
             const root = document.documentElement;
             if (theme === 'dark') {
@@ -231,386 +229,310 @@
             } else {
                 root.removeAttribute('data-theme');
             }
-            const summit = document.getElementById('ac-dark-summit-hero');
-            if (summit) {
-                summit.style.display = theme === 'dark' ? 'block' : 'none';
-            }
         }
 
         toggleTheme() {
             const next = window.state.toggleTheme();
             this.applyTheme(next);
-            this.initBackdropAnimation();
             this.renderTopBar();
+            if (this.currentPage === 'landing') {
+                this._startLadderCanvas();
+            }
         }
 
-        _resizeCanvas() {
-            const canvas = document.getElementById('ac-anim-canvas');
-            if (!canvas) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-
-        initBackdropAnimation() {
-            const canvas = document.getElementById('ac-anim-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
+        _stopLadderAnimation() {
             if (this.animFrameId) {
                 cancelAnimationFrame(this.animFrameId);
                 this.animFrameId = null;
             }
-            this._resizeCanvas();
+        }
 
-            const stars = Array.from({ length: 48 }, () => ({
-                x: Math.random(),
-                y: Math.random(),
-                r: 1 + Math.random() * 2.2,
-                vy: 0.00018 + Math.random() * 0.00032,
-                phase: Math.random() * Math.PI * 2
-            }));
-            const clouds = [
-                { x: 0.04, y: 0.08, s: 1.0, speed: 0.00010 },
-                { x: 0.35, y: 0.15, s: 1.3, speed: 0.00008 },
-                { x: 0.68, y: 0.06, s: 0.85, speed: 0.00012 },
-                { x: 0.08, y: 0.48, s: 1.1, speed: 0.00009 },
-                { x: 0.75, y: 0.38, s: 1.4, speed: 0.00007 },
-                { x: 0.42, y: 0.68, s: 0.8, speed: 0.00010 }
-            ];
+        _startLadderCanvas() {
+            this._stopLadderAnimation();
+            const canvas = document.getElementById('ah-ladder-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
 
-            function drawCloud(cx, cy, sc) {
-                ctx.fillStyle = 'rgba(220, 235, 252, 0.70)';
+            const stageLabelEl = document.getElementById('ah-ladder-stage');
+            const startTime = performance.now();
+
+            const drawCloud = (cx, cy, sc, color) => {
+                ctx.fillStyle = color;
                 ctx.beginPath();
-                const r = 24 * sc;
+                const r = 18 * sc;
                 ctx.arc(cx, cy, r, 0, Math.PI * 2);
                 ctx.arc(cx + r * 0.95, cy - r * 0.35, r * 1.15, 0, Math.PI * 2);
                 ctx.arc(cx + r * 1.85, cy, r * 0.85, 0, Math.PI * 2);
                 ctx.arc(cx + r * 0.95, cy + r * 0.22, r * 0.95, 0, Math.PI * 2);
                 ctx.fill();
-            }
+            };
 
-            const startTime = performance.now();
+            const clouds = [
+                { x: 0.14, y: 0.16, s: 1.0, speed: 0.00018 },
+                { x: 0.56, y: 0.12, s: 1.15, speed: 0.00014 },
+                { x: 0.72, y: 0.44, s: 0.9, speed: 0.00020 }
+            ];
+
             const renderFrame = (now) => {
+                if (!document.body.contains(canvas)) {
+                    this.animFrameId = null;
+                    return;
+                }
                 const elapsed = ((now || performance.now()) - startTime) / 1000;
-                const progress = (elapsed % 11.0) / 11.0;
+                const progress = (elapsed % 10.5) / 10.5;
                 const W = canvas.width;
                 const H = canvas.height;
+                const isDark = window.state.getTheme() === 'dark';
+
                 ctx.clearRect(0, 0, W, H);
 
-                if (window.state.getTheme() === 'dark') {
-                    stars.forEach((p) => {
-                        p.y -= p.vy;
-                        if (p.y < -0.02) p.y = 1.02;
-                        const alpha = 0.20 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * 1.8 + p.phase));
-                        ctx.beginPath();
-                        ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
-                        ctx.fillStyle = p.phase > 3.2
-                            ? `rgba(241, 245, 249, ${alpha.toFixed(3)})`
-                            : `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
-                        ctx.fill();
-                    });
+                // Framed architectural background
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                if (isDark) {
+                    grad.addColorStop(0, '#0D1117');
+                    grad.addColorStop(1, '#161B22');
                 } else {
-                    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-                    bgGrad.addColorStop(0, '#EBF4FD');
-                    bgGrad.addColorStop(0.45, '#F3F8FE');
-                    bgGrad.addColorStop(1, '#FAFCFF');
-                    ctx.fillStyle = bgGrad;
-                    ctx.fillRect(0, 0, W, H);
-
-                    const scale = W < 640
-                        ? Math.max(W / 920, 0.44)
-                        : Math.min(Math.max(W / 1280, 0.72), 1.20);
-
-                    clouds.forEach((c) => {
-                        c.x = (c.x + c.speed) % 1.25;
-                        const drawX = (c.x > 1.1 ? c.x - 1.2 : c.x) * W;
-                        drawCloud(drawX, c.y * H, c.s * scale);
-                    });
-
-                    // Realistic Rear-View Ladder Climbing Scene on Landing (desktop & mobile)
-                    if (this.currentPage === 'landing') {
-                        ctx.save();
-                        ctx.globalAlpha = W < 640 ? 0.34 : 1.0;
-                        const sceneLeft = W < 640 ? 12 : Math.max(28 * scale, W * 0.04);
-                        const ladderW = 42 * scale;
-                        const ladderGap = 58 * scale;
-                        const rungDist = 28 * scale;
-                        const railThick = 4.5 * scale;
-                        const rungThick = 3.5 * scale;
-                        const ladderColor = '#50282E';
-
-                        const leftLadderX = sceneLeft;
-                        const leftLadderBottom = H + 40;
-                        const leftLadderTop = H * 0.38;
-
-                        const rightLadderX = leftLadderX + ladderW + ladderGap;
-                        const rightLadderBottom = H * 0.42;
-                        const rightLadderTop = -40;
-
-                        // Left Ladder
-                        ctx.fillStyle = ladderColor;
-                        ctx.strokeStyle = ladderColor;
-                        ctx.lineWidth = railThick;
-                        ctx.beginPath();
-                        ctx.moveTo(leftLadderX, leftLadderBottom);
-                        ctx.lineTo(leftLadderX, leftLadderTop);
-                        ctx.moveTo(leftLadderX + ladderW, leftLadderBottom);
-                        ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
-                        ctx.stroke();
-
-                        ctx.lineWidth = rungThick;
-                        for (let y = leftLadderBottom; y >= leftLadderTop + 4; y -= rungDist) {
-                            ctx.beginPath();
-                            ctx.moveTo(leftLadderX, y);
-                            ctx.lineTo(leftLadderX + ladderW, y);
-                            ctx.stroke();
-                        }
-
-                        // Right Ladder
-                        ctx.lineWidth = railThick;
-                        ctx.beginPath();
-                        ctx.moveTo(rightLadderX, rightLadderBottom);
-                        ctx.lineTo(rightLadderX, rightLadderTop);
-                        ctx.moveTo(rightLadderX + ladderW, rightLadderBottom);
-                        ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
-                        ctx.stroke();
-
-                        ctx.lineWidth = rungThick;
-                        for (let y = rightLadderBottom; y >= rightLadderTop - 10; y -= rungDist) {
-                            ctx.beginPath();
-                            ctx.moveTo(rightLadderX, y);
-                            ctx.lineTo(rightLadderX + ladderW, y);
-                            ctx.stroke();
-                        }
-
-                        // Supportive Hand sliding in when climber reaches transfer height
-                        let handSlide = 0;
-                        if (progress >= 0.36 && progress < 0.46) {
-                            handSlide = (progress - 0.36) / 0.10;
-                        } else if (progress >= 0.46 && progress < 0.72) {
-                            handSlide = 1.0;
-                        } else if (progress >= 0.72 && progress < 0.82) {
-                            handSlide = 1.0 - (progress - 0.72) / 0.10;
-                        }
-
-                        if (handSlide > 0.01) {
-                            ctx.save();
-                            const handTargetX = rightLadderX - 22 * scale;
-                            const handTargetY = rightLadderBottom + 12 * scale;
-                            const handOffscreenX = handTargetX + 220 * scale;
-                            const currentHandX = handOffscreenX - handSlide * (handOffscreenX - handTargetX);
-                            ctx.globalAlpha = Math.min(1.0, handSlide * 1.5);
-
-                            const armEndX = currentHandX + 125 * scale;
-                            ctx.fillStyle = '#112240';
-                            ctx.beginPath();
-                            ctx.moveTo(armEndX, handTargetY - 22 * scale);
-                            ctx.lineTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
-                            ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
-                            ctx.lineTo(armEndX, handTargetY + 44 * scale);
-                            ctx.closePath();
-                            ctx.fill();
-
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.beginPath();
-                            ctx.moveTo(currentHandX + 90 * scale, handTargetY - 18 * scale);
-                            ctx.lineTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
-                            ctx.lineTo(currentHandX + 75 * scale, handTargetY + 36 * scale);
-                            ctx.lineTo(currentHandX + 85 * scale, handTargetY + 38 * scale);
-                            ctx.closePath();
-                            ctx.fill();
-
-                            ctx.fillStyle = '#F4BA94';
-                            ctx.beginPath();
-                            ctx.moveTo(currentHandX + 80 * scale, handTargetY - 16 * scale);
-                            ctx.bezierCurveTo(currentHandX + 58 * scale, handTargetY - 24 * scale, currentHandX + 38 * scale, handTargetY - 30 * scale, currentHandX + 26 * scale, handTargetY - 22 * scale);
-                            ctx.bezierCurveTo(currentHandX + 30 * scale, handTargetY - 12 * scale, currentHandX + 46 * scale, handTargetY - 8 * scale, currentHandX + 54 * scale, handTargetY - 4 * scale);
-                            ctx.bezierCurveTo(currentHandX + 26 * scale, handTargetY - 8 * scale, currentHandX + 4 * scale, handTargetY - 6 * scale, currentHandX - 16 * scale, handTargetY + 4 * scale);
-                            ctx.bezierCurveTo(currentHandX - 22 * scale, handTargetY + 12 * scale, currentHandX - 14 * scale, handTargetY + 22 * scale, currentHandX + 4 * scale, handTargetY + 24 * scale);
-                            ctx.bezierCurveTo(currentHandX + 34 * scale, handTargetY + 28 * scale, currentHandX + 64 * scale, handTargetY + 32 * scale, currentHandX + 75 * scale, handTargetY + 36 * scale);
-                            ctx.closePath();
-                            ctx.fill();
-
-                            ctx.strokeStyle = '#D89972';
-                            ctx.lineWidth = 1.6 * scale;
-                            ctx.beginPath();
-                            ctx.moveTo(currentHandX - 2 * scale, handTargetY + 12 * scale);
-                            ctx.lineTo(currentHandX + 32 * scale, handTargetY + 10 * scale);
-                            ctx.moveTo(currentHandX - 8 * scale, handTargetY + 19 * scale);
-                            ctx.lineTo(currentHandX + 28 * scale, handTargetY + 18 * scale);
-                            ctx.stroke();
-
-                            ctx.restore();
-                        }
-
-                        // Climber State Machine (Rear View)
-                        let climberCenterX = leftLadderX + ladderW * 0.5;
-                        let climberY = H * 0.90;
-                        let climbCycle = 0;
-                        let isTransferring = false;
-                        let charOpacity = 1.0;
-
-                        if (progress < 0.38) {
-                            const p = progress / 0.38;
-                            climberCenterX = leftLadderX + ladderW * 0.5;
-                            climberY = (H * 0.92) - p * (H * 0.92 - (leftLadderTop + 30 * scale));
-                            climbCycle = (progress * 14) % 1;
-                        } else if (progress < 0.48) {
-                            climberCenterX = leftLadderX + ladderW * 0.5;
-                            climberY = leftLadderTop + 30 * scale;
-                            climbCycle = 0;
-                        } else if (progress < 0.68) {
-                            const p = (progress - 0.48) / 0.20;
-                            const startX = leftLadderX + ladderW * 0.5;
-                            const targetX = rightLadderX + ladderW * 0.5;
-                            climberCenterX = startX + p * (targetX - startX);
-                            climberY = (leftLadderTop + 30 * scale) - Math.sin(p * Math.PI) * (10 * scale) - p * (16 * scale);
-                            isTransferring = true;
-                            climbCycle = p;
-                        } else if (progress < 0.92) {
-                            const p = (progress - 0.68) / 0.24;
-                            climberCenterX = rightLadderX + ladderW * 0.5;
-                            climberY = (rightLadderBottom + 4 * scale) - p * (rightLadderBottom + 4 * scale - (-35));
-                            climbCycle = ((progress - 0.68) * 14) % 1;
-                        } else {
-                            const p = (progress - 0.92) / 0.08;
-                            charOpacity = Math.max(0, 1 - p);
-                            climberCenterX = rightLadderX + ladderW * 0.5;
-                            climberY = -35 - p * 20;
-                        }
-
-                        ctx.save();
-                        ctx.globalAlpha = charOpacity;
-                        const pScale = 0.92 * scale;
-                        const stride = Math.sin(climbCycle * Math.PI * 2);
-                        const bodyX = climberCenterX;
-                        const bodyY = climberY;
-
-                        const legThickness = 7.0 * pScale;
-                        const hipY = bodyY + 18 * pScale;
-                        const leftHipX = bodyX - 7 * pScale;
-                        const rightHipX = bodyX + 7 * pScale;
-                        const leftLegLift = isTransferring ? 0.3 : stride;
-                        const rightLegLift = isTransferring ? -0.3 : -stride;
-
-                        const leftKneeX = leftHipX - (leftLegLift > 0 ? 12 * pScale : 3 * pScale);
-                        const leftKneeY = hipY + (leftLegLift > 0 ? 14 * pScale : 22 * pScale);
-                        const leftFootX = leftHipX - (leftLegLift > 0 ? 4 * pScale : 2 * pScale);
-                        const leftFootY = leftKneeY + (leftLegLift > 0 ? 14 * pScale : 20 * pScale);
-
-                        ctx.strokeStyle = '#142035';
-                        ctx.lineWidth = legThickness;
-                        ctx.lineCap = 'round';
-                        ctx.lineJoin = 'round';
-                        ctx.beginPath();
-                        ctx.moveTo(leftHipX, hipY);
-                        ctx.lineTo(leftKneeX, leftKneeY);
-                        ctx.lineTo(leftFootX, leftFootY);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#0A0E18';
-                        ctx.fillRect(leftFootX - 4 * pScale, leftFootY - 1, 9 * pScale, 6 * pScale);
-
-                        const rightKneeX = rightHipX + (rightLegLift > 0 ? 12 * pScale : 3 * pScale);
-                        const rightKneeY = hipY + (rightLegLift > 0 ? 14 * pScale : 22 * pScale);
-                        const rightFootX = rightHipX + (rightLegLift > 0 ? 4 * pScale : 2 * pScale);
-                        const rightFootY = rightKneeY + (rightLegLift > 0 ? 14 * pScale : 20 * pScale);
-
-                        ctx.beginPath();
-                        ctx.moveTo(rightHipX, hipY);
-                        ctx.lineTo(rightKneeX, rightKneeY);
-                        ctx.lineTo(rightFootX, rightFootY);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#0A0E18';
-                        ctx.fillRect(rightFootX - 4 * pScale, rightFootY - 1, 9 * pScale, 6 * pScale);
-
-                        const shoulderY = bodyY - 18 * pScale;
-                        const shoulderLeftX = bodyX - 16 * pScale;
-                        const shoulderRightX = bodyX + 16 * pScale;
-
-                        ctx.fillStyle = '#16243D';
-                        ctx.beginPath();
-                        ctx.moveTo(shoulderLeftX, shoulderY);
-                        ctx.lineTo(shoulderRightX, shoulderY);
-                        ctx.lineTo(bodyX + 14 * pScale, bodyY + 18 * pScale);
-                        ctx.lineTo(bodyX - 14 * pScale, bodyY + 18 * pScale);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        ctx.strokeStyle = '#0F1A2E';
-                        ctx.lineWidth = 1.4 * pScale;
-                        ctx.beginPath();
-                        ctx.moveTo(bodyX, shoulderY + 4 * pScale);
-                        ctx.lineTo(bodyX, bodyY + 18 * pScale);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.beginPath();
-                        ctx.moveTo(bodyX - 6 * pScale, shoulderY - 1);
-                        ctx.lineTo(bodyX + 6 * pScale, shoulderY - 1);
-                        ctx.lineTo(bodyX + 5 * pScale, shoulderY + 4 * pScale);
-                        ctx.lineTo(bodyX - 5 * pScale, shoulderY + 4 * pScale);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        const armThickness = 5.5 * pScale;
-                        const leftHandGripY = shoulderY - (stride > 0 ? 18 * pScale : 6 * pScale);
-                        const leftHandGripX = bodyX - 12 * pScale;
-                        const leftElbowX = bodyX - 20 * pScale;
-                        const leftElbowY = shoulderY + 2 * pScale;
-
-                        ctx.strokeStyle = '#16243D';
-                        ctx.lineWidth = armThickness;
-                        ctx.beginPath();
-                        ctx.moveTo(shoulderLeftX, shoulderY + 2 * pScale);
-                        ctx.lineTo(leftElbowX, leftElbowY);
-                        ctx.lineTo(leftHandGripX, leftHandGripY);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#F4BA94';
-                        ctx.beginPath();
-                        ctx.arc(leftHandGripX, leftHandGripY, 4.0 * pScale, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        const rightHandGripY = shoulderY - (stride < 0 ? 18 * pScale : 6 * pScale);
-                        const rightHandGripX = bodyX + (isTransferring ? 18 * pScale : 12 * pScale);
-                        const rightElbowX = bodyX + (isTransferring ? 24 * pScale : 20 * pScale);
-                        const rightElbowY = shoulderY + 2 * pScale;
-
-                        ctx.beginPath();
-                        ctx.moveTo(shoulderRightX, shoulderY + 2 * pScale);
-                        ctx.lineTo(rightElbowX, rightElbowY);
-                        ctx.lineTo(rightHandGripX, rightHandGripY);
-                        ctx.stroke();
-
-                        ctx.fillStyle = '#F4BA94';
-                        ctx.beginPath();
-                        ctx.arc(rightHandGripX, rightHandGripY, 4.0 * pScale, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        const headCenterY = shoulderY - 12 * pScale;
-                        ctx.fillStyle = '#E8B08A';
-                        ctx.fillRect(bodyX - 4 * pScale, shoulderY - 6 * pScale, 8 * pScale, 6 * pScale);
-
-                        ctx.beginPath();
-                        ctx.arc(bodyX, headCenterY, 8.5 * pScale, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#422F22';
-                        ctx.beginPath();
-                        ctx.arc(bodyX, headCenterY - 1.5 * pScale, 9.0 * pScale, Math.PI * 0.9, Math.PI * 2.1);
-                        ctx.bezierCurveTo(bodyX + 7 * pScale, headCenterY + 4 * pScale, bodyX - 7 * pScale, headCenterY + 4 * pScale, bodyX - 8.5 * pScale, headCenterY);
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.restore();
-                        ctx.restore();
-                    }
+                    grad.addColorStop(0, '#F8FAFC');
+                    grad.addColorStop(1, '#EEF2F6');
                 }
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle architectural grid lines
+                ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 41, 66, 0.045)';
+                ctx.lineWidth = 1;
+                for (let gx = 40; gx < W; gx += 40) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+                }
+                for (let gy = 40; gy < H; gy += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+                }
+
+                // Drifting clouds
+                const cloudColor = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(203, 213, 225, 0.48)';
+                clouds.forEach((c) => {
+                    c.x = (c.x + c.speed) % 1.25;
+                    const drawX = (c.x > 1.1 ? c.x - 1.25 : c.x) * W;
+                    drawCloud(drawX, c.y * H, c.s, cloudColor);
+                });
+
+                const scale = W / 460;
+                const ladderW = 46 * scale;
+                const rungDist = 26 * scale;
+                const railColor = isDark ? '#94A3B8' : '#334155';
+                const rungColor = isDark ? '#64748B' : '#475569';
+                const leftLadderX = 112 * scale;
+                const leftLadderBottom = H - 10;
+                const leftLadderTop = H * 0.42;
+
+                const rightLadderX = 228 * scale;
+                const rightLadderBottom = H * 0.56;
+                const rightLadderTop = 10;
+
+                // Left Ladder
+                ctx.strokeStyle = railColor;
+                ctx.lineWidth = 5 * scale;
+                ctx.beginPath();
+                ctx.moveTo(leftLadderX, leftLadderBottom); ctx.lineTo(leftLadderX, leftLadderTop);
+                ctx.moveTo(leftLadderX + ladderW, leftLadderBottom); ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
+                ctx.stroke();
+
+                ctx.strokeStyle = rungColor;
+                ctx.lineWidth = 3.5 * scale;
+                for (let y = leftLadderBottom - 10; y >= leftLadderTop + 8; y -= rungDist) {
+                    ctx.beginPath(); ctx.moveTo(leftLadderX, y); ctx.lineTo(leftLadderX + ladderW, y); ctx.stroke();
+                }
+
+                // Right Ladder
+                ctx.strokeStyle = railColor;
+                ctx.lineWidth = 5 * scale;
+                ctx.beginPath();
+                ctx.moveTo(rightLadderX, rightLadderBottom); ctx.lineTo(rightLadderX, rightLadderTop);
+                ctx.moveTo(rightLadderX + ladderW, rightLadderBottom); ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
+                ctx.stroke();
+
+                ctx.strokeStyle = rungColor;
+                ctx.lineWidth = 3.5 * scale;
+                for (let y = rightLadderBottom - 6; y >= rightLadderTop + 8; y -= rungDist) {
+                    ctx.beginPath(); ctx.moveTo(rightLadderX, y); ctx.lineTo(rightLadderX + ladderW, y); ctx.stroke();
+                }
+
+                // Supportive Helping Hand entering from right
+                let handSlide = 0;
+                if (progress >= 0.34 && progress < 0.46) {
+                    handSlide = (progress - 0.34) / 0.12;
+                } else if (progress >= 0.46 && progress < 0.72) {
+                    handSlide = 1.0;
+                } else if (progress >= 0.72 && progress < 0.84) {
+                    handSlide = 1.0 - (progress - 0.72) / 0.12;
+                }
+
+                if (handSlide > 0.01) {
+                    ctx.save();
+                    const handTargetX = rightLadderX - 18 * scale;
+                    const handTargetY = rightLadderBottom + 10 * scale;
+                    const offX = W + 60;
+                    const curX = offX - handSlide * (offX - handTargetX);
+                    ctx.globalAlpha = Math.min(1.0, handSlide * 1.4);
+
+                    // Navy Sleeve
+                    ctx.fillStyle = isDark ? '#1E3A8A' : '#0F2942';
+                    ctx.beginPath();
+                    ctx.moveTo(curX + 190 * scale, handTargetY - 22 * scale);
+                    ctx.lineTo(curX + 86 * scale, handTargetY - 18 * scale);
+                    ctx.lineTo(curX + 82 * scale, handTargetY + 34 * scale);
+                    ctx.lineTo(curX + 190 * scale, handTargetY + 40 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // White shirt cuff
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.moveTo(curX + 86 * scale, handTargetY - 18 * scale);
+                    ctx.lineTo(curX + 76 * scale, handTargetY - 16 * scale);
+                    ctx.lineTo(curX + 72 * scale, handTargetY + 32 * scale);
+                    ctx.lineTo(curX + 82 * scale, handTargetY + 34 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Hand palm & supportive thumb
+                    ctx.fillStyle = '#F4BA94';
+                    ctx.beginPath();
+                    ctx.moveTo(curX + 76 * scale, handTargetY - 16 * scale);
+                    ctx.bezierCurveTo(curX + 54 * scale, handTargetY - 24 * scale, curX + 34 * scale, handTargetY - 28 * scale, curX + 24 * scale, handTargetY - 20 * scale);
+                    ctx.bezierCurveTo(curX + 28 * scale, handTargetY - 10 * scale, curX + 42 * scale, handTargetY - 6 * scale, curX + 50 * scale, handTargetY - 2 * scale);
+                    ctx.bezierCurveTo(curX + 22 * scale, handTargetY - 6 * scale, curX + 2 * scale, handTargetY - 4 * scale, curX - 16 * scale, handTargetY + 6 * scale);
+                    ctx.bezierCurveTo(curX - 20 * scale, handTargetY + 14 * scale, curX - 12 * scale, handTargetY + 22 * scale, curX + 6 * scale, handTargetY + 24 * scale);
+                    ctx.bezierCurveTo(curX + 36 * scale, handTargetY + 26 * scale, curX + 62 * scale, handTargetY + 30 * scale, curX + 72 * scale, handTargetY + 32 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Candidate State Machine
+                let climberX = leftLadderX + ladderW * 0.5;
+                let climberY = H * 0.86;
+                let climbCycle = 0;
+                let isTransferring = false;
+                let charOpacity = 1.0;
+                let stageText = 'STAGE: ASCEND';
+
+                if (progress < 0.36) {
+                    const p = progress / 0.36;
+                    climberX = leftLadderX + ladderW * 0.5;
+                    climberY = (H * 0.88) - p * ((H * 0.88) - (leftLadderTop + 34 * scale));
+                    climbCycle = (progress * 14) % 1;
+                    stageText = 'STAGE: ASCEND';
+                } else if (progress < 0.48) {
+                    climberX = leftLadderX + ladderW * 0.5;
+                    climberY = leftLadderTop + 34 * scale;
+                    climbCycle = 0;
+                    stageText = 'STAGE: STEADY';
+                } else if (progress < 0.68) {
+                    const p = (progress - 0.48) / 0.20;
+                    const sx = leftLadderX + ladderW * 0.5;
+                    const tx = rightLadderX + ladderW * 0.5;
+                    climberX = sx + p * (tx - sx);
+                    climberY = (leftLadderTop + 34 * scale) - Math.sin(p * Math.PI) * 10 * scale - p * 16 * scale;
+                    isTransferring = true;
+                    climbCycle = p;
+                    stageText = 'STAGE: HANDOFF';
+                } else if (progress < 0.92) {
+                    const p = (progress - 0.68) / 0.24;
+                    climberX = rightLadderX + ladderW * 0.5;
+                    climberY = (rightLadderBottom - 8 * scale) - p * ((rightLadderBottom - 8 * scale) - 24 * scale);
+                    climbCycle = ((progress - 0.68) * 14) % 1;
+                    stageText = 'STAGE: OPPORTUNITY';
+                } else {
+                    const p = (progress - 0.92) / 0.08;
+                    charOpacity = Math.max(0, 1 - p);
+                    climberX = rightLadderX + ladderW * 0.5;
+                    climberY = 24 * scale - p * 28 * scale;
+                    stageText = 'STAGE: OPPORTUNITY';
+                }
+
+                if (stageLabelEl && stageLabelEl.textContent !== stageText) {
+                    stageLabelEl.textContent = stageText;
+                }
+
+                // Draw Rear-View Business Candidate
+                ctx.save();
+                ctx.globalAlpha = charOpacity;
+                const ps = 0.86 * scale;
+                const stride = Math.sin(climbCycle * Math.PI * 2);
+                const suitColor = isDark ? '#1E3A5F' : '#0F2942';
+                const legColor = isDark ? '#172E4D' : '#0B1F33';
+
+                const hipY = climberY + 18 * ps;
+                const lHipX = climberX - 7 * ps;
+                const rHipX = climberX + 7 * ps;
+                const lLift = isTransferring ? 0.3 : stride;
+                const rLift = isTransferring ? -0.3 : -stride;
+
+                ctx.strokeStyle = legColor;
+                ctx.lineWidth = 6.5 * ps;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                const lKneeX = lHipX - (lLift > 0 ? 11 * ps : 3 * ps);
+                const lKneeY = hipY + (lLift > 0 ? 13 * ps : 20 * ps);
+                const lFootX = lHipX - (lLift > 0 ? 4 * ps : 2 * ps);
+                const lFootY = lKneeY + (lLift > 0 ? 13 * ps : 19 * ps);
+                ctx.beginPath(); ctx.moveTo(lHipX, hipY); ctx.lineTo(lKneeX, lKneeY); ctx.lineTo(lFootX, lFootY); ctx.stroke();
+
+                const rKneeX = rHipX + (rLift > 0 ? 11 * ps : 3 * ps);
+                const rKneeY = hipY + (rLift > 0 ? 13 * ps : 20 * ps);
+                const rFootX = rHipX + (rLift > 0 ? 4 * ps : 2 * ps);
+                const rFootY = rKneeY + (rLift > 0 ? 13 * ps : 19 * ps);
+                ctx.beginPath(); ctx.moveTo(rHipX, hipY); ctx.lineTo(rKneeX, rKneeY); ctx.lineTo(rFootX, rFootY); ctx.stroke();
+
+                ctx.fillStyle = '#090D16';
+                ctx.fillRect(lFootX - 4 * ps, lFootY - 1, 8 * ps, 5 * ps);
+                ctx.fillRect(rFootX - 4 * ps, rFootY - 1, 8 * ps, 5 * ps);
+
+                // Torso Suit
+                const shoulderY = climberY - 17 * ps;
+                const sLX = climberX - 15 * ps;
+                const sRX = climberX + 15 * ps;
+                ctx.fillStyle = suitColor;
+                ctx.beginPath();
+                ctx.moveTo(sLX, shoulderY);
+                ctx.lineTo(sRX, shoulderY);
+                ctx.lineTo(climberX + 13 * ps, climberY + 18 * ps);
+                ctx.lineTo(climberX - 13 * ps, climberY + 18 * ps);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(climberX - 5 * ps, shoulderY - 1, 10 * ps, 4 * ps);
+
+                // Arms gripping rungs
+                const lHandY = shoulderY - (stride > 0 ? 17 * ps : 6 * ps);
+                const lHandX = climberX - 11 * ps;
+                ctx.strokeStyle = suitColor;
+                ctx.lineWidth = 5.2 * ps;
+                ctx.beginPath(); ctx.moveTo(sLX, shoulderY + 2 * ps); ctx.lineTo(climberX - 18 * ps, shoulderY + 2 * ps); ctx.lineTo(lHandX, lHandY); ctx.stroke();
+
+                const rHandY = shoulderY - (stride < 0 ? 17 * ps : 6 * ps);
+                const rHandX = climberX + (isTransferring ? 17 * ps : 11 * ps);
+                ctx.beginPath(); ctx.moveTo(sRX, shoulderY + 2 * ps); ctx.lineTo(climberX + 18 * ps, shoulderY + 2 * ps); ctx.lineTo(rHandX, rHandY); ctx.stroke();
+
+                ctx.fillStyle = '#F4BA94';
+                ctx.beginPath(); ctx.arc(lHandX, lHandY, 3.8 * ps, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(rHandX, rHandY, 3.8 * ps, 0, Math.PI * 2); ctx.fill();
+
+                // Head & Hair (rear view)
+                const headY = shoulderY - 11 * ps;
+                ctx.fillStyle = '#E8B08A';
+                ctx.fillRect(climberX - 3.5 * ps, shoulderY - 6 * ps, 7 * ps, 6 * ps);
+                ctx.beginPath(); ctx.arc(climberX, headY, 8 * ps, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#3B2B1F';
+                ctx.beginPath(); ctx.arc(climberX, headY - 1.5 * ps, 8.5 * ps, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+                ctx.restore();
 
                 this.animFrameId = requestAnimationFrame(renderFrame);
             };
+
             this.animFrameId = requestAnimationFrame(renderFrame);
         }
 
@@ -618,10 +540,11 @@
         navigateTo(page, options = {}) {
             const { push = true, replace = false } = options;
 
-            // Clean up any running speech / mic / timer before changing pages
+            // Clean up any running speech / mic / timer / animation before changing pages
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
+            this._stopLadderAnimation();
 
             this.drawerOpen = false;
             this.manualInputOpen = false;
@@ -642,6 +565,7 @@
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
+            this._stopLadderAnimation();
             this.manualInputOpen = false;
 
             const hierarchicalParent = ONE_STEP_PARENT[this.currentPage];
@@ -791,29 +715,24 @@
 
             topBar.innerHTML = `
                 <div class="ac-top-left">
-                    <button id="btn-open-drawer" class="ac-hamburger-btn" title="Open navigation menu" aria-label="Open menu">
-                        <span class="ac-hamburger-lines"><span></span><span></span><span></span></span>
-                    </button>
-                    ${isSub ? `<button id="btn-top-back" class="ac-back-btn">← Back</button>` : ''}
+                    <button id="btn-open-drawer" class="ah-btn" title="Open navigation menu" aria-label="Open menu">Menu</button>
+                    ${isSub ? `<button id="btn-top-back" class="ah-btn">← Back</button>` : ''}
                     ${crumb ? `<span class="ac-breadcrumb">${escapeHtml(crumb)}</span>` : ''}
+                </div>
+                <div class="ac-top-center">
+                    <div class="ah-brand-mark" id="btn-top-brand">Achieve<span>Hire</span></div>
                 </div>
                 <div class="ac-top-right">
                     ${uid
-                        ? `<button id="btn-top-uid" class="ac-verified-pill-btn" title="View your Profile (${escapeHtml(uid)})">
-                               <img src="/assets/user_verified_symbol.png" alt="Verified" style="width:16px;height:16px;border-radius:4px;">
-                               <span>${escapeHtml(uid)}</span>
-                           </button>`
-                        : `<button id="btn-top-signin" class="ac-signin-img-btn" title="Sign in or Generate Unique User ID">
-                               <img src="/assets/signin_symbol.png" alt="Sign In">
-                           </button>`
+                        ? `<button id="btn-top-uid" class="ah-verified-pill" title="View your Profile (${escapeHtml(uid)})">ID: ${escapeHtml(uid)}</button>`
+                        : `<button id="btn-top-signin" class="ah-btn primary" title="Sign in or Generate Unique User ID">Sign In</button>`
                     }
-                    <button id="btn-top-theme" class="ac-theme-btn" title="Switch to ${isDark ? 'Light' : 'Dark'} Mode" aria-label="Toggle theme">
-                        <img src="/assets/theme_icon.svg" alt="Theme" style="width:20px;height:20px;${isDark ? 'filter:invert(0.92);' : ''}">
-                    </button>
+                    <button id="btn-top-theme" class="ah-btn" title="Switch to ${isDark ? 'Light' : 'Dark'} Mode" aria-label="Toggle theme">${isDark ? 'Light' : 'Dark'}</button>
                 </div>
             `;
 
             document.getElementById('btn-open-drawer').onclick = () => this.toggleDrawer(true);
+            document.getElementById('btn-top-brand').onclick = () => this.navigateTo('landing');
             const backBtn = document.getElementById('btn-top-back');
             if (backBtn) backBtn.onclick = () => this.goOneStepBack();
 
@@ -840,30 +759,28 @@
             const user = window.state.getUser();
             const uid = user ? user.userId : null;
             const fullName = (user && user.profile && user.profile.fullName) || '';
-            const avatarSrc = user && user.profile && user.profile.photoDataUrl ? user.profile.photoDataUrl : '/assets/user_verified_symbol.png';
+            const avatarSrc = user && user.profile && user.profile.photoDataUrl ? user.profile.photoDataUrl : '/assets/logo.png?v=9';
 
             drawer.innerHTML = `
                 <div class="ac-drawer-close-row">
-                    <button id="btn-close-drawer" class="ac-drawer-close-btn" title="Close menu">&gt;</button>
-                </div>
-                <div class="ac-drawer-brand" id="drawer-brand-link" style="cursor:pointer;">
-                    <img src="/assets/logo.png?v=9" alt="AchieveHire Logo">
-                    <div class="ac-drawer-brand-text">
+                    <div class="ac-drawer-brand" id="drawer-brand-link">
+                        <img src="/assets/logo.png?v=9" alt="AchieveHire Logo">
                         <span>AchieveHire</span>
                     </div>
+                    <button id="btn-close-drawer" class="ac-drawer-close-btn" title="Close menu">Close</button>
                 </div>
 
                 <button id="btn-toggle-modules" class="ac-nav-cat-btn">
-                    <span>🎙️ Interview Modules</span>
+                    <span>Interview Modules</span>
                     <span>${this.modulesExpanded ? '▾' : '▸'}</span>
                 </button>
                 <div id="drawer-modules-list" style="display:${this.modulesExpanded ? 'block' : 'none'};margin-bottom:10px;">
-                    <button class="ac-nav-sub-btn" data-go="jr_overview">💼 Job Related Interview (Rounds 1-6)</button>
-                    <button class="ac-nav-sub-btn" data-go="spec_overview">🎯 Specialized Technical Interview</button>
-                    <button class="ac-nav-sub-btn" data-go="lm_overview">⚡ Last-Minute Intensive Rehearsal</button>
+                    <button class="ac-nav-sub-btn" data-go="jr_overview">Job Related Interview (Rounds 1–6)</button>
+                    <button class="ac-nav-sub-btn" data-go="spec_overview">Specialized Technical Interview</button>
+                    <button class="ac-nav-sub-btn" data-go="lm_overview">Last-Minute Intensive Rehearsal</button>
                 </div>
 
-                <button class="ac-nav-item-btn" data-go="library">📚 Practice Question Library</button>
+                <button class="ac-nav-item-btn" data-go="library">Practice Question Library</button>
 
                 ${uid ? `
                     <div class="ac-nav-profile-card">
@@ -873,18 +790,18 @@
                             <div class="ac-nav-profile-id">ID: ${escapeHtml(uid)}</div>
                         </div>
                     </div>
-                    <button class="ac-nav-item-btn" data-go="profile">👤 View Complete Profile</button>
+                    <button class="ac-nav-item-btn" data-go="profile">View Complete Profile</button>
                 ` : `
-                    <button class="ac-nav-item-btn" data-go="signin" style="margin-top:8px;">✨ Generate Unique User ID</button>
+                    <button class="ac-nav-item-btn" data-go="signin" style="margin-top:8px;">Generate Unique User ID</button>
                 `}
 
                 <div class="ac-nav-section-title">Platform Policies</div>
-                <button class="ac-nav-item-btn" data-go="faq">❓ FAQ</button>
-                <button class="ac-nav-item-btn" data-go="privacy">🔒 Privacy Policy</button>
-                <button class="ac-nav-item-btn" data-go="terms">📜 Terms &amp; Conditions</button>
+                <button class="ac-nav-item-btn" data-go="faq">FAQ</button>
+                <button class="ac-nav-item-btn" data-go="privacy">Privacy Policy</button>
+                <button class="ac-nav-item-btn" data-go="terms">Terms &amp; Conditions</button>
 
                 <div class="ac-nav-section-title">Account</div>
-                <button class="ac-nav-item-btn" data-go="settings">⚙️ Settings</button>
+                <button class="ac-nav-item-btn" data-go="settings">Settings</button>
             `;
 
             document.getElementById('btn-close-drawer').onclick = () => this.toggleDrawer(false);
@@ -941,83 +858,108 @@
         // LANDING PAGE
         // =========================================================================
         _renderLanding(root) {
+            const features = [
+                {
+                    title: 'Live Voice AI',
+                    desc: 'Two-way browser voice sessions with adjustable interviewer pacing and user-controlled mic turn submission.'
+                },
+                {
+                    title: '6 Progressive Rounds',
+                    desc: 'Realistic role progression from screening through architecture and leadership fit.'
+                },
+                {
+                    title: '17+ Specialized Tracks',
+                    desc: 'Dedicated interview panels across Engineering, Data, Cloud, Product, and Core domains.'
+                },
+                {
+                    title: '30-Min Sprint Prep',
+                    desc: 'Rapid high-frequency rehearsal calibrated to urgent upcoming interview deadlines.'
+                },
+                {
+                    title: '9-Criteria Deep Audit',
+                    desc: 'Evaluations scored across Technical Depth, System Thinking, Communication, and Clarity.'
+                },
+                {
+                    title: 'Practice Question Library',
+                    desc: 'Structured reference prompts and answering frameworks accessible from your menu.'
+                }
+            ];
+
             root.innerHTML = `
-                <section class="ac-hero-wrap">
-                    <div class="ac-welcome-banner">
-                        <h2 class="ac-welcome-title">
-                            Welcome 😊 to <span class="ac-welcome-achieve">Achieve</span><span class="ac-welcome-hire">Hire</span>
-                        </h2>
-                        <div class="ac-welcome-subtitle">Every dream deserves preparation</div>
+                <section class="ah-split-grid">
+                    <!-- Left Column: Framed Architectural Ladder + Supportive Hand Illustration -->
+                    <div class="ah-ladder-frame">
+                        <canvas id="ah-ladder-canvas" width="460" height="390"></canvas>
+                        <div class="ah-ladder-caption">
+                            <span>Every step represents structured effort; the bridge represents guided readiness.</span>
+                            <span id="ah-ladder-stage" class="ah-ladder-stage">STAGE: ASCEND</span>
+                        </div>
                     </div>
 
-                    <div class="ac-right-features-rail">
-                        <div class="ac-feature-oval-pill">
-                            <span class="ac-feature-oval-icon">🎙️</span>
-                            <span class="ac-feature-oval-text">Live Voice Panel Interviews</span>
+                    <!-- Center Column: Realistic Corporate Hero Editorial -->
+                    <div>
+                        <div class="ah-welcome-kicker">Interview Readiness System</div>
+                        <div class="ah-sub-quote">Every dream deserves preparation.</div>
+                        <h1 class="ah-main-title">
+                            Welcome to Achieve<span class="accent">Hire</span>
+                        </h1>
+                        <div class="ah-tagline-badge">Achieve with Preparation</div>
+                        <p class="ah-overview-text">
+                            AchieveHire conducts realistic, panel-grade voice interviews calibrated to your exact target
+                            role, specialization, and seniority. Each session provides structured feedback, pacing
+                            diagnostics, and multi-round readiness progression in a clean workplace environment.
+                        </p>
+
+                        <div class="ah-principle-box">
+                            <div class="ah-principle-label">Core Principle</div>
+                            <p class="ah-principle-text">
+                                AchieveHire provides realistic voice interview practice, honest structured feedback,
+                                and role-specific preparation while leaving you in complete control of your profile
+                                and progress.
+                            </p>
                         </div>
-                        <div class="ac-feature-oval-pill">
-                            <span class="ac-feature-oval-icon">🔄</span>
-                            <span class="ac-feature-oval-text">6 Progressive Role Rounds</span>
+
+                        <div class="ah-note-box">
+                            <strong>Important Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
                         </div>
-                        <div class="ac-feature-oval-pill">
-                            <span class="ac-feature-oval-icon">🎯</span>
-                            <span class="ac-feature-oval-text">17+ Specialized Tech Tracks</span>
-                        </div>
-                        <div class="ac-feature-oval-pill">
-                            <span class="ac-feature-oval-icon">⚡</span>
-                            <span class="ac-feature-oval-text">30-Min Last-Minute Rehearsal</span>
-                        </div>
-                        <div class="ac-feature-oval-pill">
-                            <span class="ac-feature-oval-icon">📊</span>
-                            <span class="ac-feature-oval-text">9-Criteria Deep Diagnostics</span>
-                        </div>
+                    </div>
+
+                    <!-- Right Column: Platform Capabilities (Highlight-on-click without forced navigation) -->
+                    <div>
+                        <div class="ah-welcome-kicker" style="margin-bottom:10px;">Platform Capabilities</div>
+                        ${features.map((f) => {
+                            const isActive = this.activeFeature === f.title;
+                            return `
+                                <div class="ah-feature-card ${isActive ? 'active' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
+                                    <div class="ah-feature-title">${escapeHtml(f.title)}</div>
+                                    <div class="ah-feature-desc">${escapeHtml(f.desc)}</div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 </section>
 
-                <section class="ac-principle-wrap">
-                    <div class="ac-divider"></div>
-                    <h2 class="ac-principle-title">💡 Core Principle</h2>
-                    <div class="ac-principle-sub">Personalized preparation, honest feedback, real readiness.</div>
-                    <div class="ac-principle-block">
-                        AchieveHire gives every candidate personalized voice interview practice, clear feedback, and skill-building tailored to your goals. You stay in complete control of your profile and preparation.
-                    </div>
-                    <div class="ac-clarification-box">
-                        📌 <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
-                    </div>
-                </section>
-
-                <footer class="ac-footer-container">
-                    <div class="ac-footer-inner">
-                        <div class="ac-footer-left">
-                            <div class="ac-footer-readiness">Where Preparation Meets Opportunity.</div>
-                            <div class="ac-footer-rights">© 2026 AchieveHire · Career Preparation Platform</div>
-                        </div>
-                        <div class="ac-footer-center">
-                            <div class="ac-footer-brand">AchieveHire</div>
-                            <div class="ac-footer-tagline">Achieve with Preparation</div>
-                        </div>
-                        <div class="ac-footer-right">
-                            <div class="ac-footer-creator">Crafted with dedication by</div>
-                            <div class="ac-footer-creator-name">ALANKRITA PAL 💛</div>
-                        </div>
-                    </div>
+                <footer class="ah-footer">
+                    <div>ACHIEVEHIRE · VOICE INTERVIEW PLATFORM</div>
+                    <div class="ah-footer-center">ALANKRITA PAL</div>
+                    <div class="ah-footer-right">PREPARATION MEETS OPPORTUNITY</div>
                 </footer>
             `;
 
-            root.querySelectorAll('[data-nav]').forEach((el) => {
-                el.onclick = () => this.navigateTo(el.getAttribute('data-nav'));
-            });
+            this._startLadderCanvas();
 
-            const pills = root.querySelectorAll('.ac-feature-oval-pill');
-            pills.forEach((pill) => {
-                pill.addEventListener('click', () => {
-                    pills.forEach((p) => p.classList.remove('pill-highlighted'));
-                    pill.classList.add('pill-highlighted');
-                    pill.classList.remove('pill-vibrating');
-                    void pill.offsetWidth;
-                    pill.classList.add('pill-vibrating');
-                    if (navigator && typeof navigator.vibrate === 'function') {
-                        try { navigator.vibrate(20); } catch (e) { /* ignore */ }
+            const cards = root.querySelectorAll('.ah-feature-card');
+            cards.forEach((card) => {
+                const activate = () => {
+                    this.activeFeature = card.getAttribute('data-feature');
+                    cards.forEach((c) => c.classList.remove('active'));
+                    card.classList.add('active');
+                };
+                card.addEventListener('click', activate);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        activate();
                     }
                 });
             });
@@ -1043,19 +985,19 @@
 
                         ${activeUser ? `
                             <div class="ah-success-banner" style="margin-bottom:18px;">
-                                ✅ Currently signed in as <strong>${escapeHtml(activeUser.profile.fullName)}</strong>
+                                Currently signed in as <strong>${escapeHtml(activeUser.profile.fullName)}</strong>
                                 (<code style="font-weight:800;">${escapeHtml(activeUser.userId)}</code>).
                                 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
-                                    <button id="btn-go-profile-now" class="ah-btn primary">👤 Open Complete Profile</button>
-                                    <button id="btn-go-jr-now" class="ah-btn">💼 Go to Interviews</button>
+                                    <button id="btn-go-profile-now" class="ah-btn primary">Open Complete Profile</button>
+                                    <button id="btn-go-jr-now" class="ah-btn">Go to Interviews</button>
                                 </div>
                             </div>
                         ` : ''}
 
                         <div class="ah-tabs">
-                            <button id="tab-auth-new" class="ah-tab-btn ${this.authTab === 'new' ? 'active' : ''}">✨ Generate Unique User ID</button>
-                            <button id="tab-auth-old" class="ah-tab-btn ${this.authTab === 'existing' ? 'active' : ''}">🔑 Sign In with Existing User ID</button>
-                            <button id="tab-auth-transfer" class="ah-tab-btn ${this.authTab === 'transfer' ? 'active' : ''}">📲 Restore Sync / Backup</button>
+                            <button id="tab-auth-new" class="ah-tab-btn ${this.authTab === 'new' ? 'active' : ''}">Generate Unique User ID</button>
+                            <button id="tab-auth-old" class="ah-tab-btn ${this.authTab === 'existing' ? 'active' : ''}">Sign In with Existing User ID</button>
+                            <button id="tab-auth-transfer" class="ah-tab-btn ${this.authTab === 'transfer' ? 'active' : ''}">Restore Sync / Backup</button>
                         </div>
 
                         <div id="auth-feedback" style="margin-bottom:14px;"></div>
@@ -1074,7 +1016,7 @@
                                     <label class="ah-label" for="inp-new-role">Target Role (Optional)</label>
                                     <input id="inp-new-role" class="ah-input" placeholder="e.g., Software Engineer">
                                 </div>
-                                <button id="btn-create-id" class="ah-btn primary full">✨ Generate My Unique User ID &amp; Enter</button>
+                                <button id="btn-create-id" class="ah-btn primary full">Generate My Unique User ID &amp; Enter</button>
                             </div>
                         ` : this.authTab === 'existing' ? `
                             <div style="display:flex;flex-direction:column;gap:14px;">
@@ -1082,7 +1024,7 @@
                                     <label class="ah-label" for="inp-old-uid">Enter Your Unique User ID</label>
                                     <input id="inp-old-uid" class="ah-input" placeholder="e.g., ALAN4821" style="text-transform:uppercase;font-weight:700;letter-spacing:0.06em;">
                                 </div>
-                                <button id="btn-login-id" class="ah-btn primary full">🔓 Restore My Progress</button>
+                                <button id="btn-login-id" class="ah-btn primary full">Restore My Progress</button>
                             </div>
                         ` : `
                             <div style="display:flex;flex-direction:column;gap:14px;">
@@ -1094,7 +1036,7 @@
                                     <label class="ah-label" for="inp-sync-file">Or upload your downloaded <code>.json</code> backup file</label>
                                     <input id="inp-sync-file" type="file" accept=".json,application/json" class="ah-input">
                                 </div>
-                                <button id="btn-import-sync" class="ah-btn primary full">📲 Restore Account &amp; Progress Here</button>
+                                <button id="btn-import-sync" class="ah-btn primary full">Restore Account &amp; Progress Here</button>
                             </div>
                         `}
                     </div>
@@ -1141,7 +1083,7 @@
                     this.pendingPostAuthPage = null;
                     this.renderTopBar();
                     this.renderDrawer();
-                    showMsg(`✅ Restored account <strong>${escapeHtml(res.fullName)}</strong> (<code>${escapeHtml(res.userId)}</code>)! Opening your dashboard...`, false);
+                    showMsg(`Restored account <strong>${escapeHtml(res.fullName)}</strong> (<code>${escapeHtml(res.userId)}</code>). Opening your dashboard...`, false);
                     window.setTimeout(() => this.navigateTo(nextTarget, { replace: true }), 800);
                 };
             }
@@ -1161,7 +1103,7 @@
                     this.pendingPostAuthPage = null;
                     this.renderTopBar();
                     this.renderDrawer();
-                    showMsg(`🎉 Account created! Your permanent Unique User ID is <strong>${escapeHtml(res.userId)}</strong>. Saving it in your URL &amp; browser...`, false);
+                    showMsg(`Account created. Your permanent Unique User ID is <strong>${escapeHtml(res.userId)}</strong>. Saving it in your URL &amp; browser...`, false);
                     window.setTimeout(() => this.navigateTo(nextTarget, { replace: true }), 900);
                 };
             }
@@ -1190,14 +1132,14 @@
         _renderSyncCardHtml(uid) {
             return `
                 <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
-                    <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">📲 Transfer Progress Across Devices</div>
+                    <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">Transfer Progress Across Devices</div>
                     <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">
                         Moving between laptop and mobile? Copy your Sync Code or download a backup file for <code>${escapeHtml(uid)}</code>, then open <strong>Restore Sync / Backup</strong> on your other device.
                     </p>
                     <div id="sync-status-msg" style="margin-bottom:8px;"></div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                        <button type="button" id="btn-copy-sync-code" class="ah-btn">📋 Copy Sync Code</button>
-                        <button type="button" id="btn-download-backup" class="ah-btn">⬇️ Download Backup (.json)</button>
+                        <button type="button" id="btn-copy-sync-code" class="ah-btn">Copy Sync Code</button>
+                        <button type="button" id="btn-download-backup" class="ah-btn">Download Backup (.json)</button>
                     </div>
                 </div>
             `;
@@ -1215,7 +1157,7 @@
                 try {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         await navigator.clipboard.writeText(pkg.syncCode);
-                        if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">✅ Sync Code copied! Paste it in <strong>Sign In → Restore Sync / Backup</strong> on your other device.</div>`;
+                        if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">Sync Code copied. Paste it in <strong>Sign In → Restore Sync / Backup</strong> on your other device.</div>`;
                         return;
                     }
                 } catch (e) {
@@ -1238,7 +1180,7 @@
                 a.click();
                 a.remove();
                 URL.revokeObjectURL(url);
-                if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">✅ Downloaded <code>AchieveHire_${escapeHtml(pkg.userId)}_backup.json</code>.</div>`;
+                if (statusEl) statusEl.innerHTML = `<div class="ah-success-banner">Downloaded <code>AchieveHire_${escapeHtml(pkg.userId)}_backup.json</code>.</div>`;
             };
         }
 
@@ -1266,7 +1208,7 @@
 
                             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
                                 <label class="ah-btn" style="cursor:pointer;">
-                                    📷 Upload Photo
+                                    Upload Photo
                                     <input id="inp-photo-upload" type="file" accept="image/*" style="display:none;">
                                 </label>
                                 ${p.photoDataUrl ? `<button id="btn-remove-photo" class="ah-btn">Remove Photo</button>` : ''}
@@ -1326,7 +1268,7 @@
                                 <textarea id="prof-bio" class="ah-textarea" rows="3" placeholder="Brief summary of your background & goals...">${escapeHtml(p.bio)}</textarea>
                             </div>
                             <div style="margin-top:16px;">
-                                <button id="btn-save-profile" class="ah-btn primary">💾 Save Profile Changes</button>
+                                <button id="btn-save-profile" class="ah-btn primary">Save Profile Changes</button>
                             </div>
                             ${this._renderSyncCardHtml(user.userId)}
                         </div>
@@ -1369,7 +1311,7 @@
                     bio: document.getElementById('prof-bio').value.trim()
                 });
                 this.renderDrawer();
-                document.getElementById('prof-save-banner').innerHTML = `<div class="ah-success-banner" style="margin-bottom:12px;">✅ Profile details saved to ${escapeHtml(user.userId)}.</div>`;
+                document.getElementById('prof-save-banner').innerHTML = `<div class="ah-success-banner" style="margin-bottom:12px;">Profile details saved to ${escapeHtml(user.userId)}.</div>`;
             };
             this._bindSyncControls(root);
         }
@@ -1381,18 +1323,18 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card" style="max-width:760px;margin:0 auto;">
-                        <h2 style="margin-top:0;">⚙️ Platform Settings</h2>
+                        <h2 style="margin-top:0;">Platform Settings</h2>
 
                         <div style="margin-bottom:20px;">
                             <label class="ah-label">Visual Theme</label>
                             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                <button id="btn-set-light" class="ah-btn ${!isDark ? 'primary' : ''}">☀️ Light Sky Mode</button>
-                                <button id="btn-set-dark" class="ah-btn ${isDark ? 'primary' : ''}">🌙 Twilight Dark Mode</button>
+                                <button id="btn-set-light" class="ah-btn ${!isDark ? 'primary' : ''}">Light Mode</button>
+                                <button id="btn-set-dark" class="ah-btn ${isDark ? 'primary' : ''}">Dark Mode</button>
                             </div>
                         </div>
 
                         <div class="ah-info-callout" style="margin-bottom:20px;">
-                            💡 <strong>Tip:</strong> For the clearest microphone capture in Voice Studio, use Google Chrome or Microsoft Edge and allow microphone permissions when prompted. You can also switch to Type Answer anytime.
+                            <strong>Tip:</strong> For the clearest microphone capture in Voice Studio, use Google Chrome or Microsoft Edge and allow microphone permissions when prompted. You can also switch to Type Answer anytime.
                         </div>
 
                         ${user ? `
@@ -1401,8 +1343,8 @@
                                     <strong>Active Session:</strong> ${escapeHtml(user.profile.fullName)} (<code>${escapeHtml(user.userId)}</code>)
                                 </div>
                                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                    <button id="btn-signout-now" class="ah-btn">🚪 Sign Out</button>
-                                    <button id="btn-delete-acc" class="ah-btn danger">🗑️ Delete Account</button>
+                                    <button id="btn-signout-now" class="ah-btn">Sign Out</button>
+                                    <button id="btn-delete-acc" class="ah-btn danger">Delete Account</button>
                                 </div>
                             </div>
                             ${this._renderSyncCardHtml(user.userId)}
@@ -1465,7 +1407,7 @@
                     <div class="ah-card">
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
                             <div>
-                                <h2 style="margin:0 0 4px;">📚 Practice Question Library</h2>
+                                <h2 style="margin:0 0 4px;">Practice Question Library</h2>
                                 <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
                                     Self-study sample questions, speaking structures, and model answers across roles, technical topics, and rapid drills.
                                 </p>
@@ -1478,9 +1420,9 @@
                         </div>
 
                         <div class="ah-tabs">
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'role' ? 'active' : ''}" data-tab="role">💼 Role &amp; Behavioral</button>
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'tech' ? 'active' : ''}" data-tab="tech">🎯 Technical Core</button>
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'rapid' ? 'active' : ''}" data-tab="rapid">⚡ Rapid Warm-Up</button>
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'role' ? 'active' : ''}" data-tab="role">Role &amp; Behavioral</button>
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'tech' ? 'active' : ''}" data-tab="tech">Technical Core</button>
+                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'rapid' ? 'active' : ''}" data-tab="rapid">Rapid Warm-Up</button>
                         </div>
 
                         <div style="display:flex;flex-direction:column;gap:10px;">
@@ -1523,7 +1465,7 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h2 style="margin-top:0;">❓ Frequently Asked Questions</h2>
+                        <h2 style="margin-top:0;">Frequently Asked Questions</h2>
                         <p style="color:var(--text-secondary);margin-bottom:20px;">
                             Everything you need to know about AchieveHire's interview tracks, live voice studio, scoring, and data privacy.
                         </p>
@@ -1542,7 +1484,7 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h2 style="margin-top:0;">🔒 Privacy Policy</h2>
+                        <h2 style="margin-top:0;">Privacy Policy</h2>
                         <div class="ah-info-callout" style="margin-bottom:16px;">
                             AchieveHire operates locally in your browser without selling or monetizing your personal interview recordings or responses.
                         </div>
@@ -1561,7 +1503,7 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h2 style="margin-top:0;">📜 Terms &amp; Conditions</h2>
+                        <h2 style="margin-top:0;">Terms &amp; Conditions</h2>
                         <h3>1. Educational &amp; Practice Purpose</h3>
                         <p>AchieveHire is provided exclusively for structured interview readiness, rehearsal, and self-assessment. Simulated evaluations do not represent official hiring decisions by third-party employers.</p>
                         <h3>2. Fair Progression Integrity</h3>
@@ -1581,16 +1523,16 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h1 style="margin-top:0;">💼 Job Related Interview (6 Progressive Rounds)</h1>
+                        <h1 style="margin-top:0;">Job Related Interview (6 Progressive Rounds)</h1>
                         <p style="font-size:1.02rem;line-height:1.65;color:var(--text-secondary);">
                             Simulate the full multi-stage hiring loop calibrated to your exact Target Role and Company across 6 sequential rounds—from initial screening to the Executive Bar Raiser.
                         </p>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0;">
                             ${Object.values(JOB_ROUNDS_CONFIG).map((r) => `
                                 <div class="ah-card" style="padding:16px;">
-                                    <div style="font-weight:800;margin-bottom:4px;">${r.badge} ${escapeHtml(r.name)}</div>
+                                    <div style="font-weight:800;margin-bottom:4px;">${escapeHtml(r.name)}</div>
                                     <div style="font-size:0.82rem;color:var(--accent-primary);font-weight:700;margin-bottom:6px;">
-                                        ${r.interviewer.avatar} ${escapeHtml(r.interviewer.name)} · ${r.durationMinutes}m · ${r.questionCount} Questions
+                                        ${escapeHtml(r.interviewer.name)} · ${r.durationMinutes}m · ${r.questionCount} Questions
                                     </div>
                                     <div style="font-size:0.86rem;color:var(--text-secondary);">${escapeHtml(r.description)}</div>
                                 </div>
@@ -1624,7 +1566,7 @@
                 <div class="ah-page">
                     <div class="ah-two-col">
                         <div class="ah-card">
-                            <h2 style="margin-top:0;">💼 Job Interview Configuration</h2>
+                            <h2 style="margin-top:0;">Job Interview Configuration</h2>
 
                             <div style="margin-bottom:14px;">
                                 <label class="ah-label" for="jr-sel-role">Target Job Role</label>
@@ -1664,10 +1606,10 @@
 
                             ${completedCount > 0 ? `
                                 <div class="ah-success-banner" style="margin-bottom:14px;">
-                                    ✅ Saved Progress: <strong>${completedCount} / 6 Rounds Completed</strong>.
+                                    Saved Progress: <strong>${completedCount} / 6 Rounds Completed</strong>.
                                     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-                                        <button id="btn-jr-overall" class="ah-btn primary">🏆 View 6-Round Overall Performance</button>
-                                        <button id="btn-jr-reset" class="ah-btn">🔄 Reset Track Progress</button>
+                                        <button id="btn-jr-overall" class="ah-btn primary">View 6-Round Overall Performance</button>
+                                        <button id="btn-jr-reset" class="ah-btn">Reset Track Progress</button>
                                     </div>
                                 </div>
                             ` : `
@@ -1688,23 +1630,23 @@
                                         <div class="ah-card" style="padding:14px 16px;">
                                             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                                                 <div>
-                                                    <div style="font-weight:800;">${r.badge} ${escapeHtml(r.name)}</div>
+                                                    <div style="font-weight:800;">${escapeHtml(r.name)}</div>
                                                     <div style="font-size:0.8rem;color:var(--text-secondary);">
-                                                        ${r.interviewer.avatar} ${escapeHtml(r.interviewer.name)} (${escapeHtml(r.interviewer.title)}) · ${r.questionCount} Qs
+                                                        ${escapeHtml(r.interviewer.name)} (${escapeHtml(r.interviewer.title)}) · ${r.questionCount} Qs
                                                     </div>
                                                 </div>
                                                 ${isDone
-                                                    ? `<span class="ah-badge-done">✓ Completed (${res.pct}%)</span>`
+                                                    ? `<span class="ah-badge-done">Completed (${res.pct}%)</span>`
                                                     : isNext
                                                         ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
-                                                        : `<span class="ah-badge-locked">🔒 Locked</span>`
+                                                        : `<span class="ah-badge-locked">Locked</span>`
                                                 }
                                             </div>
                                             <div style="margin-top:10px;">
                                                 ${isDone
-                                                    ? `<button class="ah-btn btn-jr-view" data-round="${r.round}">📊 View Your Performance</button>`
+                                                    ? `<button class="ah-btn btn-jr-view" data-round="${r.round}">View Your Performance</button>`
                                                     : isNext
-                                                        ? `<button class="ah-btn primary btn-jr-start" data-round="${r.round}">🎙️ Start Round ${r.round} Interview</button>`
+                                                        ? `<button class="ah-btn primary btn-jr-start" data-round="${r.round}">Start Round ${r.round} Interview</button>`
                                                         : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} to unlock</span>`
                                                 }
                                             </div>
@@ -1780,14 +1722,14 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h1 style="margin-top:0;">🎯 Specialized Technical Interview (4 Levels)</h1>
+                        <h1 style="margin-top:0;">Specialized Technical Interview (4 Levels)</h1>
                         <p style="font-size:1.02rem;line-height:1.65;color:var(--text-secondary);">
                             Deep technical evaluation tailored to ${PRESET_SPECIALIZATIONS.length}+ preset specializations (or your custom track) across 4 progressive difficulty tiers.
                         </p>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0;">
                             ${Object.values(SPEC_ROUNDS_CONFIG).map((r) => `
                                 <div class="ah-card" style="padding:16px;">
-                                    <div style="font-weight:800;margin-bottom:4px;">${r.badge} ${escapeHtml(r.name)}</div>
+                                    <div style="font-weight:800;margin-bottom:4px;">${escapeHtml(r.name)}</div>
                                     <div style="font-size:0.82rem;color:var(--accent-primary);font-weight:700;margin-bottom:6px;">
                                         ${r.durationMinutes} Minutes · ${r.questionCount} Questions
                                     </div>
@@ -1820,7 +1762,7 @@
                 <div class="ah-page">
                     <div class="ah-two-col">
                         <div class="ah-card">
-                            <h2 style="margin-top:0;">🎯 Technical Track Configuration</h2>
+                            <h2 style="margin-top:0;">Technical Track Configuration</h2>
 
                             <div style="margin-bottom:14px;">
                                 <label class="ah-label" for="spec-sel-track">Select Specialization</label>
@@ -1840,7 +1782,7 @@
                                     ${['Female', 'Male'].map((g) => `
                                         <label class="ah-radio-label">
                                             <input type="radio" name="spec-gender" value="${g}" ${sp.gender === g ? 'checked' : ''}>
-                                            <span>${g === 'Female' ? '👩‍💼 Female' : '👨‍💼 Male'}</span>
+                                            <span>${g}</span>
                                         </label>
                                     `).join('')}
                                 </div>
@@ -1860,10 +1802,10 @@
 
                             ${completedCount > 0 ? `
                                 <div class="ah-success-banner">
-                                    ✅ Track Progress (<strong>${escapeHtml(activeSpec)}</strong>): ${completedCount} / 4 Completed.
+                                    Track Progress (<strong>${escapeHtml(activeSpec)}</strong>): ${completedCount} / 4 Completed.
                                     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-                                        <button id="btn-spec-overall" class="ah-btn primary">🏆 Overall Track Scorecard</button>
-                                        <button id="btn-spec-reset" class="ah-btn">🔄 Reset This Track</button>
+                                        <button id="btn-spec-overall" class="ah-btn primary">Overall Track Scorecard</button>
+                                        <button id="btn-spec-reset" class="ah-btn">Reset This Track</button>
                                     </div>
                                 </div>
                             ` : `
@@ -1884,21 +1826,21 @@
                                         <div class="ah-card" style="padding:14px 16px;">
                                             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                                                 <div>
-                                                    <div style="font-weight:800;">${r.badge} ${escapeHtml(r.name)}</div>
+                                                    <div style="font-weight:800;">${escapeHtml(r.name)}</div>
                                                     <div style="font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(r.description)}</div>
                                                 </div>
                                                 ${isDone
-                                                    ? `<span class="ah-badge-done">✓ Completed (${res.pct}%)</span>`
+                                                    ? `<span class="ah-badge-done">Completed (${res.pct}%)</span>`
                                                     : isNext
                                                         ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
-                                                        : `<span class="ah-badge-locked">🔒 Locked</span>`
+                                                        : `<span class="ah-badge-locked">Locked</span>`
                                                 }
                                             </div>
                                             <div style="margin-top:10px;">
                                                 ${isDone
-                                                    ? `<button class="ah-btn btn-spec-view" data-round="${r.round}">📊 View Your Performance</button>`
+                                                    ? `<button class="ah-btn btn-spec-view" data-round="${r.round}">View Your Performance</button>`
                                                     : isNext
-                                                        ? `<button class="ah-btn primary btn-spec-start" data-round="${r.round}">🎙️ Start Round ${r.round} (${r.difficulty})</button>`
+                                                        ? `<button class="ah-btn primary btn-spec-start" data-round="${r.round}">Start Round ${r.round} (${r.difficulty})</button>`
                                                         : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} first</span>`
                                                 }
                                             </div>
@@ -1967,7 +1909,7 @@
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <h1 style="margin-top:0;">⚡ Last-Minute Intensive Rehearsal (30-Minute Sprint)</h1>
+                        <h1 style="margin-top:0;">Last-Minute Intensive Rehearsal (30-Minute Sprint)</h1>
                         <p style="font-size:1.02rem;line-height:1.65;color:var(--text-secondary);">
                             Got an important interview right around the corner? Run an unlimited-attempt 30-minute intensive live panel drill spanning Intro → Easy → Moderate → Hard under a real countdown clock.
                         </p>
@@ -1992,17 +1934,17 @@
                 <div class="ah-page">
                     <div class="ah-two-col">
                         <div class="ah-card">
-                            <h2 style="margin-top:0;">⚡ Configure 30-Minute Sprint</h2>
+                            <h2 style="margin-top:0;">Configure 30-Minute Sprint</h2>
                             <div style="margin-bottom:14px;">
                                 <label class="ah-label">Prep Mode</label>
                                 <div class="ah-radio-group">
                                     <label class="ah-radio-label">
                                         <input type="radio" name="lm-mode" value="${MODE_JOB_RELATED}" ${modeChoice === MODE_JOB_RELATED ? 'checked' : ''}>
-                                        <span>💼 Job Related Rapid</span>
+                                        <span>Job Related Rapid</span>
                                     </label>
                                     <label class="ah-radio-label">
                                         <input type="radio" name="lm-mode" value="${MODE_SPECIALIZED}" ${modeChoice === MODE_SPECIALIZED ? 'checked' : ''}>
-                                        <span>🎯 Specialized Technical Rapid</span>
+                                        <span>Specialized Technical Rapid</span>
                                     </label>
                                 </div>
                             </div>
@@ -2031,7 +1973,7 @@
                                 </div>
                             </div>
 
-                            <button id="btn-lm-launch" class="ah-btn primary full">⚡ Start 30-Minute Intensive Rehearsal</button>
+                            <button id="btn-lm-launch" class="ah-btn primary full">Start 30-Minute Intensive Rehearsal</button>
                         </div>
 
                         <div class="ah-card">
@@ -2052,7 +1994,7 @@
                                                 <span class="ah-badge-done">${att.pct}% (${att.readinessBand})</span>
                                             </div>
                                             <div style="margin-top:8px;">
-                                                <button class="ah-btn btn-lm-view" data-idx="${idx}">📊 View Scorecard</button>
+                                                <button class="ah-btn btn-lm-view" data-idx="${idx}">View Scorecard</button>
                                             </div>
                                         </div>
                                     `).join('')}
@@ -2149,7 +2091,7 @@
             this.answerElapsedSec = 0;
             const updateEl = () => {
                 const el = document.getElementById('ah-answer-timer');
-                if (el) el.textContent = `⏱️ ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s`;
+                if (el) el.textContent = `Time: ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s`;
             };
             updateEl();
             this.answerClockTimer = window.setInterval(() => {
@@ -2234,13 +2176,20 @@
             }
 
             const speed = window.state.getSpeechSpeed();
+            const interviewerInitials = String(interviewer.name || 'AI')
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
 
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="studio-container">
                         <div class="panel-header">
                             <div style="display:flex;align-items:center;gap:14px;">
-                                <div class="panel-avatar">${interviewer.avatar}</div>
+                                <div class="panel-avatar">${escapeHtml(interviewerInitials)}</div>
                                 <div>
                                     <div style="font-weight:800;font-size:1.05rem;">${escapeHtml(interviewer.name)}</div>
                                     <div style="font-size:0.84rem;color:var(--text-secondary);">${escapeHtml(interviewer.title)} · ${escapeHtml(subtitle)}</div>
@@ -2248,7 +2197,7 @@
                             </div>
                             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
                                 <span class="q-counter-badge">${escapeHtml(badgeText)}</span>
-                                <span id="ah-answer-timer" class="q-counter-badge" style="text-transform:none;letter-spacing:0;">⏱️ ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s</span>
+                                <span id="ah-answer-timer" class="q-counter-badge" style="text-transform:none;letter-spacing:0;">Time: ${formatDurationMMSS(this.answerElapsedSec)} · Target 45–90s</span>
                                 ${timerBadge}
                             </div>
                         </div>
@@ -2284,9 +2233,9 @@
                             </div>
 
                             <div class="controls-row">
-                                <button id="btn-stop-mic" class="ah-btn danger">⏹️ Stop Mic &amp; Send Response</button>
-                                <button id="btn-replay-q" class="ah-btn">🔊 Replay Question</button>
-                                <button id="btn-toggle-manual" class="ah-btn">⌨️ ${this.manualInputOpen ? 'Hide Text Box' : 'Type Answer Instead'}</button>
+                                <button id="btn-stop-mic" class="ah-btn danger">Stop Mic &amp; Send Response</button>
+                                <button id="btn-replay-q" class="ah-btn">Replay Question</button>
+                                <button id="btn-toggle-manual" class="ah-btn">${this.manualInputOpen ? 'Hide Text Box' : 'Type Answer Instead'}</button>
                             </div>
 
                             ${this.manualInputOpen ? `
@@ -2294,13 +2243,13 @@
                                     <label class="ah-label" for="inp-manual-answer">Type your answer clearly:</label>
                                     <textarea id="inp-manual-answer" class="ah-textarea" rows="4" placeholder="Write your structured response here...">${escapeHtml(this.liveDraftAnswer)}</textarea>
                                     <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-                                        <button id="btn-submit-manual" class="ah-btn primary">✅ Submit Typed Response</button>
+                                        <button id="btn-submit-manual" class="ah-btn primary">Submit Typed Response</button>
                                     </div>
                                 </div>
                             ` : ''}
 
                             <div style="margin-top:22px;">
-                                <button id="btn-cancel-live" class="ah-btn" style="font-size:0.82rem;opacity:0.85;">✖ Cancel Session</button>
+                                <button id="btn-cancel-live" class="ah-btn" style="font-size:0.82rem;opacity:0.85;">Cancel Session</button>
                             </div>
                         </div>
                     </div>
@@ -2575,10 +2524,10 @@
             }
 
             const title = mode === 'lm'
-                ? `⚡ Last-Minute Scorecard — ${rep.subject}`
+                ? `Last-Minute Scorecard — ${rep.subject}`
                 : mode === 'spec'
-                    ? `📊 ${rep.spec} · ${rep.roundName}`
-                    : `📊 ${rep.role} @ ${rep.company} · ${rep.roundName}`;
+                    ? `${rep.spec} · ${rep.roundName}`
+                    : `${rep.role} @ ${rep.company} · ${rep.roundName}`;
 
             const metricsEntries = Object.entries(rep.metrics || {});
             const setupPage = mode === 'jr' ? 'jr_setup' : mode === 'spec' ? 'spec_setup' : 'lm_setup';
@@ -2649,15 +2598,15 @@
                                     </div>
                                     ${d ? `
                                         <div class="ah-delivery-pills">
-                                            ${d.durationSeconds > 0 ? `<span class="ah-mini-badge">⏱️ ${d.durationSeconds}s</span>` : ''}
-                                            ${d.wpm > 0 ? `<span class="ah-mini-badge">🗣️ ${d.wpm} WPM · ${escapeHtml(d.paceLabel)}</span>` : `<span class="ah-mini-badge">${escapeHtml(d.paceLabel)}</span>`}
-                                            <span class="ah-mini-badge">💬 Fillers: ${d.fillerCount}${d.detectedFillers && d.detectedFillers.length ? ' (' + escapeHtml(d.detectedFillers.join(', ')) + ')' : ''}</span>
-                                            <span class="ah-mini-badge">⭐ STAR ${starText}</span>
+                                            ${d.durationSeconds > 0 ? `<span class="ah-mini-badge">Duration: ${d.durationSeconds}s</span>` : ''}
+                                            ${d.wpm > 0 ? `<span class="ah-mini-badge">Pace: ${d.wpm} WPM (${escapeHtml(d.paceLabel)})</span>` : `<span class="ah-mini-badge">${escapeHtml(d.paceLabel)}</span>`}
+                                            <span class="ah-mini-badge">Fillers: ${d.fillerCount}${d.detectedFillers && d.detectedFillers.length ? ' (' + escapeHtml(d.detectedFillers.join(', ')) + ')' : ''}</span>
+                                            <span class="ah-mini-badge">STAR: ${starText}</span>
                                         </div>
                                     ` : ''}
                                     ${clipUrl ? `
                                         <div style="margin:8px 0;">
-                                            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">🎙️ Replay Your Voice Response:</div>
+                                            <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Replay Your Voice Response:</div>
                                             <audio controls src="${clipUrl}" style="width:100%;max-width:420px;height:36px;"></audio>
                                         </div>
                                     ` : ''}
@@ -2678,7 +2627,7 @@
                         </div>
 
                         <div style="display:flex;gap:12px;flex-wrap:wrap;">
-                            <button id="btn-print-rep" class="ah-btn primary">🖨️ Print / Save Report (PDF)</button>
+                            <button id="btn-print-rep" class="ah-btn primary">Print / Save Report (PDF)</button>
                             <button id="btn-rep-back-setup" class="ah-btn">← Return to Setup</button>
                         </div>
                     </div>
@@ -2699,7 +2648,7 @@
                     <div class="ah-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
                             <div>
-                                <h2 style="margin:0;">🏆 6-Round Overall Performance Summary</h2>
+                                <h2 style="margin:0;">6-Round Overall Performance Summary</h2>
                                 <div style="color:var(--text-secondary);">${escapeHtml(sum.role)} @ ${escapeHtml(sum.company)} · ${sum.completedCount} / 6 Rounds Completed</div>
                             </div>
                             <img src="/assets/achievehire_official_stamp.png" alt="Seal" style="width:92px;">
@@ -2724,14 +2673,14 @@
                                     </div>
                                     <div style="display:flex;gap:10px;align-items:center;">
                                         <span class="ah-badge-done">${r.pct}% (${r.totalScore}/${r.maxScore})</span>
-                                        <button class="ah-btn btn-ov-view" data-r="${r.round}">📊 Details</button>
+                                        <button class="ah-btn btn-ov-view" data-r="${r.round}">Details</button>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
 
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button id="btn-print-ov" class="ah-btn primary">🖨️ Print / Save Overall Report</button>
+                            <button id="btn-print-ov" class="ah-btn primary">Print / Save Overall Report</button>
                             <button id="btn-ov-back" class="ah-btn">← Return to Setup</button>
                         </div>
                     </div>
@@ -2759,7 +2708,7 @@
                     <div class="ah-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
                             <div>
-                                <h2 style="margin:0;">🏆 ${escapeHtml(sum.spec)} — Overall Track Report</h2>
+                                <h2 style="margin:0;">${escapeHtml(sum.spec)} — Overall Track Report</h2>
                                 <div style="color:var(--text-secondary);">${sum.completedCount} / 4 Difficulty Tiers Completed</div>
                             </div>
                             <img src="/assets/achievehire_official_stamp.png" alt="Seal" style="width:92px;">
@@ -2787,7 +2736,7 @@
                         </div>
 
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button id="btn-spec-print-ov" class="ah-btn primary">🖨️ Print / Save Overall Report</button>
+                            <button id="btn-spec-print-ov" class="ah-btn primary">Print / Save Overall Report</button>
                             <button id="btn-spec-ov-back" class="ah-btn">← Return to Setup</button>
                         </div>
                     </div>
