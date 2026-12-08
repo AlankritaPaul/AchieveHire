@@ -2506,7 +2506,7 @@
             return `
                 <div class="ah-chart-box">
                     <div class="ah-chart-title">9-Axis Competency Radar</div>
-                    <svg viewBox="-20 -10 400 340" class="ah-radar-svg" role="img" aria-label="9-Criteria Competency Radar Chart">
+                    <svg viewBox="-68 -14 496 348" class="ah-radar-svg" role="img" aria-label="9-Criteria Competency Radar Chart">
                         ${ringPolys}
                         ${axes}
                         <polygon points="${polyStr}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2.2" />
