@@ -218,10 +218,13 @@
         init() {
             this.applyTheme(window.state.getTheme());
             this.bindModals();
+            this._startFullPageSkyCanvas();
             this.renderAll();
+
+            window.addEventListener('resize', () => this._resizeSkyCanvas());
         }
 
-        // --- Theme & Framed Ladder Illustration ---
+        // --- Theme & Full-Page Background Sky + Left Ladder Illustration ---
         applyTheme(theme) {
             const root = document.documentElement;
             if (theme === 'dark') {
@@ -235,44 +238,148 @@
             const next = window.state.toggleTheme();
             this.applyTheme(next);
             this.renderTopBar();
-            if (this.currentPage === 'landing') {
-                this._startLadderCanvas();
-            }
         }
 
-        _stopLadderAnimation() {
+        _resizeSkyCanvas() {
+            const canvas = document.getElementById('ah-fullpage-sky');
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        _startFullPageSkyCanvas() {
             if (this.animFrameId) {
                 cancelAnimationFrame(this.animFrameId);
                 this.animFrameId = null;
             }
-        }
-
-        _startLadderCanvas() {
-            this._stopLadderAnimation();
-            const canvas = document.getElementById('ah-ladder-canvas');
+            const canvas = document.getElementById('ah-fullpage-sky');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const stageLabelEl = document.getElementById('ah-ladder-stage');
+            this._resizeSkyCanvas();
             const startTime = performance.now();
 
-            const drawCloud = (cx, cy, sc, color) => {
-                ctx.fillStyle = color;
+            const clouds = [
+                { x: 0.12, y: 0.14, w: 120, speed: 0.00012 },
+                { x: 0.42, y: 0.10, w: 155, speed: 0.00009 },
+                { x: 0.72, y: 0.18, w: 130, speed: 0.00014 },
+                { x: 0.88, y: 0.30, w: 105, speed: 0.00010 }
+            ];
+
+            const drawCloud = (cx, cy, w, isLight) => {
+                ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(30, 41, 59, 0.35)';
                 ctx.beginPath();
-                const r = 18 * sc;
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.arc(cx + r * 0.95, cy - r * 0.35, r * 1.15, 0, Math.PI * 2);
-                ctx.arc(cx + r * 1.85, cy, r * 0.85, 0, Math.PI * 2);
-                ctx.arc(cx + r * 0.95, cy + r * 0.22, r * 0.95, 0, Math.PI * 2);
+                ctx.arc(cx, cy, w * 0.22, 0, Math.PI * 2);
+                ctx.arc(cx + w * 0.24, cy - w * 0.08, w * 0.28, 0, Math.PI * 2);
+                ctx.arc(cx + w * 0.52, cy, w * 0.22, 0, Math.PI * 2);
+                if (ctx.roundRect) {
+                    ctx.roundRect(cx - w * 0.15, cy - w * 0.05, w * 0.82, w * 0.27, 14);
+                } else {
+                    ctx.rect(cx - w * 0.15, cy - w * 0.05, w * 0.82, w * 0.27);
+                }
                 ctx.fill();
             };
 
-            const clouds = [
-                { x: 0.14, y: 0.16, s: 1.0, speed: 0.00018 },
-                { x: 0.56, y: 0.12, s: 1.15, speed: 0.00014 },
-                { x: 0.72, y: 0.44, s: 0.9, speed: 0.00020 }
-            ];
+            const drawLadder = (x, topY, bottomY, width, rungs, isLight) => {
+                ctx.strokeStyle = isLight ? '#78350F' : '#92400E';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x, topY);
+                ctx.lineTo(x, bottomY);
+                ctx.moveTo(x + width, topY);
+                ctx.lineTo(x + width, bottomY);
+                ctx.stroke();
+
+                ctx.lineWidth = 2.8;
+                const step = (bottomY - topY) / (rungs + 1);
+                for (let i = 1; i <= rungs; i++) {
+                    const ry = topY + i * step;
+                    ctx.beginPath();
+                    ctx.moveTo(x, ry);
+                    ctx.lineTo(x + width, ry);
+                    ctx.stroke();
+                }
+            };
+
+            const drawSupportiveHand = (anchorX, anchorY, slideOffset) => {
+                ctx.save();
+                ctx.translate(slideOffset, 0);
+                // Navy Sleeve entering from side
+                ctx.fillStyle = '#0F2942';
+                ctx.beginPath();
+                ctx.moveTo(anchorX + 185, anchorY - 16);
+                ctx.lineTo(anchorX + 28, anchorY - 4);
+                ctx.lineTo(anchorX + 31, anchorY + 19);
+                ctx.lineTo(anchorX + 185, anchorY + 12);
+                ctx.closePath();
+                ctx.fill();
+                // White Shirt Cuff
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(anchorX + 16, anchorY - 5, 13, 23, 2);
+                } else {
+                    ctx.rect(anchorX + 16, anchorY - 5, 13, 23);
+                }
+                ctx.fill();
+                ctx.stroke();
+                // Supportive Hand
+                ctx.fillStyle = '#D99B78';
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(anchorX - 6, anchorY - 2, 22, 16, 5);
+                } else {
+                    ctx.rect(anchorX - 6, anchorY - 2, 22, 16);
+                }
+                ctx.fill();
+                ctx.restore();
+            };
+
+            const drawCandidate = (x, y, stepProg) => {
+                ctx.save();
+                ctx.translate(x, y);
+                // Navy Trousers
+                ctx.fillStyle = '#0F2942';
+                ctx.fillRect(-10, 22, 8, 24 - stepProg * 4);
+                ctx.fillRect(2, 22 - stepProg * 5, 8, 24);
+                // Navy Suit Jacket
+                ctx.fillStyle = '#1E3A5F';
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(-14, -4, 28, 28, 5);
+                } else {
+                    ctx.rect(-14, -4, 28, 28);
+                }
+                ctx.fill();
+                // White Shirt Collar
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.moveTo(-6, -4); ctx.lineTo(6, -4); ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                // Head
+                ctx.fillStyle = '#D99B78';
+                ctx.beginPath();
+                ctx.arc(0, -13, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1E293B';
+                ctx.beginPath();
+                ctx.arc(0, -15, 7.8, Math.PI, Math.PI * 2);
+                ctx.fill();
+                // Reaching arm
+                ctx.strokeStyle = '#1E3A5F';
+                ctx.lineWidth = 5.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(12, 2);
+                ctx.lineTo(26, -9);
+                ctx.stroke();
+                ctx.restore();
+            };
 
             const renderFrame = (now) => {
                 if (!document.body.contains(canvas)) {
@@ -280,255 +387,52 @@
                     return;
                 }
                 const elapsed = ((now || performance.now()) - startTime) / 1000;
-                const progress = (elapsed % 10.5) / 10.5;
                 const W = canvas.width;
                 const H = canvas.height;
-                const isDark = window.state.getTheme() === 'dark';
+                const isLight = window.state.getTheme() !== 'dark';
 
                 ctx.clearRect(0, 0, W, H);
 
-                // Framed architectural background
-                const grad = ctx.createLinearGradient(0, 0, 0, H);
-                if (isDark) {
-                    grad.addColorStop(0, '#0D1117');
-                    grad.addColorStop(1, '#161B22');
+                // Full-page open sky gradient
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+                if (isLight) {
+                    skyGrad.addColorStop(0, '#DCEBFA');
+                    skyGrad.addColorStop(0.55, '#EEF5FC');
+                    skyGrad.addColorStop(1, '#F8FAFC');
                 } else {
-                    grad.addColorStop(0, '#F8FAFC');
-                    grad.addColorStop(1, '#EEF2F6');
+                    skyGrad.addColorStop(0, '#0B1220');
+                    skyGrad.addColorStop(0.6, '#0F172A');
+                    skyGrad.addColorStop(1, '#0D1117');
                 }
-                ctx.fillStyle = grad;
+                ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, W, H);
 
-                // Subtle architectural grid lines
-                ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(15, 41, 66, 0.045)';
-                ctx.lineWidth = 1;
-                for (let gx = 40; gx < W; gx += 40) {
-                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-                }
-                for (let gy = 40; gy < H; gy += 40) {
-                    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-                }
-
-                // Drifting clouds
-                const cloudColor = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(203, 213, 225, 0.48)';
+                // Full-width drifting sky clouds
                 clouds.forEach((c) => {
-                    c.x = (c.x + c.speed) % 1.25;
-                    const drawX = (c.x > 1.1 ? c.x - 1.25 : c.x) * W;
-                    drawCloud(drawX, c.y * H, c.s, cloudColor);
+                    c.x += c.speed;
+                    if (c.x > 1.12) c.x = -0.15;
+                    drawCloud(c.x * W, c.y * H, c.w, isLight);
                 });
 
-                const scale = W / 460;
-                const ladderW = 46 * scale;
-                const rungDist = 26 * scale;
-                const railColor = isDark ? '#94A3B8' : '#334155';
-                const rungColor = isDark ? '#64748B' : '#475569';
-                const leftLadderX = 112 * scale;
-                const leftLadderBottom = H - 10;
-                const leftLadderTop = H * 0.42;
+                // Left-side Ladder & Supportive Hand Scene on Landing (desktop/wide screens so text never overlaps)
+                if (this.currentPage === 'landing' && W > 960) {
+                    const baseX = Math.max(36, W * 0.045);
+                    const l1Top = H * 0.44;
+                    const l1Bot = H * 0.88;
+                    const l2Top = H * 0.18;
+                    const l2Bot = H * 0.62;
 
-                const rightLadderX = 228 * scale;
-                const rightLadderBottom = H * 0.56;
-                const rightLadderTop = 10;
+                    drawLadder(baseX, l1Top, l1Bot, 42, 6, isLight);
+                    drawLadder(baseX + 108, l2Top, l2Bot, 42, 6, isLight);
 
-                // Left Ladder
-                ctx.strokeStyle = railColor;
-                ctx.lineWidth = 5 * scale;
-                ctx.beginPath();
-                ctx.moveTo(leftLadderX, leftLadderBottom); ctx.lineTo(leftLadderX, leftLadderTop);
-                ctx.moveTo(leftLadderX + ladderW, leftLadderBottom); ctx.lineTo(leftLadderX + ladderW, leftLadderTop);
-                ctx.stroke();
+                    const cycle = (Math.sin(elapsed * 0.68) + 1) / 2;
+                    const candX = baseX + 21 + cycle * 74;
+                    const candY = (l1Top + 85) - cycle * 68;
+                    const handSlide = (1 - Math.min(1, cycle * 1.35)) * 45;
 
-                ctx.strokeStyle = rungColor;
-                ctx.lineWidth = 3.5 * scale;
-                for (let y = leftLadderBottom - 10; y >= leftLadderTop + 8; y -= rungDist) {
-                    ctx.beginPath(); ctx.moveTo(leftLadderX, y); ctx.lineTo(leftLadderX + ladderW, y); ctx.stroke();
+                    drawSupportiveHand(baseX + 132, l2Top + 118, handSlide);
+                    drawCandidate(candX, candY, cycle);
                 }
-
-                // Right Ladder
-                ctx.strokeStyle = railColor;
-                ctx.lineWidth = 5 * scale;
-                ctx.beginPath();
-                ctx.moveTo(rightLadderX, rightLadderBottom); ctx.lineTo(rightLadderX, rightLadderTop);
-                ctx.moveTo(rightLadderX + ladderW, rightLadderBottom); ctx.lineTo(rightLadderX + ladderW, rightLadderTop);
-                ctx.stroke();
-
-                ctx.strokeStyle = rungColor;
-                ctx.lineWidth = 3.5 * scale;
-                for (let y = rightLadderBottom - 6; y >= rightLadderTop + 8; y -= rungDist) {
-                    ctx.beginPath(); ctx.moveTo(rightLadderX, y); ctx.lineTo(rightLadderX + ladderW, y); ctx.stroke();
-                }
-
-                // Supportive Helping Hand entering from right
-                let handSlide = 0;
-                if (progress >= 0.34 && progress < 0.46) {
-                    handSlide = (progress - 0.34) / 0.12;
-                } else if (progress >= 0.46 && progress < 0.72) {
-                    handSlide = 1.0;
-                } else if (progress >= 0.72 && progress < 0.84) {
-                    handSlide = 1.0 - (progress - 0.72) / 0.12;
-                }
-
-                if (handSlide > 0.01) {
-                    ctx.save();
-                    const handTargetX = rightLadderX - 18 * scale;
-                    const handTargetY = rightLadderBottom + 10 * scale;
-                    const offX = W + 60;
-                    const curX = offX - handSlide * (offX - handTargetX);
-                    ctx.globalAlpha = Math.min(1.0, handSlide * 1.4);
-
-                    // Navy Sleeve
-                    ctx.fillStyle = isDark ? '#1E3A8A' : '#0F2942';
-                    ctx.beginPath();
-                    ctx.moveTo(curX + 190 * scale, handTargetY - 22 * scale);
-                    ctx.lineTo(curX + 86 * scale, handTargetY - 18 * scale);
-                    ctx.lineTo(curX + 82 * scale, handTargetY + 34 * scale);
-                    ctx.lineTo(curX + 190 * scale, handTargetY + 40 * scale);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // White shirt cuff
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.beginPath();
-                    ctx.moveTo(curX + 86 * scale, handTargetY - 18 * scale);
-                    ctx.lineTo(curX + 76 * scale, handTargetY - 16 * scale);
-                    ctx.lineTo(curX + 72 * scale, handTargetY + 32 * scale);
-                    ctx.lineTo(curX + 82 * scale, handTargetY + 34 * scale);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Hand palm & supportive thumb
-                    ctx.fillStyle = '#F4BA94';
-                    ctx.beginPath();
-                    ctx.moveTo(curX + 76 * scale, handTargetY - 16 * scale);
-                    ctx.bezierCurveTo(curX + 54 * scale, handTargetY - 24 * scale, curX + 34 * scale, handTargetY - 28 * scale, curX + 24 * scale, handTargetY - 20 * scale);
-                    ctx.bezierCurveTo(curX + 28 * scale, handTargetY - 10 * scale, curX + 42 * scale, handTargetY - 6 * scale, curX + 50 * scale, handTargetY - 2 * scale);
-                    ctx.bezierCurveTo(curX + 22 * scale, handTargetY - 6 * scale, curX + 2 * scale, handTargetY - 4 * scale, curX - 16 * scale, handTargetY + 6 * scale);
-                    ctx.bezierCurveTo(curX - 20 * scale, handTargetY + 14 * scale, curX - 12 * scale, handTargetY + 22 * scale, curX + 6 * scale, handTargetY + 24 * scale);
-                    ctx.bezierCurveTo(curX + 36 * scale, handTargetY + 26 * scale, curX + 62 * scale, handTargetY + 30 * scale, curX + 72 * scale, handTargetY + 32 * scale);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                // Candidate State Machine
-                let climberX = leftLadderX + ladderW * 0.5;
-                let climberY = H * 0.86;
-                let climbCycle = 0;
-                let isTransferring = false;
-                let charOpacity = 1.0;
-                let stageText = 'STAGE: ASCEND';
-
-                if (progress < 0.36) {
-                    const p = progress / 0.36;
-                    climberX = leftLadderX + ladderW * 0.5;
-                    climberY = (H * 0.88) - p * ((H * 0.88) - (leftLadderTop + 34 * scale));
-                    climbCycle = (progress * 14) % 1;
-                    stageText = 'STAGE: ASCEND';
-                } else if (progress < 0.48) {
-                    climberX = leftLadderX + ladderW * 0.5;
-                    climberY = leftLadderTop + 34 * scale;
-                    climbCycle = 0;
-                    stageText = 'STAGE: STEADY';
-                } else if (progress < 0.68) {
-                    const p = (progress - 0.48) / 0.20;
-                    const sx = leftLadderX + ladderW * 0.5;
-                    const tx = rightLadderX + ladderW * 0.5;
-                    climberX = sx + p * (tx - sx);
-                    climberY = (leftLadderTop + 34 * scale) - Math.sin(p * Math.PI) * 10 * scale - p * 16 * scale;
-                    isTransferring = true;
-                    climbCycle = p;
-                    stageText = 'STAGE: HANDOFF';
-                } else if (progress < 0.92) {
-                    const p = (progress - 0.68) / 0.24;
-                    climberX = rightLadderX + ladderW * 0.5;
-                    climberY = (rightLadderBottom - 8 * scale) - p * ((rightLadderBottom - 8 * scale) - 24 * scale);
-                    climbCycle = ((progress - 0.68) * 14) % 1;
-                    stageText = 'STAGE: OPPORTUNITY';
-                } else {
-                    const p = (progress - 0.92) / 0.08;
-                    charOpacity = Math.max(0, 1 - p);
-                    climberX = rightLadderX + ladderW * 0.5;
-                    climberY = 24 * scale - p * 28 * scale;
-                    stageText = 'STAGE: OPPORTUNITY';
-                }
-
-                if (stageLabelEl && stageLabelEl.textContent !== stageText) {
-                    stageLabelEl.textContent = stageText;
-                }
-
-                // Draw Rear-View Business Candidate
-                ctx.save();
-                ctx.globalAlpha = charOpacity;
-                const ps = 0.86 * scale;
-                const stride = Math.sin(climbCycle * Math.PI * 2);
-                const suitColor = isDark ? '#1E3A5F' : '#0F2942';
-                const legColor = isDark ? '#172E4D' : '#0B1F33';
-
-                const hipY = climberY + 18 * ps;
-                const lHipX = climberX - 7 * ps;
-                const rHipX = climberX + 7 * ps;
-                const lLift = isTransferring ? 0.3 : stride;
-                const rLift = isTransferring ? -0.3 : -stride;
-
-                ctx.strokeStyle = legColor;
-                ctx.lineWidth = 6.5 * ps;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                const lKneeX = lHipX - (lLift > 0 ? 11 * ps : 3 * ps);
-                const lKneeY = hipY + (lLift > 0 ? 13 * ps : 20 * ps);
-                const lFootX = lHipX - (lLift > 0 ? 4 * ps : 2 * ps);
-                const lFootY = lKneeY + (lLift > 0 ? 13 * ps : 19 * ps);
-                ctx.beginPath(); ctx.moveTo(lHipX, hipY); ctx.lineTo(lKneeX, lKneeY); ctx.lineTo(lFootX, lFootY); ctx.stroke();
-
-                const rKneeX = rHipX + (rLift > 0 ? 11 * ps : 3 * ps);
-                const rKneeY = hipY + (rLift > 0 ? 13 * ps : 20 * ps);
-                const rFootX = rHipX + (rLift > 0 ? 4 * ps : 2 * ps);
-                const rFootY = rKneeY + (rLift > 0 ? 13 * ps : 19 * ps);
-                ctx.beginPath(); ctx.moveTo(rHipX, hipY); ctx.lineTo(rKneeX, rKneeY); ctx.lineTo(rFootX, rFootY); ctx.stroke();
-
-                ctx.fillStyle = '#090D16';
-                ctx.fillRect(lFootX - 4 * ps, lFootY - 1, 8 * ps, 5 * ps);
-                ctx.fillRect(rFootX - 4 * ps, rFootY - 1, 8 * ps, 5 * ps);
-
-                // Torso Suit
-                const shoulderY = climberY - 17 * ps;
-                const sLX = climberX - 15 * ps;
-                const sRX = climberX + 15 * ps;
-                ctx.fillStyle = suitColor;
-                ctx.beginPath();
-                ctx.moveTo(sLX, shoulderY);
-                ctx.lineTo(sRX, shoulderY);
-                ctx.lineTo(climberX + 13 * ps, climberY + 18 * ps);
-                ctx.lineTo(climberX - 13 * ps, climberY + 18 * ps);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(climberX - 5 * ps, shoulderY - 1, 10 * ps, 4 * ps);
-
-                // Arms gripping rungs
-                const lHandY = shoulderY - (stride > 0 ? 17 * ps : 6 * ps);
-                const lHandX = climberX - 11 * ps;
-                ctx.strokeStyle = suitColor;
-                ctx.lineWidth = 5.2 * ps;
-                ctx.beginPath(); ctx.moveTo(sLX, shoulderY + 2 * ps); ctx.lineTo(climberX - 18 * ps, shoulderY + 2 * ps); ctx.lineTo(lHandX, lHandY); ctx.stroke();
-
-                const rHandY = shoulderY - (stride < 0 ? 17 * ps : 6 * ps);
-                const rHandX = climberX + (isTransferring ? 17 * ps : 11 * ps);
-                ctx.beginPath(); ctx.moveTo(sRX, shoulderY + 2 * ps); ctx.lineTo(climberX + 18 * ps, shoulderY + 2 * ps); ctx.lineTo(rHandX, rHandY); ctx.stroke();
-
-                ctx.fillStyle = '#F4BA94';
-                ctx.beginPath(); ctx.arc(lHandX, lHandY, 3.8 * ps, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(rHandX, rHandY, 3.8 * ps, 0, Math.PI * 2); ctx.fill();
-
-                // Head & Hair (rear view)
-                const headY = shoulderY - 11 * ps;
-                ctx.fillStyle = '#E8B08A';
-                ctx.fillRect(climberX - 3.5 * ps, shoulderY - 6 * ps, 7 * ps, 6 * ps);
-                ctx.beginPath(); ctx.arc(climberX, headY, 8 * ps, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#3B2B1F';
-                ctx.beginPath(); ctx.arc(climberX, headY - 1.5 * ps, 8.5 * ps, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
-                ctx.restore();
 
                 this.animFrameId = requestAnimationFrame(renderFrame);
             };
@@ -540,11 +444,10 @@
         navigateTo(page, options = {}) {
             const { push = true, replace = false } = options;
 
-            // Clean up any running speech / mic / timer / animation before changing pages
+            // Clean up any running speech / mic / timer before changing pages
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
-            this._stopLadderAnimation();
 
             this.drawerOpen = false;
             this.manualInputOpen = false;
@@ -565,7 +468,6 @@
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
-            this._stopLadderAnimation();
             this.manualInputOpen = false;
 
             const hierarchicalParent = ONE_STEP_PARENT[this.currentPage];
@@ -719,9 +621,6 @@
                     ${isSub ? `<button id="btn-top-back" class="ah-btn">← Back</button>` : ''}
                     ${crumb ? `<span class="ac-breadcrumb">${escapeHtml(crumb)}</span>` : ''}
                 </div>
-                <div class="ac-top-center">
-                    <div class="ah-brand-mark" id="btn-top-brand">Achieve<span>Hire</span></div>
-                </div>
                 <div class="ac-top-right">
                     ${uid
                         ? `<button id="btn-top-uid" class="ah-verified-pill" title="View your Profile (${escapeHtml(uid)})">ID: ${escapeHtml(uid)}</button>`
@@ -732,7 +631,6 @@
             `;
 
             document.getElementById('btn-open-drawer').onclick = () => this.toggleDrawer(true);
-            document.getElementById('btn-top-brand').onclick = () => this.navigateTo('landing');
             const backBtn = document.getElementById('btn-top-back');
             if (backBtn) backBtn.onclick = () => this.goOneStepBack();
 
@@ -886,51 +784,36 @@
             ];
 
             root.innerHTML = `
+                <!-- Section 6: Clean Above-The-Fold Hero + Right Interactive Capabilities -->
                 <section class="ah-split-grid">
-                    <!-- Left Column: Framed Architectural Ladder + Supportive Hand Illustration -->
-                    <div class="ah-ladder-frame">
-                        <canvas id="ah-ladder-canvas" width="460" height="390"></canvas>
-                        <div class="ah-ladder-caption">
-                            <span>Every step represents structured effort; the bridge represents guided readiness.</span>
-                            <span id="ah-ladder-stage" class="ah-ladder-stage">STAGE: ASCEND</span>
-                        </div>
-                    </div>
+                    <div class="ah-hero-spacer" aria-hidden="true"></div>
 
-                    <!-- Center Column: Realistic Corporate Hero Editorial -->
                     <div>
-                        <div class="ah-welcome-kicker">Interview Readiness System</div>
-                        <div class="ah-sub-quote">Every dream deserves preparation.</div>
-                        <h1 class="ah-main-title">
-                            Welcome to Achieve<span class="accent">Hire</span>
-                        </h1>
-                        <div class="ah-tagline-badge">Achieve with Preparation</div>
-                        <p class="ah-overview-text">
-                            AchieveHire conducts realistic, panel-grade voice interviews calibrated to your exact target
-                            role, specialization, and seniority. Each session provides structured feedback, pacing
-                            diagnostics, and multi-round readiness progression in a clean workplace environment.
-                        </p>
+                        <div class="ah-hero-wrap">
+                            <div class="ah-welcome-kicker">Welcome to AchieveHire</div>
+                            <h1 class="ah-main-title">Achieve<span class="accent">Hire</span></h1>
+                            <div class="ah-tagline-badge">Where Preparation Meets Opportunity.</div>
+                        </div>
 
                         <div class="ah-principle-box">
                             <div class="ah-principle-label">Core Principle</div>
                             <p class="ah-principle-text">
-                                AchieveHire provides realistic voice interview practice, honest structured feedback,
-                                and role-specific preparation while leaving you in complete control of your profile
-                                and progress.
+                                AchieveHire gives every candidate personalized voice interview practice, clear feedback, and skill-building
+                                tailored to your goals. You stay in complete control of your profile and preparation.
                             </p>
                         </div>
 
                         <div class="ah-note-box">
-                            <strong>Important Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
+                            <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
                         </div>
                     </div>
 
-                    <!-- Right Column: Platform Capabilities (Highlight-on-click without forced navigation) -->
                     <div>
                         <div class="ah-welcome-kicker" style="margin-bottom:10px;">Platform Capabilities</div>
                         ${features.map((f) => {
-                            const isActive = this.activeFeature === f.title;
+                            const isSelected = this.activeFeature === f.title;
                             return `
-                                <div class="ah-feature-card ${isActive ? 'active' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
+                                <div class="ah-feature-card ${isSelected ? 'selected' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
                                     <div class="ah-feature-title">${escapeHtml(f.title)}</div>
                                     <div class="ah-feature-desc">${escapeHtml(f.desc)}</div>
                                 </div>
@@ -939,6 +822,60 @@
                     </div>
                 </section>
 
+                <!-- Section 7: Scroll-Down Structured Action Boxes -->
+                <section>
+                    <div class="ah-section-heading">Get Started &amp; Preparation Workflow</div>
+                    <div class="ah-workflow-grid">
+                        <div class="ah-action-card-wrap">
+                            <div class="ah-action-box">
+                                <div class="ah-step-tag">01 · How To Use</div>
+                                <div class="ah-action-title">Set Up Your Voice Environment</div>
+                                <div class="ah-action-body">
+                                    Generate or sign in with your unique User ID, select English, Hindi, or Hinglish, and verify your microphone before entering any interview room.
+                                </div>
+                            </div>
+                            <button id="btn-land-guide" class="ah-btn full">Open Quick Guide</button>
+                        </div>
+
+                        <div class="ah-action-card-wrap">
+                            <div class="ah-action-box">
+                                <div class="ah-step-tag">02 · Start Rehearsal</div>
+                                <div class="ah-action-title">Begin Live Voice Simulation</div>
+                                <div class="ah-action-body">
+                                    Choose the 6-Round Job Ladder, Specialized Technical Track, or 30-Minute Sprint Drill. Listen carefully and respond naturally using Stop Mic &amp; Send Response when ready.
+                                </div>
+                            </div>
+                            <button id="btn-land-start" class="ah-btn primary full">Start Interview</button>
+                        </div>
+
+                        <div class="ah-action-card-wrap">
+                            <div class="ah-action-box">
+                                <div class="ah-step-tag">03 · Audit &amp; Improve</div>
+                                <div class="ah-action-title">Review 9-Criteria PDF Report</div>
+                                <div class="ah-action-body">
+                                    Inspect question-by-question spoken transcripts against model benchmark answers, track round progression, and export your audit-stamped PDF report.
+                                </div>
+                            </div>
+                            <button id="btn-land-audit" class="ah-btn full">View Sample Audit</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 8: Continuous Cinema-Reel Horizontal Strip -->
+                <div class="ah-reel-wrapper" aria-label="Platform highlights">
+                    <div class="ah-reel-track">
+                        <div class="ah-reel-item">STRICTLY SPOKEN VOICE-TO-VOICE SIMULATION <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">ENGLISH · HINDI · HINGLISH INTERVIEW PANELS <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">USER-CONTROLLED MIC SUBMISSION FOR UNHURRIED THINKING <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">9-DIMENSION COMPETENCY &amp; PDF AUDIT REPORT <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">STRICTLY SPOKEN VOICE-TO-VOICE SIMULATION <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">ENGLISH · HINDI · HINGLISH INTERVIEW PANELS <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">USER-CONTROLLED MIC SUBMISSION FOR UNHURRIED THINKING <span class="ah-reel-sep">///</span></div>
+                        <div class="ah-reel-item">9-DIMENSION COMPETENCY &amp; PDF AUDIT REPORT <span class="ah-reel-sep">///</span></div>
+                    </div>
+                </div>
+
+                <!-- Section 9: Monospace Three-Column Footer -->
                 <footer class="ah-footer">
                     <div>ACHIEVEHIRE · VOICE INTERVIEW PLATFORM</div>
                     <div class="ah-footer-center">ALANKRITA PAL</div>
@@ -946,14 +883,20 @@
                 </footer>
             `;
 
-            this._startLadderCanvas();
-
             const cards = root.querySelectorAll('.ah-feature-card');
             cards.forEach((card) => {
                 const activate = () => {
                     this.activeFeature = card.getAttribute('data-feature');
-                    cards.forEach((c) => c.classList.remove('active'));
-                    card.classList.add('active');
+                    cards.forEach((c) => {
+                        c.classList.remove('selected');
+                        c.classList.remove('vibrating');
+                    });
+                    void card.offsetWidth;
+                    card.classList.add('selected');
+                    card.classList.add('vibrating');
+                    if (navigator && typeof navigator.vibrate === 'function') {
+                        try { navigator.vibrate(25); } catch (e) { /* ignore */ }
+                    }
                 };
                 card.addEventListener('click', activate);
                 card.addEventListener('keydown', (e) => {
@@ -963,6 +906,10 @@
                     }
                 });
             });
+
+            document.getElementById('btn-land-guide').onclick = () => this.toggleDrawer(true);
+            document.getElementById('btn-land-start').onclick = () => this.requireAuthOrNavigate('jr_setup');
+            document.getElementById('btn-land-audit').onclick = () => this.navigateTo('library');
         }
 
         // =========================================================================

@@ -1,13 +1,14 @@
 /* AchieveHire — Realistic Corporate Design System (Light & Dark) */
 :root {
-    --bg: #F7F8FA;
+    --bg: #F3F6FA;
     --surface: #FFFFFF;
-    --surface2: #F2F4F7;
-    --border: #E4E7EC;
-    --glass-border: #E4E7EC;
-    --text-primary: #101828;
-    --text-secondary: #475467;
-    --text-muted: #667085;
+    --surface-glass: rgba(255, 255, 255, 0.92);
+    --surface2: #F8FAFC;
+    --border: #DCE3EC;
+    --glass-border: #DCE3EC;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
     --brand-navy: #0F2942;
     --accent: #B45309;
     --accent-primary: #B45309;
@@ -16,21 +17,24 @@
     --verified-bg: #ECFDF3;
     --verified-border: #15803D;
     --verified-text: #15803D;
-    --note-bg: #EFF6FF;
+    --note-bg: rgba(239, 246, 255, 0.92);
     --note-border: #1D4ED8;
-    --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --reel-bg: #0F2942;
+    --reel-text: #F8FAFC;
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 [data-theme="dark"] {
     --bg: #0D1117;
     --surface: #161B22;
+    --surface-glass: rgba(22, 27, 34, 0.92);
     --surface2: #1F242D;
     --border: #30363D;
     --glass-border: #30363D;
     --text-primary: #F0F6FC;
     --text-secondary: #9CA3AF;
     --text-muted: #8B949E;
-    --brand-navy: #E5E7EB;
+    --brand-navy: #E2E8F0;
     --accent: #F59E0B;
     --accent-primary: #F59E0B;
     --accent-hover: #D97706;
@@ -38,8 +42,10 @@
     --verified-bg: #0F291E;
     --verified-border: #2EA043;
     --verified-text: #3FB950;
-    --note-bg: #131D2E;
+    --note-bg: rgba(19, 29, 46, 0.92);
     --note-border: #3B82F6;
+    --reel-bg: #161B22;
+    --reel-text: #E2E8F0;
     --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -54,10 +60,22 @@ html, body {
     -webkit-font-smoothing: antialiased;
 }
 
+#ah-fullpage-sky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
 .ah-shell {
+    position: relative;
+    z-index: 2;
     max-width: 1360px;
     margin: 0 auto;
-    padding: 16px 24px 32px;
+    padding: 16px 24px 36px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -78,7 +96,8 @@ html, body {
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    background-color: var(--surface);
+    background-color: var(--surface-glass);
+    backdrop-filter: blur(8px);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 10px 18px;
@@ -388,12 +407,16 @@ html, body {
     font-weight: 600;
 }
 
-/* Split-Screen Landing Layout */
+/* Split-Screen Landing Layout (Open Left Column for Full-Page Ladder Scene) */
 .ah-split-grid {
     display: grid;
-    grid-template-columns: 1.12fr 1.48fr 1.12fr;
+    grid-template-columns: 1.05fr 1.55fr 1.2fr;
     gap: 28px;
     align-items: start;
+}
+
+.ah-hero-spacer {
+    min-height: 440px;
 }
 
 @media (max-width: 1080px) {
@@ -401,62 +424,35 @@ html, body {
         grid-template-columns: 1fr;
         gap: 20px;
     }
-}
-
-.ah-ladder-frame {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px;
-}
-.ah-ladder-frame canvas {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 460 / 390;
-    display: block;
-    border-radius: 6px;
-}
-.ah-ladder-caption {
-    margin-top: 10px;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    border-top: 1px solid var(--border);
-    padding-top: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-}
-.ah-ladder-stage {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 600;
-    font-size: 0.74rem;
-    color: var(--text-primary);
-    white-space: nowrap;
+    .ah-hero-spacer {
+        display: none;
+    }
 }
 
 /* Hero Editorial Column */
+.ah-hero-wrap {
+    padding-top: 28px;
+    padding-bottom: 8px;
+}
+
+@media (max-width: 1080px) {
+    .ah-hero-wrap { padding-top: 8px; }
+}
+
 .ah-welcome-kicker {
     font-family: 'Inter', sans-serif;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: var(--text-secondary);
-    margin-bottom: 6px;
-}
-.ah-sub-quote {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 .ah-main-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(2.1rem, 3.6vw, 2.75rem);
+    font-size: clamp(2.25rem, 3.8vw, 3.1rem);
     font-weight: 800;
-    line-height: 1.12;
+    line-height: 1.08;
     letter-spacing: -0.03em;
     color: var(--text-primary);
     margin: 0 0 14px 0;
@@ -470,28 +466,23 @@ html, body {
     color: var(--accent);
     border: 1px solid var(--accent);
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: 6px;
-    margin-bottom: 16px;
-    letter-spacing: 0.01em;
-}
-.ah-overview-text {
-    font-size: 0.96rem;
-    line-height: 1.65;
-    color: var(--text-secondary);
     margin-bottom: 20px;
+    letter-spacing: 0.01em;
 }
 
 /* Core Principle & Note */
 .ah-principle-box {
-    background-color: var(--surface);
+    background-color: var(--surface-glass);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border);
-    border-left: 3px solid var(--brand-navy);
+    border-left: 3.5px solid var(--brand-navy);
     border-radius: 8px;
     padding: 16px 18px;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 .ah-principle-label {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -500,55 +491,184 @@ html, body {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-primary);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 .ah-principle-text {
-    font-size: 0.92rem;
-    line-height: 1.6;
+    font-size: 0.90rem;
+    line-height: 1.55;
     color: var(--text-secondary);
 }
 
 .ah-note-box {
     background-color: var(--note-bg);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--note-border);
     border-radius: 8px;
-    padding: 12px 16px;
+    padding: 11px 16px;
     margin-top: 12px;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     line-height: 1.5;
     color: var(--text-primary);
 }
 
-/* Right Capabilities Column */
+/* Right Capabilities Column (Vibrate + Border Accent on Click) */
+@keyframes ahVibrate {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-4px); }
+    40%  { transform: translateX(4px); }
+    60%  { transform: translateX(-3px); }
+    80%  { transform: translateX(3px); }
+    100% { transform: translateX(0); }
+}
+
 .ah-feature-card {
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 13px 15px;
     margin-bottom: 10px;
-    cursor: default;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 .ah-feature-card:hover {
-    border-color: var(--text-muted);
+    border-color: var(--brand-navy);
 }
+[data-theme="dark"] .ah-feature-card:hover {
+    border-color: var(--accent);
+}
+.ah-feature-card.selected,
 .ah-feature-card.active {
-    border-left: 3px solid var(--accent);
-    background-color: var(--surface2);
+    border: 1.5px solid var(--brand-navy);
+    border-left: 4px solid var(--brand-navy);
+}
+[data-theme="dark"] .ah-feature-card.selected,
+[data-theme="dark"] .ah-feature-card.active {
+    border: 1.5px solid var(--accent);
+    border-left: 4px solid var(--accent);
+}
+.ah-feature-card.vibrating {
+    animation: ahVibrate 0.28s ease-in-out;
 }
 .ah-feature-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.90rem;
     font-weight: 700;
     color: var(--text-primary);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
 }
 .ah-feature-desc {
     font-size: 0.81rem;
     color: var(--text-secondary);
     line-height: 1.45;
+}
+
+/* Scroll-Down Structured Action Workflow Boxes */
+.ah-section-heading {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 42px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+}
+.ah-workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+@media (max-width: 900px) {
+    .ah-workflow-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.ah-action-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ah-action-box {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    flex: 1;
+}
+.ah-step-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.ah-action-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+.ah-action-body {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+/* Continuous Cinema-Reel Horizontal Strip */
+.ah-reel-wrapper {
+    margin-top: 38px;
+    background-color: var(--reel-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 12px 0;
+    position: relative;
+}
+.ah-reel-wrapper::before,
+.ah-reel-wrapper::after {
+    content: "";
+    display: block;
+    height: 3px;
+    background-image: repeating-linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 10px,
+        transparent 10px,
+        transparent 22px
+    );
+}
+.ah-reel-wrapper::before { margin-bottom: 10px; }
+.ah-reel-wrapper::after  { margin-top: 10px; }
+
+.ah-reel-track {
+    display: flex;
+    width: max-content;
+    animation: ahCinemaReel 28s linear infinite;
+}
+.ah-reel-wrapper:hover .ah-reel-track {
+    animation-play-state: paused;
+}
+.ah-reel-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--reel-text);
+    padding: 0 32px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+.ah-reel-sep {
+    color: var(--accent);
+    font-weight: 700;
+}
+@keyframes ahCinemaReel {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
 }
 
 /* Monospace Three-Column Footer */
