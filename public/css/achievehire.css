@@ -513,12 +513,14 @@ html, body {
 
 /* Right Capabilities Column (Vibrate + Border Accent on Click) */
 @keyframes ahVibrate {
-    0%   { transform: translateX(0); }
-    20%  { transform: translateX(-4px); }
-    40%  { transform: translateX(4px); }
-    60%  { transform: translateX(-3px); }
-    80%  { transform: translateX(3px); }
-    100% { transform: translateX(0); }
+    0%   { transform: translate3d(0, 0, 0); }
+    15%  { transform: translate3d(-7px, 0, 0); }
+    30%  { transform: translate3d(7px, 0, 0); }
+    45%  { transform: translate3d(-5px, 0, 0); }
+    60%  { transform: translate3d(5px, 0, 0); }
+    75%  { transform: translate3d(-3px, 0, 0); }
+    90%  { transform: translate3d(3px, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
 }
 
 .ah-feature-card {
@@ -528,8 +530,10 @@ html, body {
     padding: 13px 15px;
     margin-bottom: 10px;
     cursor: pointer;
-    transition: border-color 0.15s ease, transform 0.12s ease;
+    transition: border-color 0.15s ease;
     user-select: none;
+    touch-action: manipulation;
+    will-change: transform;
     -webkit-tap-highlight-color: transparent;
 }
 .ah-feature-card:hover {
@@ -549,7 +553,7 @@ html, body {
     border-left: 4px solid var(--accent);
 }
 .ah-feature-card.vibrating {
-    animation: ahVibrate 0.28s ease-in-out;
+    animation: ahVibrate 0.38s ease-in-out both;
 }
 .ah-feature-title {
     font-family: 'Plus Jakarta Sans', sans-serif;

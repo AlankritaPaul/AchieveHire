@@ -1073,11 +1073,30 @@
                         c.classList.remove('selected');
                         c.classList.remove('vibrating');
                     });
-                    void card.offsetWidth;
                     card.classList.add('selected');
-                    card.classList.add('vibrating');
+                    if (typeof card.animate === 'function') {
+                        if (card._ahVibAnim) {
+                            try { card._ahVibAnim.cancel(); } catch (e) { /* ignore */ }
+                        }
+                        card._ahVibAnim = card.animate(
+                            [
+                                { transform: 'translate3d(0, 0, 0)' },
+                                { transform: 'translate3d(-7px, 0, 0)' },
+                                { transform: 'translate3d(7px, 0, 0)' },
+                                { transform: 'translate3d(-5px, 0, 0)' },
+                                { transform: 'translate3d(5px, 0, 0)' },
+                                { transform: 'translate3d(-3px, 0, 0)' },
+                                { transform: 'translate3d(3px, 0, 0)' },
+                                { transform: 'translate3d(0, 0, 0)' }
+                            ],
+                            { duration: 380, easing: 'ease-in-out' }
+                        );
+                    } else {
+                        void card.offsetWidth;
+                        card.classList.add('vibrating');
+                    }
                     if (navigator && typeof navigator.vibrate === 'function') {
-                        try { navigator.vibrate(25); } catch (e) { /* ignore */ }
+                        try { navigator.vibrate([45, 25, 45]); } catch (e) { /* ignore */ }
                     }
                 };
                 card.addEventListener('click', activate);
