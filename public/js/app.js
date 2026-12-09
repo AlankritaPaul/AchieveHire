@@ -1092,22 +1092,10 @@
             ];
 
             root.innerHTML = `
-                <!-- Section 6: Left Ladder + Side Points | Clean Middle Hero | Right Platform Capabilities -->
+                <!-- Section 6: Clean Above-The-Fold Hero + Left Unobstructed Ladder Stage + Right Interactive Capabilities -->
                 <section class="ah-split-grid">
-                    <div class="ah-left-aside">
-                        <div class="ah-ladder-aside">
-                            <canvas id="ah-ladder-stage" width="380" height="420" aria-label="Candidate climbing preparation ladders"></canvas>
-                        </div>
-                        <div class="ah-side-points" aria-label="Platform commitments">
-                            <div class="ah-side-point">
-                                <div class="ah-side-point-label">Personalized Control</div>
-                                <p class="ah-side-point-text">Tailored voice practice and honest feedback — you control your profile and pace.</p>
-                            </div>
-                            <div class="ah-side-point">
-                                <div class="ah-side-point-label">Readiness Focus</div>
-                                <p class="ah-side-point-text">Built strictly for interview preparation — AchieveHire does not guarantee jobs or selection.</p>
-                            </div>
-                        </div>
+                    <div class="ah-ladder-aside">
+                        <canvas id="ah-ladder-stage" width="380" height="520" aria-label="Candidate climbing preparation ladders"></canvas>
                     </div>
 
                     <div>
@@ -1115,6 +1103,18 @@
                             <div class="ah-welcome-kicker">Welcome to AchieveHire</div>
                             <h1 class="ah-main-title">Achieve<span class="accent">Hire</span></h1>
                             <div class="ah-tagline-badge">Where Preparation Meets Opportunity.</div>
+                        </div>
+
+                        <div class="ah-principle-box">
+                            <div class="ah-principle-label">Core Principle</div>
+                            <p class="ah-principle-text">
+                                AchieveHire gives every candidate personalized voice interview practice, clear feedback, and skill-building
+                                tailored to your goals. You stay in complete control of your profile and preparation.
+                            </p>
+                        </div>
+
+                        <div class="ah-note-box">
+                            <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
                         </div>
                     </div>
 
@@ -1913,9 +1913,6 @@
                         ${stage >= 4 && activeCat ? `
                             <div class="ah-lib-step-box">
                                 <div class="ah-lib-step-hdr">5. Questions &amp; Final Answers</div>
-                                <div style="margin-bottom:12px;">
-                                    <input type="text" class="ah-input" id="ah-lib-search" value="${escapeHtml(this.librarySearch)}" placeholder="Filter questions by keyword...">
-                                </div>
                                 <div id="ah-lib-results"></div>
                             </div>
                         ` : ''}
@@ -1997,15 +1994,6 @@
                     this._renderLibrary(root);
                 };
             });
-
-            const searchInp = root.querySelector('#ah-lib-search');
-            if (searchInp && activeCat) {
-                const resultsEl = root.querySelector('#ah-lib-results');
-                searchInp.oninput = (e) => {
-                    this.librarySearch = e.target.value;
-                    this._renderLibraryResults(resultsEl, activeCat);
-                };
-            }
         }
 
         _renderLibraryResults(resultsEl, activeCat) {
@@ -2017,18 +2005,13 @@
                 customTopic: this.libraryCustomTopic,
                 language: this.libraryLang || 'English',
                 difficulty: this.libraryDifficulty || 'All',
-                searchQuery: this.librarySearch,
+                searchQuery: '',
                 extraBatches: this.libraryBatches,
             });
-            const activeLabel = this.libraryCustomTopic.trim() || this.librarySubTopic;
 
             resultsEl.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.84rem;color:var(--text-secondary);">
-                    <span>Showing <strong style="color:var(--text-primary);">${list.length}</strong> questions for <strong style="color:var(--text-primary);">${escapeHtml(activeLabel)}</strong> (${escapeHtml(this.libraryLang)} · ${escapeHtml(this.libraryDifficulty === 'All' ? 'All Levels' : this.libraryDifficulty)})</span>
-                </div>
-
                 ${list.length === 0 ? `
-                    <div class="ah-info-callout">No questions matched that keyword/level combination. Clear your filter or generate more questions below.</div>
+                    <div class="ah-info-callout">No questions matched that level. Try generating more questions below.</div>
                 ` : `<div style="display:flex;flex-direction:column;gap:10px;">
                     ${list.map((item, idx) => `
                         <details class="ac-qa-item" open>

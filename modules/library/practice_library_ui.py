@@ -873,7 +873,6 @@ def render_practice_library_page():
     if stage >= 4 and active_cat:
         st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
         st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>5. Questions & Final Answers</div>", unsafe_allow_html=True)
-        search_val = st.text_input("Filter questions by keyword", placeholder="Filter by keyword...", key="lib_search_input")
 
         chosen_lang = st.session_state.lib_lang or "English"
         chosen_diff = st.session_state.lib_diff or "All"
@@ -885,16 +884,12 @@ def render_practice_library_page():
             custom_topic=custom_topic_active,
             language=chosen_lang,
             difficulty=chosen_diff,
-            search_query=search_val,
+            search_query="",
             extra_batches=st.session_state.lib_batches,
         )
 
-        active_label = custom_topic_active if custom_topic_active else st.session_state.lib_sub_topic
-        disp_diff = "All Levels" if chosen_diff == "All" else chosen_diff
-        st.caption(f"Showing {len(questions)} questions for **{active_label}** ({chosen_lang} · {disp_diff})")
-
         if not questions:
-            st.info("No questions matched that keyword/level combination. Clear your search or generate more questions below.")
+            st.info("No questions matched that level. Generate more questions below.")
         else:
             for i, q in enumerate(questions, start=1):
                 badge = f"[{q['difficulty']}]"

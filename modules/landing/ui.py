@@ -723,62 +723,6 @@ def _inject_css(t: dict):
         }}
     }}
 
-    /* ── Left-Side Separate Principle & Readiness Points (Desktop left margin, Mobile stacked) ── */
-    .ac-side-points {{
-        position: fixed;
-        top: 50%;
-        left: 28px;
-        transform: translateY(-50%);
-        width: 248px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        z-index: 88;
-        pointer-events: auto;
-    }}
-    .ac-side-point {{
-        background: {t["surface"]};
-        border: 1px solid {t["border"]};
-        border-left: 3px solid {t["accent"]};
-        border-radius: 10px;
-        padding: 10px 13px;
-        box-shadow: {t["card_shadow"]};
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        text-align: left;
-    }}
-    .ac-side-point-label {{
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: {t["accent"]};
-        margin-bottom: 3px;
-    }}
-    .ac-side-point-text {{
-        font-size: 0.82rem;
-        line-height: 1.45;
-        color: {t["text_secondary"]};
-        margin: 0;
-    }}
-    @media (max-width: 1200px) {{
-        .ac-side-points {{
-            position: static;
-            transform: none;
-            width: 100%;
-            max-width: 680px;
-            margin: 22px auto 0;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }}
-    }}
-    @media (max-width: 640px) {{
-        .ac-side-points {{
-            grid-template-columns: 1fr;
-        }}
-    }}
-
     /* ── Calm Left-to-Right Readable Marquee Strip ───────────────────── */
     .ac-reel-wrapper {{
         max-width: 1120px;
@@ -2301,15 +2245,18 @@ def _render_hero(t: dict):
 def _render_core_principle(t: dict):
     st.markdown(clean_html(f"""
     <div class="ac-content" style="padding: 0 24px;">
-        <div class="ac-side-points" aria-label="Platform commitments">
-            <div class="ac-side-point">
-                <div class="ac-side-point-label">Personalized Control</div>
-                <p class="ac-side-point-text">Tailored voice practice and honest feedback — you control your profile and pace.</p>
-            </div>
-            <div class="ac-side-point">
-                <div class="ac-side-point-label">Readiness Focus</div>
-                <p class="ac-side-point-text">Built strictly for interview preparation — AchieveHire does not guarantee jobs or selection.</p>
-            </div>
+        <hr class="ac-divider" style="margin-bottom:32px;" />
+        <div style="text-align:center; margin-bottom:14px;">
+            <div class="ac-principle-title">💡 Core Principle</div>
+            <p class="ac-principle-sub">
+                Personalized preparation, honest feedback, real readiness.
+            </p>
+        </div>
+        <div class="ac-principle-block">
+            {CORE_PRINCIPLE}
+        </div>
+        <div style="margin-top:18px; padding:13px 18px; border-radius:10px; background:rgba(59, 130, 246, 0.10); border-left:4px solid #2563EB; text-align:center; font-size:0.96rem; font-weight:600; color:{t['text_primary']}; line-height:1.5;">
+            <span>📌</span> <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
         </div>
         <div class="ac-reel-wrapper" aria-label="Platform highlights">
             <div class="ac-reel-track">
