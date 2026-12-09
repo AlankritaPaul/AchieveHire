@@ -1459,13 +1459,13 @@ html, body {
     transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 .ah-lib-cat-btn:hover {
-    border-color: var(--accent);
+    border-color: var(--brand-navy);
     transform: translateY(-1px);
 }
 .ah-lib-cat-btn.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    border-left: 4px solid var(--accent);
+    background: var(--surface);
+    border-color: var(--brand-navy);
+    border-left: 4px solid var(--brand-navy);
 }
 .ah-lib-cat-title {
     font-family: var(--font-heading);
