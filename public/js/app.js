@@ -28,7 +28,7 @@
         {
             number: '5',
             q: 'Can I delete my account?',
-            a: 'Yes. You can initiate account deletion at any time through Application Settings. Account deletion permanently removes your profile, Unique User ID, and interview evaluations.'
+            a: 'Yes. You can initiate account deletion at any time through Settings. Account deletion permanently removes your profile, Unique User ID, and interview evaluations.'
         },
         {
             number: '6',
@@ -900,7 +900,7 @@
                 landing: '',
                 signin: 'Sign In / Transfer ID',
                 profile: 'Candidate Profile',
-                settings: 'Platform Settings',
+                settings: 'Settings',
                 library: 'Practice Question Library',
                 faq: 'FAQ',
                 privacy: 'Privacy Policy',
@@ -1603,7 +1603,7 @@
                 <div class="ah-page">
                     <div class="ah-card" style="max-width:880px;margin:0 auto;">
                         <div class="ah-tagline-badge" style="margin-bottom:10px;">Platform Preferences &amp; Controls</div>
-                        <h1 style="margin:0 0 6px;font-size:1.75rem;">Application Settings</h1>
+                        <h1 style="margin:0 0 6px;font-size:1.75rem;">Settings</h1>
                         <p style="margin:0 0 22px;color:var(--text-secondary);font-size:0.96rem;">
                             Customize notifications, configure desktop access, manage theme appearance, and control your account data.
                         </p>

@@ -77,7 +77,7 @@ def render_settings_page():
                 Platform Preferences &amp; Controls
             </div>
             <h1 style="font-size: 2.1rem; font-weight: 800; color:{t['text_primary']}; margin:0 0 8px;">
-                Application Settings
+                Settings
             </h1>
             <p style="font-size: 1.02rem; color:{t['text_secondary']}; line-height:1.65; max-width:760px; margin:0;">
                 Customize notifications, configure desktop access, and manage your account and data controls.
