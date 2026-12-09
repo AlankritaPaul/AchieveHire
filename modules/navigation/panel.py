@@ -629,7 +629,8 @@ def render_navigation_drawer(t: dict):
         transform: translateX(2px) !important;
     }}
 
-    /* Profile, FAQ, Privacy, Terms, Settings, Founder Analytics items */
+    /* Profile, Practice Library, FAQ, Privacy, Terms, Settings, Founder Analytics items */
+    .st-key-nav_btn_practice_library button,
     .st-key-nav_btn_profile button,
     .st-key-nav_btn_generate_id_drawer button,
     .st-key-nav_btn_faq button,
@@ -652,6 +653,7 @@ def render_navigation_drawer(t: dict):
         margin-bottom: 6px !important;
         transition: all 0.18s ease !important;
     }}
+    .st-key-nav_btn_practice_library button:hover,
     .st-key-nav_btn_profile button:hover,
     .st-key-nav_btn_generate_id_drawer button:hover,
     .st-key-nav_btn_faq button:hover,
@@ -733,6 +735,11 @@ def render_navigation_drawer(t: dict):
                 _guard_nav_access("Specialized Voice Interview", "interview_specialized")
             if st.button("⚡  Last-Minute Intensive Rehearsal", key="nav_sub_interview_last_minute", use_container_width=True):
                 _guard_nav_access("Last-Minute Preparation Interview", "interview_last_minute")
+
+        if st.button("📚  Practice Question Library", key="nav_btn_practice_library", use_container_width=True):
+            st.session_state.ac_screen = "practice_library"
+            st.session_state.ac_drawer_open = False
+            st.rerun()
 
         user_id = st.session_state.get("user_id")
         user_purpose = st.session_state.get("user_purpose")

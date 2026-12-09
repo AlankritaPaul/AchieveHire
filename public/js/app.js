@@ -176,102 +176,7 @@
         return `${m}:${rem}`;
     }
 
-    const PRACTICE_LIBRARY_DATA = {
-        role: [
-            {
-                id: 'lib_r1',
-                tag: 'Opening',
-                q: {
-                    English: 'Tell me about yourself and why this role fits your career goals.',
-                    Hindi: 'अपने बारे में बताएं और यह भूमिका आपके लक्ष्यों से कैसे जुड़ती है।',
-                    Hinglish: 'Apne baare mein batayein aur yeh role aapke goals ke saath kaise align karta hai?'
-                },
-                structure: 'Present Role/Focus -> 1 Quantified Achievement -> Why This Role & Company',
-                sample: 'I am a software developer focused on backend APIs and cloud databases. In my recent project, I cut query latency by 42% by redesigning PostgreSQL indexes and caching. I want to bring this performance-focused mindset to your engineering team.'
-            },
-            {
-                id: 'lib_r2',
-                tag: 'STAR Behavioral',
-                q: {
-                    English: 'Describe a tight deadline or production outage you handled under pressure.',
-                    Hindi: 'किसी कठिन समय-सीमा या सिस्टम समस्या को आपने दबाव में कैसे संभाला?',
-                    Hinglish: 'Kisi tight deadline ya production issue ko aapne pressure mein kaise handle kiya?'
-                },
-                structure: 'Situation -> Task -> Specific Actions Taken -> Measurable Result & Lesson',
-                sample: 'During a peak release, checkout API latency spiked 4x (Situation). I had 2 hours to restore SLA without rolling back features (Task). I profiled DB locks, bypassed a synchronous webhook onto a retry queue, and added alerts (Action), cutting errors to 0% in 35 minutes (Result).'
-            },
-            {
-                id: 'lib_r3',
-                tag: 'Conflict & Alignment',
-                q: {
-                    English: 'Tell me about a time you disagreed with a teammate or manager constructively.',
-                    Hindi: 'किसी सहकर्मी से असहमति होने पर आपने सकारात्मक समाधान कैसे निकाला?',
-                    Hinglish: 'Jab teammate ya manager se approach par disagreement hua, aapne use kaise resolve kiya?'
-                },
-                structure: 'Acknowledge Goal -> Present Evidence/Trade-offs -> Align on Shared Outcome',
-                sample: 'My lead wanted a quick schema shortcut before launch, while I noticed it would block multi-tenant queries later. I built a 15-minute benchmark showing the trade-offs and proposed a lightweight migration plan we shipped safely in one afternoon.'
-            }
-        ],
-        tech: [
-            {
-                id: 'lib_t1',
-                tag: 'Data & APIs',
-                q: {
-                    English: 'When do you choose SQL vs NoSQL, and how do you optimize slow database queries?',
-                    Hindi: 'SQL और NoSQL के बीच चयन कैसे करते हैं और धीमी क्वेरी को तेज़ कैसे बनाते हैं?',
-                    Hinglish: 'SQL vs NoSQL kab choose karte hain aur slow queries kaise optimize karte hain?'
-                },
-                structure: 'Consistency & Schema Needs -> Access Patterns -> EXPLAIN Plans, Indexing & Caching',
-                sample: 'Use relational SQL when strict ACID transactions and structured joins matter; use NoSQL for flexible schemas or high write throughput at partition scale. For slow queries, check EXPLAIN ANALYZE, eliminate N+1 loops, add selective composite indexes, and cache hot reads cleanly.'
-            },
-            {
-                id: 'lib_t2',
-                tag: 'Frontend & State',
-                q: {
-                    English: 'How do you keep a complex web application fast, responsive, and resilient across mobile and desktop?',
-                    Hindi: 'वेब ऐप को मोबाइल और डेस्कटॉप दोनों पर तेज़ और रिस्पॉन्सिव कैसे रखते हैं?',
-                    Hinglish: 'Complex web app ko mobile aur desktop par fast aur responsive rakhne ke key practices kya hain?'
-                },
-                structure: 'Rendering Bottlenecks -> Network Payload -> Responsive Layout & Graceful Fallbacks',
-                sample: 'Minimize heavy DOM reflows, lazy-load non-critical modules, debounce expensive handlers, use CSS Grid/Flexbox fluid breakpoints, and always degrade network or permission failures into clear inline fallbacks.'
-            },
-            {
-                id: 'lib_t3',
-                tag: 'System Design',
-                q: {
-                    English: 'How do you design rate limiting and fault tolerance for a public API?',
-                    Hindi: 'पब्लिक API के लिए रेट लिमिटिंग और फॉल्ट टॉलरेंस कैसे डिज़ाइन करते हैं?',
-                    Hinglish: 'Public API ke liye rate limiting aur fault tolerance kaise design karenge?'
-                },
-                structure: 'Requirements -> Token Bucket / Sliding Window -> Circuit Breakers & Graceful 429s',
-                sample: 'Track per-key/IP tokens in fast atomic counters (e.g., Redis Lua sliding window) returning clear 429 + Retry-After headers. Wrap slow downstream services with short timeouts, jittered retries, and circuit breakers to stop cascading failures.'
-            }
-        ],
-        rapid: [
-            {
-                id: 'lib_w1',
-                tag: '45-Sec Warm-Up',
-                q: {
-                    English: 'Explain your strongest technical project in under 45 seconds cleanly.',
-                    Hindi: 'अपना सबसे मज़बूत प्रोजेक्ट 45 सेकंड से कम समय में स्पष्ट रूप से समझाएं।',
-                    Hinglish: 'Apna strongest project 45 seconds mein crisp format mein explain karein.'
-                },
-                structure: 'Problem -> Stack & Your Ownership -> Concrete Impact Number',
-                sample: 'Lead with the problem solved, name the 2–3 core technologies you personally owned, and close immediately with one measurable result (speed, reliability, users, or cost saved).'
-            },
-            {
-                id: 'lib_w2',
-                tag: 'Closing Hook',
-                q: {
-                    English: 'What smart questions should you ask the interviewer at the end?',
-                    Hindi: 'इंटरव्यू के अंत में इंटरव्यूअर से कौन से अच्छे प्रश्न पूछने चाहिए?',
-                    Hinglish: 'Interview ke end mein aapko kaunse thoughtful questions poochne chahiye?'
-                },
-                structure: 'Team Success in 90 Days -> Engineering Quality Bar -> Upcoming Challenges',
-                sample: 'Ask: "What would make someone wildly successful in this role in their first 90 days?" and "What is the biggest technical bottleneck the team is tackling right now?"'
-            }
-        ]
-    };
+    /* Practice library data and incremental question generator live in /js/practice_library.js */
 
     const ONE_STEP_PARENT = {
         jr_live: 'jr_setup',
@@ -320,7 +225,12 @@
             this.animFrameId = null;
             this.ladderFrameId = null;
             this.authTab = 'new'; // 'new' | 'existing' | 'transfer'
-            this.libraryTab = 'role'; // 'role' | 'tech' | 'rapid'
+            this.libraryCategory = 'job_role';
+            this.librarySubTopic = 'Software Engineer';
+            this.libraryCustomTopic = '';
+            this.libraryDifficulty = 'All';
+            this.librarySearch = '';
+            this.libraryBatches = 0;
             this.libraryLang = 'English';
             this.activeFeature = 'Live Voice AI';
         }
@@ -1804,66 +1714,199 @@
         }
 
         _renderLibrary(root) {
-            const list = PRACTICE_LIBRARY_DATA[this.libraryTab] || PRACTICE_LIBRARY_DATA.role;
-            const langs = ['English', 'Hindi', 'Hinglish'];
+            const mgr = window.practiceLibraryManager;
+            if (!mgr) {
+                root.innerHTML = `<div class="ah-page"><div class="ah-card"><p style="margin:0;color:var(--text-secondary);">Practice Question Library is loading. Please refresh if needed.</p></div></div>`;
+                return;
+            }
+            const categories = mgr.CATEGORIES;
+            const activeCat = mgr.CATEGORY_BY_KEY[this.libraryCategory] || categories[0];
+            if (!activeCat.subTopics.includes(this.librarySubTopic)) {
+                this.librarySubTopic = activeCat.subTopics[0];
+            }
 
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
-                            <div>
-                                <h2 style="margin:0 0 4px;">Practice Question Library</h2>
-                                <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
-                                    Self-study sample questions, speaking structures, and model answers across roles, technical topics, and rapid drills.
-                                </p>
-                            </div>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                ${langs.map((l) => `
-                                    <button class="ah-btn lib-lang-btn ${this.libraryLang === l ? 'primary' : ''}" data-lang="${l}" style="padding:7px 12px;font-size:0.84rem;">${l}</button>
-                                `).join('')}
-                            </div>
+                        <div style="margin-bottom:14px;">
+                            <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;">Unlimited Guided Preparation</div>
+                            <h2 style="margin:0 0 6px;">Practice Question Library</h2>
+                            <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
+                                Choose a preparation category below, select a sub-topic or enter your own custom role/skill, filter by language and difficulty, and generate unlimited additional question batches.
+                            </p>
                         </div>
 
-                        <div class="ah-tabs">
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'role' ? 'active' : ''}" data-tab="role">Role &amp; Behavioral</button>
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'tech' ? 'active' : ''}" data-tab="tech">Technical Core</button>
-                            <button class="ah-tab-btn lib-tab-btn ${this.libraryTab === 'rapid' ? 'active' : ''}" data-tab="rapid">Rapid Warm-Up</button>
-                        </div>
-
-                        <div style="display:flex;flex-direction:column;gap:10px;">
-                            ${list.map((item) => `
-                                <details class="ac-qa-item">
-                                    <summary>
-                                        <span>${escapeHtml((item.q && (item.q[this.libraryLang] || item.q.English)) || '')}</span>
-                                        <span class="ah-badge-open" style="margin-left:10px;flex-shrink:0;">${escapeHtml(item.tag)}</span>
-                                    </summary>
-                                    <div class="ac-qa-body">
-                                        <div style="margin-bottom:8px;">
-                                            <strong>Recommended Structure:</strong> ${escapeHtml(item.structure)}
-                                        </div>
-                                        <div>
-                                            <strong>Sample Answer Guide:</strong> ${escapeHtml(item.sample)}
-                                        </div>
-                                    </div>
-                                </details>
+                        <div class="ah-lib-cat-grid" id="ah-lib-cats">
+                            ${categories.map((cat) => `
+                                <button type="button" class="ah-lib-cat-btn ${cat.key === activeCat.key ? 'active' : ''}" data-libcat="${escapeHtml(cat.key)}">
+                                    <div class="ah-lib-cat-title">${escapeHtml(cat.title)}</div>
+                                    <div class="ah-lib-cat-sub">${escapeHtml(cat.subtitle)}</div>
+                                </button>
                             `).join('')}
                         </div>
+
+                        <div style="padding-top:4px;border-top:1px solid var(--border);">
+                            <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-top:8px;">Sub-Topics · ${escapeHtml(activeCat.title)}</div>
+                            <div class="ah-lib-chip-row" id="ah-lib-subtopics">
+                                ${activeCat.subTopics.map((sub) => `
+                                    <button type="button" class="ah-lib-chip ${(!this.libraryCustomTopic && sub === this.librarySubTopic) ? 'active' : ''}" data-libsub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
+                                `).join('')}
+                            </div>
+
+                            ${activeCat.allowsCustom ? `
+                                <div style="margin-bottom:12px;">
+                                    <label class="ah-label" for="ah-lib-custom">Custom Role / Topic (Optional — overrides preset above)</label>
+                                    <input type="text" class="ah-input" id="ah-lib-custom" value="${escapeHtml(this.libraryCustomTopic)}" placeholder="${escapeHtml(activeCat.customPlaceholder)}">
+                                </div>
+                            ` : ''}
+
+                            <div class="ah-lib-controls">
+                                <div>
+                                    <label class="ah-label" for="ah-lib-search">Search Questions / Keywords</label>
+                                    <input type="text" class="ah-input" id="ah-lib-search" value="${escapeHtml(this.librarySearch)}" placeholder="Filter by keyword...">
+                                </div>
+                                <div>
+                                    <label class="ah-label" for="ah-lib-lang">Language</label>
+                                    <select class="ah-input" id="ah-lib-lang">
+                                        ${mgr.LANGUAGES.map((l) => `<option value="${escapeHtml(l)}" ${this.libraryLang === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="ah-label" for="ah-lib-diff">Difficulty</label>
+                                    <select class="ah-input" id="ah-lib-diff">
+                                        ${mgr.DIFFICULTIES.map((d) => `<option value="${escapeHtml(d)}" ${this.libraryDifficulty === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ah-lib-results"></div>
                     </div>
                 </div>
             `;
 
-            root.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+            const resultsEl = root.querySelector('#ah-lib-results');
+            this._renderLibraryResults(resultsEl, activeCat);
+
+            root.querySelectorAll('[data-libcat]').forEach((btn) => {
                 btn.onclick = () => {
-                    this.libraryTab = btn.getAttribute('data-tab');
+                    this.libraryCategory = btn.getAttribute('data-libcat');
+                    const nextCat = mgr.CATEGORY_BY_KEY[this.libraryCategory] || categories[0];
+                    this.librarySubTopic = nextCat.subTopics[0];
+                    this.libraryCustomTopic = '';
+                    this.libraryBatches = 0;
                     this._renderLibrary(root);
                 };
             });
-            root.querySelectorAll('.lib-lang-btn').forEach((btn) => {
+
+            root.querySelectorAll('[data-libsub]').forEach((btn) => {
                 btn.onclick = () => {
-                    this.libraryLang = btn.getAttribute('data-lang');
+                    this.librarySubTopic = btn.getAttribute('data-libsub');
+                    this.libraryCustomTopic = '';
+                    this.libraryBatches = 0;
                     this._renderLibrary(root);
                 };
             });
+
+            const customInp = root.querySelector('#ah-lib-custom');
+            if (customInp) {
+                customInp.oninput = (e) => {
+                    this.libraryCustomTopic = e.target.value;
+                    this.libraryBatches = 0;
+                    root.querySelectorAll('[data-libsub]').forEach((chip) => {
+                        chip.classList.toggle('active', !this.libraryCustomTopic.trim() && chip.getAttribute('data-libsub') === this.librarySubTopic);
+                    });
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
+
+            const searchInp = root.querySelector('#ah-lib-search');
+            if (searchInp) {
+                searchInp.oninput = (e) => {
+                    this.librarySearch = e.target.value;
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
+
+            const langSel = root.querySelector('#ah-lib-lang');
+            if (langSel) {
+                langSel.onchange = (e) => {
+                    this.libraryLang = e.target.value;
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
+
+            const diffSel = root.querySelector('#ah-lib-diff');
+            if (diffSel) {
+                diffSel.onchange = (e) => {
+                    this.libraryDifficulty = e.target.value;
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
+        }
+
+        _renderLibraryResults(resultsEl, activeCat) {
+            const mgr = window.practiceLibraryManager;
+            if (!mgr || !resultsEl) return;
+            const list = mgr.getQuestions({
+                categoryKey: activeCat.key,
+                subTopic: this.librarySubTopic,
+                customTopic: this.libraryCustomTopic,
+                language: this.libraryLang,
+                difficulty: this.libraryDifficulty,
+                searchQuery: this.librarySearch,
+                extraBatches: this.libraryBatches,
+            });
+            const activeLabel = this.libraryCustomTopic.trim() || this.librarySubTopic;
+
+            resultsEl.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.84rem;color:var(--text-secondary);">
+                    <span>Showing <strong style="color:var(--text-primary);">${list.length}</strong> questions for <strong style="color:var(--text-primary);">${escapeHtml(activeLabel)}</strong> (${escapeHtml(this.libraryLang)} · ${escapeHtml(this.libraryDifficulty)})</span>
+                </div>
+
+                ${list.length === 0 ? `
+                    <div class="ah-info-callout">No questions matched that keyword/difficulty combination. Clear your filter or generate more questions below.</div>
+                ` : `<div style="display:flex;flex-direction:column;gap:10px;">
+                    ${list.map((item, idx) => `
+                        <details class="ac-qa-item" ${idx < 2 ? 'open' : ''}>
+                            <summary>
+                                <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <span class="ah-lib-diff ${escapeHtml(item.difficulty.toLowerCase())}">${escapeHtml(item.difficulty)}</span>
+                                    <span>Q${idx + 1}. ${escapeHtml(item.question)}</span>
+                                </span>
+                            </summary>
+                            <div class="ac-qa-body">
+                                <div style="margin-bottom:8px;">
+                                    <strong>Recommended Structure:</strong> ${escapeHtml(item.framework)}
+                                </div>
+                                <div>
+                                    <strong>Sample Answer Guide:</strong> ${escapeHtml(item.model_answer)}
+                                </div>
+                            </div>
+                        </details>
+                    `).join('')}
+                </div>`}
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                    <button type="button" class="ah-btn primary" id="ah-lib-generate-more">Generate +10 More Questions</button>
+                    ${this.libraryBatches > 0 ? `<button type="button" class="ah-btn" id="ah-lib-reset-pool">Reset to Initial Pool</button>` : ''}
+                </div>
+            `;
+
+            const genBtn = resultsEl.querySelector('#ah-lib-generate-more');
+            if (genBtn) {
+                genBtn.onclick = () => {
+                    this.libraryBatches += 1;
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
+            const resetBtn = resultsEl.querySelector('#ah-lib-reset-pool');
+            if (resetBtn) {
+                resetBtn.onclick = () => {
+                    this.libraryBatches = 0;
+                    this._renderLibraryResults(resultsEl, activeCat);
+                };
+            }
         }
 
         _renderFAQ(root) {

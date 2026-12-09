@@ -1195,6 +1195,116 @@ html, body {
     margin: 14px 0 22px;
 }
 
+/* Practice Question Library */
+.ah-lib-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.ah-lib-cat-btn {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.ah-lib-cat-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+.ah-lib-cat-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+}
+.ah-lib-cat-title {
+    font-family: var(--font-heading);
+    font-size: 0.90rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+}
+.ah-lib-cat-sub {
+    font-size: 0.76rem;
+    line-height: 1.38;
+    color: var(--text-secondary);
+}
+.ah-lib-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+}
+.ah-lib-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ah-lib-chip:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+.ah-lib-chip.active,
+.ah-lib-chip.active:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+[data-theme="dark"] .ah-lib-chip.active,
+[data-theme="dark"] .ah-lib-chip.active:hover {
+    color: #0F172A;
+}
+.ah-lib-controls {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+@media (max-width: 768px) {
+    .ah-lib-controls {
+        grid-template-columns: 1fr;
+    }
+    .ah-lib-cat-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.ah-lib-diff {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
+.ah-lib-diff.easy {
+    color: var(--verified-text);
+    background: var(--verified-bg);
+    border-color: var(--verified-border);
+}
+.ah-lib-diff.moderate {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+.ah-lib-diff.hard {
+    color: #DC2626;
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
 @media print {
     .ah-topbar, .ac-nav-drawer, .ac-nav-backdrop, .no-print {
         display: none !important;

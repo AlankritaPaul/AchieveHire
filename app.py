@@ -122,6 +122,11 @@ def main():
         from modules.profile.ui import render_user_profile
         render_user_profile()
 
+    # ── Practice Question Library ─────────────────────────────────────────────
+    elif screen == "practice_library":
+        from modules.library.practice_library_ui import render_practice_library_page
+        render_practice_library_page()
+
     # ── FAQ Page ─────────────────────────────────────────────────────────────
     elif screen == "faq":
         from modules.legal.faq_ui import render_faq_page
