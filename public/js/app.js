@@ -6,36 +6,145 @@
 (function () {
     const FAQ_ITEMS = [
         {
-            q: 'What is AchieveHire and how does it help me prepare?',
-            a: 'AchieveHire is an interactive live-voice interview readiness platform offering realistic AI-driven interview panels across 6 progressive Job-Related rounds, 4 Specialized Technical levels, and a 30-minute Last-Minute Intensive Rehearsal mode.'
+            number: '1',
+            q: 'How does AchieveHire work?',
+            a: 'AchieveHire is an intelligent, voice-first interview preparation platform designed specifically to train candidates for real-world hiring rounds. Candidates select their target job role, target company, or technical specialization, and participate in authentic spoken interviews with AI interviewer panels.'
         },
         {
-            q: 'How does my Unique User ID work?',
-            a: 'When you generate a Unique User ID (e.g., ALAN4821), your profile, settings, interview progress, and scorecards are isolated and saved to that ID in this browser so you can resume your exact unlocked round anytime.'
+            number: '2',
+            q: 'What interview modes are available?',
+            a: 'AchieveHire features three dedicated interview engines: 1) Job Related 6-Stage Progressive Interview, tailored to your exact target role and company; 2) Specialized Technical Voice Interview, focusing on core programming languages and system design; and 3) 30-Minute Last-Minute Intensive Rehearsal for rapid preparation under real clock pressure.'
         },
         {
-            q: 'Can I retake a completed Job-Related or Specialized round?',
-            a: 'To mirror real hiring progression, completed rounds remain locked with a Completed badge and your permanent View Your Performance report. You advance sequentially to the next unlocked round—or reset progress cleanly from Setup if you want a fresh full-track run.'
+            number: '3',
+            q: 'How does live voice synthesis and speech recognition work?',
+            a: 'The platform uses the Web Speech API to conduct authentic voice-to-voice dialogues. Interviewer questions and live reactions are spoken aloud, while your spoken answers are transcribed in real time as you speak into your microphone and submitted cleanly when you click Stop Mic & Send Response.'
         },
         {
-            q: 'Does the interviewer voice work in Hindi and Hinglish too?',
-            a: 'Yes! You can select English, Hindi, or Hinglish before starting any session. Questions, adaptive interviewer reactions, and voice selection adapt automatically to your chosen language at a comfortable 0.96x default pace (with 0.85x Slow and 1.08x Fast controls).'
+            number: '4',
+            q: 'What is the 6-Stage Progressive Ladder?',
+            a: 'The 6-stage progressive ladder advances sequentially from Level 1 (Icebreakers & Fundamentals) through Level 2 (Core Competencies), Level 3 (Project & Architecture Dissection), Level 4 (Cross-Domain Problem Solving), Level 5 (Executive Stress Testing), up to Level 6 (Full Panel Final Simulation). Each level unlocks sequentially as you demonstrate competence.'
         },
         {
-            q: 'Will the microphone cut me off if I pause to think?',
-            a: 'No. AchieveHire automatically activates continuous listening after the interviewer finishes speaking and keeps listening while you pause or think. You stay in complete control and submit your response only when you click "Stop Mic & Send Response" (or use Type Answer).'
+            number: '5',
+            q: 'Can I delete my account?',
+            a: 'Yes. You can initiate account deletion at any time through Application Settings. Account deletion permanently removes your profile, Unique User ID, and interview evaluations.'
         },
         {
-            q: 'What if I cancel an ongoing interview round midway?',
-            a: 'Just like abandoning a live evaluation room, cancelling mid-round triggers a warning modal and records 0 marks for that round, helping build real interview stamina.'
+            number: '6',
+            q: 'What happens to my interview data after account deletion?',
+            a: 'When an account is deleted, your associated profile and interview history are completely wiped according to AchieveHire\'s Privacy Policy. Data belongs exclusively to you and is never sold or shared.'
         },
         {
-            q: 'Can I print or save my Performance Report as a PDF?',
-            a: 'Yes! Every Round Report, 6-Round Job Overall Report, 4-Round Specialized Overall Report, and Last-Minute Scorecard includes a Print / Save Report (PDF) button with clean official formatting and AchieveHire verification stamp.'
+            number: '7',
+            q: 'Is AchieveHire free?',
+            a: 'Yes. AchieveHire is completely free for candidate practice.'
         },
         {
-            q: 'Does AchieveHire guarantee job offers or placement?',
-            a: 'No. AchieveHire is strictly a practice and preparation platform built around honest feedback and readiness—no automated mock interview platform can guarantee employment.'
+            number: '8',
+            q: 'Does AchieveHire guarantee a job or interview selection?',
+            a: 'No. AchieveHire is a rigorous preparation platform. Its interview evaluations, scores, and performance feedback are designed to strengthen your preparation, but do not guarantee hiring outcomes.'
+        }
+    ];
+
+    const PRIVACY_STATEMENT_TEXT = 'AchieveHire delivers authentic, high-impact voice interview simulations without taking away the user\'s control over their information or privacy.';
+
+    const PRIVACY_POLICY_SECTIONS = [
+        {
+            title: 'Privacy Policy',
+            qa: [
+                {
+                    q: 'Why does AchieveHire collect my information?',
+                    a: 'Information is collected to provide and improve the interview services selected by the user, such as voice interview simulation, multi-panel evaluation, progress tracking, and generation of performance-related reports.'
+                },
+                {
+                    q: 'How does AchieveHire use my information?',
+                    a: 'User information is used only for purposes connected with the interview services the user chooses to use. For example, spoken answers are evaluated for technical substance and communication clarity, while session scores are used to track progressive improvement across interview rounds.'
+                },
+                {
+                    q: 'How is my interview information handled?',
+                    a: 'Interview responses, audio recordings, performance information, evaluations, and related records may be processed to provide feedback, identify areas for improvement, track progress, and generate interview reports. Such information remains associated strictly with the user\'s account and is not publicly displayed or shared.'
+                },
+                {
+                    q: 'Can AchieveHire use my information for another purpose?',
+                    a: 'Information is not used for an unrelated purpose without an appropriate legal basis or the user\'s consent.'
+                },
+                {
+                    q: 'What rights do I have over my information?',
+                    a: 'Depending on applicable law, users have rights regarding their personal information, including requesting access, correction, deletion, or resetting their interview history.'
+                }
+            ]
+        },
+        {
+            title: 'Secure Authentication',
+            qa: [
+                {
+                    q: 'How does AchieveHire protect my account?',
+                    a: 'AchieveHire uses authentication and session-isolation controls under your Unique User ID to prevent unauthorized access to user accounts.'
+                },
+                {
+                    q: 'What happens if someone tries to access my account without permission?',
+                    a: 'AchieveHire uses security controls to detect and prevent unauthorized access attempts where technically possible. Suspicious activity may result in additional verification, temporary restrictions, or other security measures.'
+                }
+            ]
+        },
+        {
+            title: 'Database Access Controls',
+            qa: [
+                {
+                    q: 'Can another user see my information?',
+                    a: 'No. One user does not have access to another user\'s private account information. Access is restricted strictly according to account ownership and isolated User ID boundaries.'
+                },
+                {
+                    q: 'Can the founder or administrators access my private information?',
+                    a: 'No. The founder or administrators do not have unrestricted access to users\' private information. Access is technically restricted to your browser storage and limited only to authorized system operations.'
+                }
+            ]
+        },
+        {
+            title: 'Encryption',
+            qa: [
+                {
+                    q: 'Is my information encrypted while being transferred?',
+                    a: 'AchieveHire uses encrypted HTTPS connections when delivering assets and transmitting data between your device and hosting services.'
+                }
+            ]
+        },
+        {
+            title: 'Clear Consent / Permissions',
+            qa: [
+                {
+                    q: 'What am I agreeing to when I create an account?',
+                    a: 'Before creating an account or using a feature that requires personal information, users are clearly informed about the relevant Terms of Service, Privacy Policy, and permissions applicable to that feature.'
+                },
+                {
+                    q: 'Will my information be used to create a public profile?',
+                    a: 'Private user information is never automatically made public. You remain in complete control of what profile details you keep or export via Cross-Device Sync.'
+                }
+            ]
+        }
+    ];
+
+    const TERMS_POLICY_ITEMS = [
+        {
+            q: 'What are the Terms of Service?',
+            a: 'The Terms of Service explain the rules and conditions that apply when a person uses AchieveHire. By using the platform, the user agrees to follow these terms.'
+        },
+        {
+            q: 'What are my responsibilities as a user?',
+            a: 'Users are responsible for providing accurate information where required, protecting their Unique User ID credentials, using the platform lawfully, and ensuring that the content they submit does not violate another person\'s rights.'
+        },
+        {
+            q: 'What activities are not allowed?',
+            a: 'Users must not misuse the platform, attempt unauthorized access, interfere with its operation, upload unlawful content, impersonate another person, misuse another user\'s information, or use AchieveHire for activities prohibited by applicable law.'
+        },
+        {
+            q: 'Does AchieveHire guarantee a job or interview selection?',
+            a: 'No. AchieveHire is an interview preparation platform. Its interactive evaluations, scores, reports, or recommendations do not guarantee employment, an interview invitation, selection, promotion, or any particular career outcome.'
+        },
+        {
+            q: 'Can AchieveHire suspend or terminate an account?',
+            a: 'An account may be restricted, suspended, or terminated where permitted by the Terms of Service, such as in cases of serious misuse, unauthorized access, violation of applicable rules, or other circumstances specified in the terms.'
         }
     ];
 
@@ -1487,40 +1596,120 @@
         _renderSettings(root) {
             const user = window.state.getUser();
             const isDark = window.state.getTheme() === 'dark';
+            const prefs = window.state.getNotificationPrefs();
+            const appOrigin = (window.location && window.location.origin) ? `${window.location.origin}/` : 'http://localhost:3000/';
 
             root.innerHTML = `
                 <div class="ah-page">
-                    <div class="ah-card" style="max-width:760px;margin:0 auto;">
-                        <h2 style="margin-top:0;">Platform Settings</h2>
+                    <div class="ah-card" style="max-width:880px;margin:0 auto;">
+                        <div class="ah-tagline-badge" style="margin-bottom:10px;">Platform Preferences &amp; Controls</div>
+                        <h1 style="margin:0 0 6px;font-size:1.75rem;">Application Settings</h1>
+                        <p style="margin:0 0 22px;color:var(--text-secondary);font-size:0.96rem;">
+                            Customize notifications, configure desktop access, manage theme appearance, and control your account data.
+                        </p>
 
-                        <div style="margin-bottom:20px;">
-                            <label class="ah-label">Visual Theme</label>
-                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                <button id="btn-set-light" class="ah-btn ${!isDark ? 'primary' : ''}">Light Mode</button>
-                                <button id="btn-set-dark" class="ah-btn ${isDark ? 'primary' : ''}">Dark Mode</button>
-                            </div>
-                        </div>
+                        <div id="settings-feedback"></div>
 
-                        <div class="ah-info-callout" style="margin-bottom:20px;">
-                            <strong>Tip:</strong> For the clearest microphone capture in Voice Studio, use Google Chrome or Microsoft Edge and allow microphone permissions when prompted. You can also switch to Type Answer anytime.
-                        </div>
-
-                        ${user ? `
-                            <div style="border-top:1px solid var(--glass-border);padding-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                        <!-- Visual Theme Switch -->
+                        <div class="ah-settings-card">
+                            <div class="ah-settings-row">
                                 <div>
-                                    <strong>Active Session:</strong> ${escapeHtml(user.profile.fullName)} (<code>${escapeHtml(user.userId)}</code>)
+                                    <h3 style="margin:0 0 4px;font-size:1.05rem;">Visual Theme</h3>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">Switch cleanly between Light Mode and Dark Mode across all interview screens.</div>
                                 </div>
-                                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                    <button id="btn-signout-now" class="ah-btn">Sign Out</button>
-                                    <button id="btn-delete-acc" class="ah-btn danger">Delete Account</button>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <button id="btn-set-light" class="ah-btn ${!isDark ? 'primary' : ''}">Light Mode</button>
+                                    <button id="btn-set-dark" class="ah-btn ${isDark ? 'primary' : ''}">Dark Mode</button>
                                 </div>
                             </div>
-                            ${this._renderSyncCardHtml(user.userId)}
-                        ` : `
-                            <div class="ah-warn-callout">
-                                You are not currently signed in. <button id="btn-settings-signin" class="ah-btn primary" style="margin-left:10px;">Sign In / Generate ID</button>
+                        </div>
+
+                        <!-- 1. Notification Preferences -->
+                        <div class="ah-settings-card">
+                            <h3 style="margin:0 0 12px;font-size:1.08rem;">Notification Preferences</h3>
+                            <div class="ah-settings-row" style="padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px;">
+                                <div>
+                                    <div style="font-weight:600;font-size:0.92rem;margin-bottom:2px;">Preparation &amp; Interview Reminders</div>
+                                    <div style="font-size:0.83rem;color:var(--text-secondary);">Receive on-screen reminders for scheduled practice sessions and pending interview reviews.</div>
+                                </div>
+                                <label class="ah-switch" aria-label="Preparation & Interview Reminders">
+                                    <input id="toggle-notif-prep" type="checkbox" ${prefs.notif_prep_enabled ? 'checked' : ''}>
+                                    <span class="ah-switch-slider"></span>
+                                </label>
                             </div>
-                        `}
+                            <div class="ah-settings-row" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+                                <div>
+                                    <div style="font-weight:600;font-size:0.92rem;margin-bottom:2px;">Milestone &amp; Readiness Score Alerts</div>
+                                    <div style="font-size:0.83rem;color:var(--text-secondary);">Get notified when your interview round scores update or when level evaluations are ready.</div>
+                                </div>
+                                <label class="ah-switch" aria-label="Milestone & Readiness Score Alerts">
+                                    <input id="toggle-notif-milestone" type="checkbox" ${prefs.notif_milestones_enabled ? 'checked' : ''}>
+                                    <span class="ah-switch-slider"></span>
+                                </label>
+                            </div>
+                            <div class="ah-settings-row">
+                                <div style="font-size:0.83rem;color:var(--text-muted);">
+                                    Save your current notification choices. You can edit or change these preferences anytime.
+                                </div>
+                                <button id="btn-save-notif" class="ah-btn primary">Save Preferences</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Add AchieveHire to Desktop -->
+                        <div class="ah-settings-card">
+                            <div class="ah-settings-row">
+                                <div>
+                                    <h3 style="margin:0 0 4px;font-size:1.08rem;">Add AchieveHire to Desktop</h3>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">Create a desktop shortcut launcher (<code>AchieveHire.url</code>) to open AchieveHire directly in your browser.</div>
+                                </div>
+                                <button id="btn-add-desktop" class="ah-btn primary">Add to Desktop</button>
+                            </div>
+                        </div>
+
+                        <!-- 3. Sign Out of Account -->
+                        <div class="ah-settings-card">
+                            <div class="ah-settings-row">
+                                <div>
+                                    <h3 style="margin:0 0 4px;font-size:1.08rem;">Sign Out of Account</h3>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">
+                                        ${user
+                                            ? `Currently signed in as <strong>${escapeHtml(user.profile.fullName)}</strong> (<code>${escapeHtml(user.userId)}</code>). Signing out keeps your account and data intact so you can restore anytime with your existing User ID.`
+                                            : 'You are not currently signed in. Sign in with an existing Unique User ID or generate a new one to save round progress.'}
+                                    </div>
+                                </div>
+                                ${user
+                                    ? `<button id="btn-signout-now" class="ah-btn">Sign Out</button>`
+                                    : `<button id="btn-settings-signin" class="ah-btn primary">Sign In / Generate ID</button>`}
+                            </div>
+                        </div>
+
+                        <!-- 4. Delete Account & Associated Data -->
+                        <div class="ah-settings-card danger-card">
+                            <div class="ah-settings-row">
+                                <div>
+                                    <h3 style="margin:0 0 4px;font-size:1.08rem;color:#DC2626;">Delete Account &amp; Associated Data</h3>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">
+                                        Permanently remove your candidate profile, Unique User ID, session recordings, and interview evaluations. This action cannot be undone.
+                                    </div>
+                                </div>
+                                <button id="btn-delete-acc" class="ah-btn danger" ${user ? '' : 'disabled title="Sign in first to delete an account"'}>Delete Account</button>
+                            </div>
+                        </div>
+
+                        <!-- 5. Clear Session Cache -->
+                        <div class="ah-settings-card">
+                            <div class="ah-settings-row">
+                                <div>
+                                    <h3 style="margin:0 0 4px;font-size:1.08rem;">Clear Session Cache</h3>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">
+                                        Clear current browser session state and temporary cached data without deleting stored account records.
+                                    </div>
+                                </div>
+                                <button id="btn-clear-cache" class="ah-btn">Yes</button>
+                            </div>
+                        </div>
+
+                        ${user ? this._renderSyncCardHtml(user.userId) : ''}
                     </div>
                 </div>
             `;
@@ -1528,32 +1717,68 @@
             document.getElementById('btn-set-light').onclick = () => {
                 window.state.setTheme('light');
                 this.applyTheme('light');
-                this.initBackdropAnimation();
                 this.renderTopBar();
                 this._renderSettings(root);
             };
             document.getElementById('btn-set-dark').onclick = () => {
                 window.state.setTheme('dark');
                 this.applyTheme('dark');
-                this.initBackdropAnimation();
                 this.renderTopBar();
                 this._renderSettings(root);
+            };
+
+            const prepEl = document.getElementById('toggle-notif-prep');
+            const mileEl = document.getElementById('toggle-notif-milestone');
+            const saveNotifs = (showNotice) => {
+                window.state.setNotificationPrefs({
+                    notif_prep_enabled: prepEl.checked,
+                    notif_milestones_enabled: mileEl.checked
+                });
+                if (showNotice) {
+                    const fb = document.getElementById('settings-feedback');
+                    if (fb) fb.innerHTML = `<div class="ah-success-banner">Notification preferences saved. You can update your choices anytime.</div>`;
+                }
+            };
+            prepEl.onchange = () => saveNotifs(false);
+            mileEl.onchange = () => saveNotifs(false);
+            document.getElementById('btn-save-notif').onclick = () => saveNotifs(true);
+
+            document.getElementById('btn-add-desktop').onclick = () => {
+                const shortcut = `[InternetShortcut]\r\nURL=${appOrigin}\r\nIconIndex=0\r\n`;
+                const blob = new Blob([shortcut], { type: 'application/x-mswinurl' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'AchieveHire.url';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                const fb = document.getElementById('settings-feedback');
+                if (fb) fb.innerHTML = `<div class="ah-success-banner">Downloaded <code>AchieveHire.url</code> desktop shortcut.</div>`;
             };
 
             const signOutBtn = document.getElementById('btn-signout-now');
             if (signOutBtn) {
                 signOutBtn.onclick = () => {
-                    window.state.signOut();
-                    this.navigateTo('landing', { replace: true });
+                    this.showConfirmModal(
+                        'Sign Out Confirmation',
+                        'Are you sure you want to sign out? Your account and saved progress remain intact and can be restored anytime using your existing Unique User ID.',
+                        'Yes, Sign Out',
+                        () => {
+                            window.state.signOut();
+                            this.navigateTo('landing', { replace: true });
+                        }
+                    );
                 };
             }
             const delBtn = document.getElementById('btn-delete-acc');
-            if (delBtn) {
+            if (delBtn && user) {
                 delBtn.onclick = () => {
                     this.showConfirmModal(
-                        'Delete Candidate Account?',
-                        'This permanently removes your saved Unique User ID and all completed rounds/scorecards from this browser.',
-                        'Yes, Delete Forever',
+                        'Delete Account Confirmation',
+                        'Are you sure you want to delete your account? Once deleted, your profile, Unique User ID, session recordings, and interview evaluations are permanently erased and cannot be recovered.',
+                        'Yes, Delete Account',
                         () => {
                             window.state.deleteCurrentAccount();
                             this.navigateTo('landing', { replace: true });
@@ -1561,6 +1786,18 @@
                     );
                 };
             }
+            document.getElementById('btn-clear-cache').onclick = () => {
+                window.state.clearSessionCache();
+                this.activeSession = null;
+                this.viewingReport = null;
+                this.liveDraftAnswer = '';
+                this.manualInputOpen = false;
+                this.sessionAudioMap = {};
+                this.pendingSessionAudio = [];
+                this.drawerOpen = false;
+                this.navStack = ['landing'];
+                this.navigateTo('landing', { replace: true });
+            };
             const sBtn = document.getElementById('btn-settings-signin');
             if (sBtn) sBtn.onclick = () => this.navigateTo('signin');
             this._bindSyncControls(root);
@@ -1632,16 +1869,17 @@
         _renderFAQ(root) {
             root.innerHTML = `
                 <div class="ah-page">
-                    <div class="ah-card">
-                        <h2 style="margin-top:0;">Frequently Asked Questions</h2>
-                        <p style="color:var(--text-secondary);margin-bottom:20px;">
-                            Everything you need to know about AchieveHire's interview tracks, live voice studio, scoring, and data privacy.
+                    <div class="ah-card" style="max-width:960px;margin:0 auto;">
+                        <div class="ah-tagline-badge" style="margin-bottom:10px;">Platform Guidance &amp; Architecture</div>
+                        <h1 style="margin:0 0 8px;font-size:1.85rem;">Frequently Asked Questions (FAQ)</h1>
+                        <p style="color:var(--text-secondary);margin:0 0 22px;font-size:0.98rem;line-height:1.65;">
+                            Clear, transparent answers on how AchieveHire works, how your data is protected, and how to maximize your preparation.
                         </p>
                         ${FAQ_ITEMS.map((item) => `
-                            <div class="ac-qa-item">
-                                <summary>${escapeHtml(item.q)}</summary>
+                            <details class="ac-qa-item" open>
+                                <summary>${escapeHtml(item.number)}. ${escapeHtml(item.q)}</summary>
                                 <div class="ac-qa-body">${escapeHtml(item.a)}</div>
-                            </div>
+                            </details>
                         `).join('')}
                     </div>
                 </div>
@@ -1651,17 +1889,33 @@
         _renderPrivacy(root) {
             root.innerHTML = `
                 <div class="ah-page">
-                    <div class="ah-card">
-                        <h2 style="margin-top:0;">Privacy Policy</h2>
-                        <div class="ah-info-callout" style="margin-bottom:16px;">
-                            AchieveHire operates locally in your browser without selling or monetizing your personal interview recordings or responses.
+                    <div class="ah-card" style="max-width:960px;margin:0 auto;">
+                        <div class="ah-tagline-badge" style="margin-bottom:10px;">Transparency &amp; Data Protection</div>
+                        <h1 style="margin:0 0 8px;font-size:1.85rem;">Privacy Policy &amp; Information Handling</h1>
+                        <p style="color:var(--text-secondary);margin:0 0 18px;font-size:0.98rem;line-height:1.65;">
+                            ${escapeHtml(PRIVACY_STATEMENT_TEXT)}
+                        </p>
+
+                        <div class="ah-pledge-box">
+                            <div style="font-weight:700;font-size:1rem;color:var(--text-primary);margin-bottom:6px;">
+                                Our Privacy Pledge
+                            </div>
+                            <div style="font-size:0.92rem;color:var(--text-secondary);line-height:1.65;">
+                                AchieveHire does not sell, monetize, or disclose candidate interview recordings, personal evaluations, or performance scorecards to third parties or recruiters without explicit candidate authorization. Your data belongs exclusively to you.
+                            </div>
                         </div>
-                        <h3>1. What Data Is Stored</h3>
-                        <p>Your Unique User ID, profile information, interview progress, spoken/typed answer evaluations, and scores are stored in your browser's local storage under your isolated User ID.</p>
-                        <h3>2. Microphone &amp; Voice Processing</h3>
-                        <p>Audio captured during Voice Studio practice is processed using your browser's Web Speech API and is used strictly to evaluate your live response in real time.</p>
-                        <h3>3. Data Control &amp; Deletion</h3>
-                        <p>You may clear progress per interview module or permanently delete your entire User ID record at any time from Platform Settings.</p>
+
+                        ${PRIVACY_POLICY_SECTIONS.map((sec) => `
+                            <h2 style="font-size:1.22rem;font-weight:700;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                                ${escapeHtml(sec.title)}
+                            </h2>
+                            ${sec.qa.map((item) => `
+                                <details class="ac-qa-item" open>
+                                    <summary>${escapeHtml(item.q)}</summary>
+                                    <div class="ac-qa-body">${escapeHtml(item.a)}</div>
+                                </details>
+                            `).join('')}
+                        `).join('')}
                     </div>
                 </div>
             `;
@@ -1670,14 +1924,31 @@
         _renderTerms(root) {
             root.innerHTML = `
                 <div class="ah-page">
-                    <div class="ah-card">
-                        <h2 style="margin-top:0;">Terms &amp; Conditions</h2>
-                        <h3>1. Educational &amp; Practice Purpose</h3>
-                        <p>AchieveHire is provided exclusively for structured interview readiness, rehearsal, and self-assessment. Simulated evaluations do not represent official hiring decisions by third-party employers.</p>
-                        <h3>2. Fair Progression Integrity</h3>
-                        <p>Cancelled mid-round interviews receive a 0-mark completion record for accountability, and completed progressive rounds preserve historical performance reports rather than allowing selective deletion without a deliberate track reset.</p>
-                        <h3>3. Intellectual Property</h3>
-                        <p>AchieveHire branding, stamp seals, and evaluation frameworks are intended for personal candidate preparation and printable self-study scorecards.</p>
+                    <div class="ah-card" style="max-width:960px;margin:0 auto;">
+                        <div class="ah-tagline-badge" style="margin-bottom:10px;">Platform Agreement &amp; Governance</div>
+                        <h1 style="margin:0 0 8px;font-size:1.85rem;">Terms &amp; Conditions of Service</h1>
+                        <p style="color:var(--text-secondary);margin:0 0 18px;font-size:0.98rem;line-height:1.65;">
+                            By accessing or using AchieveHire, you agree to comply with and be bound by the following terms, governing candidate responsibilities, platform integrity, and preparation boundaries.
+                        </p>
+
+                        <div class="ah-notice-gold">
+                            <div style="font-weight:700;font-size:1rem;color:var(--text-primary);margin-bottom:6px;">
+                                Important Notice on Preparation Scope
+                            </div>
+                            <div style="font-size:0.92rem;color:var(--text-secondary);line-height:1.65;">
+                                AchieveHire is an educational and skill-refinement readiness platform. Scores, metrics, feedback, and evaluations are advisory tools to assist candidates in self-improvement and do not constitute an offer, warranty, or guarantee of employment or interview selection.
+                            </div>
+                        </div>
+
+                        <h2 style="font-size:1.22rem;font-weight:700;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                            Terms &amp; Conditions
+                        </h2>
+                        ${TERMS_POLICY_ITEMS.map((item) => `
+                            <details class="ac-qa-item" open>
+                                <summary>${escapeHtml(item.q)}</summary>
+                                <div class="ac-qa-body">${escapeHtml(item.a)}</div>
+                            </details>
+                        `).join('')}
                     </div>
                 </div>
             `;

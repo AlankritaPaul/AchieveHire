@@ -263,6 +263,52 @@
             }
         }
 
+        getNotificationPrefs() {
+            const user = this.getUser();
+            if (user && user.settings && user.settings.notifications) {
+                const n = user.settings.notifications;
+                return {
+                    notif_prep_enabled: n.reminders !== false,
+                    notif_milestones_enabled: n.reports !== false
+                };
+            }
+            const g = this.store.notificationPrefs || {};
+            return {
+                notif_prep_enabled: g.notif_prep_enabled !== false,
+                notif_milestones_enabled: g.notif_milestones_enabled !== false
+            };
+        }
+
+        setNotificationPrefs(prefs) {
+            const clean = {
+                notif_prep_enabled: !(prefs && prefs.notif_prep_enabled === false),
+                notif_milestones_enabled: !(prefs && prefs.notif_milestones_enabled === false)
+            };
+            this.store.notificationPrefs = clean;
+            if (this.isSignedIn()) {
+                this.updateSettings({
+                    notifications: {
+                        reminders: clean.notif_prep_enabled,
+                        reports: clean.notif_milestones_enabled
+                    }
+                });
+            } else {
+                this._saveStore();
+            }
+            return clean;
+        }
+
+        clearSessionCache() {
+            try {
+                if (typeof sessionStorage !== 'undefined') {
+                    sessionStorage.clear();
+                }
+            } catch (e) {
+                // ignore storage access issues
+            }
+            return true;
+        }
+
         // --- Job Related (6-Round) State ---
         getJobState() {
             const user = this.getUser();

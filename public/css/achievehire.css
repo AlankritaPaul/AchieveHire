@@ -1114,6 +1114,87 @@ html, body {
 }
 .ah-modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
 
+/* Settings Rows & Toggle Switches */
+.ah-settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+}
+.ah-settings-card.danger-card {
+    border-color: rgba(220, 38, 38, 0.35);
+}
+.ah-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+@media (max-width: 680px) {
+    .ah-settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+.ah-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+}
+.ah-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.ah-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: var(--border);
+    border-radius: 999px;
+    transition: background-color 0.18s ease;
+}
+.ah-switch-slider::before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    transition: transform 0.18s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.ah-switch input:checked + .ah-switch-slider {
+    background-color: var(--brand-navy);
+}
+[data-theme="dark"] .ah-switch input:checked + .ah-switch-slider {
+    background-color: var(--accent);
+}
+.ah-switch input:checked + .ah-switch-slider::before {
+    transform: translateX(20px);
+}
+.ah-notice-gold {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0 22px;
+}
+.ah-pledge-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0 22px;
+}
+
 @media print {
     .ah-topbar, .ac-nav-drawer, .ac-nav-backdrop, .no-print {
         display: none !important;
