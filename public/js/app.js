@@ -236,11 +236,14 @@
             this.librarySlideDir = 'forward';
             this.libraryStepStack = [];
             this.activeFeature = 'Live Voice AI';
+            this.deferredInstallPrompt = null;
+            this.appInstalled = false;
         }
 
         init() {
             this.applyTheme(window.state.getTheme());
             this.bindModals();
+            this._initPwaInstall();
             this._startFullPageSkyCanvas();
             try {
                 window.history.replaceState({ ahApp: true, page: this.currentPage, libDepth: 0 }, '', window.location.pathname);
@@ -249,6 +252,37 @@
             this.renderAll();
 
             window.addEventListener('resize', () => this._resizeSkyCanvas());
+        }
+
+        _initPwaInstall() {
+            try {
+                if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                    this.appInstalled = true;
+                }
+                if (window.navigator && window.navigator.standalone === true) {
+                    this.appInstalled = true;
+                }
+            } catch (e) {}
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                this.deferredInstallPrompt = e;
+                const btn = document.getElementById('btn-add-desktop');
+                if (btn) btn.textContent = 'Add to Desktop';
+            });
+
+            window.addEventListener('appinstalled', () => {
+                this.deferredInstallPrompt = null;
+                this.appInstalled = true;
+                const fb = document.getElementById('settings-feedback');
+                if (fb) {
+                    fb.innerHTML = `<div class="ah-success-banner">AchieveHire has been added directly to your Desktop / Home Screen.</div>`;
+                }
+            });
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+            }
         }
 
         _pushBrowserHistory(page) {
@@ -1713,9 +1747,9 @@
                             <div class="ah-settings-row">
                                 <div>
                                     <h3 style="margin:0 0 4px;font-size:1.08rem;">Add AchieveHire to Desktop</h3>
-                                    <div style="font-size:0.84rem;color:var(--text-secondary);">Create a desktop shortcut launcher (<code>AchieveHire.url</code>) to open AchieveHire directly in your browser.</div>
+                                    <div style="font-size:0.84rem;color:var(--text-secondary);">Install AchieveHire directly onto your desktop or mobile home screen as a one-click app (no file download needed in supported browsers).</div>
                                 </div>
-                                <button id="btn-add-desktop" class="ah-btn primary">Add to Desktop</button>
+                                <button id="btn-add-desktop" class="ah-btn primary">${this.appInstalled ? 'Installed on Device' : 'Add to Desktop'}</button>
                             </div>
                         </div>
 
@@ -1796,19 +1830,64 @@
             mileEl.onchange = () => saveNotifs(false);
             document.getElementById('btn-save-notif').onclick = () => saveNotifs(true);
 
-            document.getElementById('btn-add-desktop').onclick = () => {
-                const shortcut = `[InternetShortcut]\r\nURL=${appOrigin}\r\nIconIndex=0\r\n`;
-                const blob = new Blob([shortcut], { type: 'application/x-mswinurl' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'AchieveHire.url';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(url);
+            document.getElementById('btn-add-desktop').onclick = async () => {
                 const fb = document.getElementById('settings-feedback');
-                if (fb) fb.innerHTML = `<div class="ah-success-banner">Downloaded <code>AchieveHire.url</code> desktop shortcut.</div>`;
+                if (this.appInstalled) {
+                    if (fb) fb.innerHTML = `<div class="ah-info-callout">AchieveHire is already installed on your device. Look for the AchieveHire icon on your Desktop, Start Menu, or Home Screen.</div>`;
+                    return;
+                }
+
+                if (this.deferredInstallPrompt) {
+                    try {
+                        this.deferredInstallPrompt.prompt();
+                        const choice = await this.deferredInstallPrompt.userChoice;
+                        if (choice && choice.outcome === 'accepted') {
+                            this.deferredInstallPrompt = null;
+                            this.appInstalled = true;
+                            if (fb) fb.innerHTML = `<div class="ah-success-banner">AchieveHire is being added directly to your Desktop / Home Screen.</div>`;
+                        } else if (fb) {
+                            fb.innerHTML = `<div class="ah-info-callout">Install prompt dismissed. You can click <strong>Add to Desktop</strong> again anytime or use your browser's address bar install icon.</div>`;
+                        }
+                        return;
+                    } catch (err) {
+                        // Fall through to browser-specific direct pin guidance
+                    }
+                }
+
+                const ua = navigator.userAgent || '';
+                const isIOS = /iPhone|iPad|iPod/i.test(ua);
+                const isAndroid = /Android/i.test(ua);
+                const isWin = /Windows/i.test(ua);
+
+                if (fb) {
+                    if (isIOS) {
+                        fb.innerHTML = `<div class="ah-info-callout"><strong>Direct Home Screen Pin (iPhone / iPad):</strong> Tap the <strong>Share</strong> button in Safari and select <strong>Add to Home Screen</strong>.</div>`;
+                    } else if (isAndroid) {
+                        fb.innerHTML = `<div class="ah-info-callout"><strong>Direct Home Screen Install (Android):</strong> Tap browser menu <strong>⋮</strong> at the top-right and select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>`;
+                    } else {
+                        fb.innerHTML = `
+                            <div class="ah-info-callout">
+                                <strong>Pin Directly to Desktop:</strong> Click the <strong>Install icon</strong> in the right side of Chrome/Edge's address bar (or open browser menu <strong>⋮ → Cast, save, and share → Install AchieveHire...</strong>) to place the AchieveHire app icon directly on your Desktop.
+                                ${isWin ? `<div style="margin-top:8px;"><button type="button" id="btn-fallback-url-dl" class="ah-btn" style="font-size:0.8rem;padding:6px 10px;">Or Save Windows Shortcut (.url)</button></div>` : ''}
+                            </div>
+                        `;
+                        const dlBtn = document.getElementById('btn-fallback-url-dl');
+                        if (dlBtn) {
+                            dlBtn.onclick = () => {
+                                const shortcut = `[InternetShortcut]\r\nURL=${appOrigin}\r\nIconIndex=0\r\n`;
+                                const blob = new Blob([shortcut], { type: 'application/x-mswinurl' });
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = 'AchieveHire.url';
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                URL.revokeObjectURL(url);
+                            };
+                        }
+                    }
+                }
             };
 
             const signOutBtn = document.getElementById('btn-signout-now');

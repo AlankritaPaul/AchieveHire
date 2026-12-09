@@ -25,10 +25,11 @@ const MIME_TYPES = {
 const server = http.createServer((req, res) => {
     const safeUrl = req.url.split('?')[0];
 
-    // Check if accessing assets folder directly (e.g. /assets/logo.png)
+    // Check if accessing assets folder (prefer public/assets first, then root assets)
     let filePath;
     if (safeUrl.startsWith('/assets/')) {
-        filePath = path.join(ROOT_DIR, safeUrl);
+        const publicAsset = path.join(PUBLIC_DIR, safeUrl);
+        filePath = fs.existsSync(publicAsset) ? publicAsset : path.join(ROOT_DIR, safeUrl);
     } else {
         filePath = path.join(PUBLIC_DIR, safeUrl === '/' ? 'index.html' : safeUrl);
     }
