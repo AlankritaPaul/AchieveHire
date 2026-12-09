@@ -15,6 +15,7 @@
   <p align="center">
     <a href="#-overview">Overview</a> •
     <a href="#-core-interview-modes">Interview Modes</a> •
+    <a href="#-practice-question-library">Question Library</a> •
     <a href="#-live-voice-to-voice-ai-engine">Voice AI</a> •
     <a href="#-multi-persona-interview-panels">Panel System</a> •
     <a href="#-6-stage-progressive-ladder">Progressive Ladder</a> •
@@ -63,6 +64,23 @@ A rapid, high-pressure drill designed for candidates with interviews scheduled t
 - ⏱️ **Active 30-Minute Countdown HUD**: Enforces real-time composure and concise answer delivery.
 - 🎯 **Rapid Question Progression**: 6 focused questions addressing key technical fundamentals, architectural decisions, and behavioral challenges.
 - 📋 **Instant Multi-Category Scorecard**: Delivers comprehensive feedback immediately upon round completion.
+
+---
+
+## 📚 Practice Question Library
+
+Accessible directly from the main navigation menu anytime (with no sign-in required) across both **Desktop** and **Mobile** (Vercel Web & Streamlit), the **Practice Question Library** gives candidates **unlimited, self-paced question preparation** organized across five focused categories:
+
+1. **Job Role Preparation** — 12 preset roles (*Software Engineer*, *Data Analyst*, *Product Manager*, *Frontend Developer*, *Backend Developer*, *Full Stack Engineer*, *Data Scientist*, *DevOps Engineer*, *UI/UX Designer*, *Business Analyst*, *Cloud Architect*, *QA Engineer*) plus custom job role entry.
+2. **Technical Tracks & Core Skills** — 18 technical tracks (*Python*, *SQL*, *JavaScript*, *TypeScript*, *React*, *Node.js*, *Java*, *C++*, *System Design*, *Cloud / AWS*, *Docker & Kubernetes*, *Machine Learning*, *Data Structures & Algorithms*, *REST & GraphQL APIs*, *Microservices*, *Cybersecurity*, *CI/CD & DevOps*, *Database Internals*) plus custom skill entry.
+3. **Behavioral & Leadership (STAR)** — *Self-Introduction & Career Goals*, *Conflict & Stakeholder Alignment*, *Tight Deadlines & Pressure*, *Failure Recovery & Ownership*, and *Mentorship & Leadership*.
+4. **System Design & Real-World Scenarios** — *Scalability & High-Traffic APIs*, *Database Indexing & Caching*, *Production Triage & Outages*, *Security & Access Defense*, and *Product Trade-off Cases*.
+5. **Company Fit & Rapid Warm-Up** — *60-Second Crisp Pitch*, *Motivation & Why This Company*, *Strengths & Growth Areas*, *Navigating Ambiguity*, and *Questions to Ask Interviewers* (with optional target company context).
+
+### Key Capabilities
+- **Unlimited Incremental Question Generation (`Generate +10 More Questions`)**: Starts with 10 foundational questions per topic and expands dynamically in non-repeating `+10` batches with no upper limit.
+- **Answering Frameworks & Model Answer Guides**: Every prompt expands cleanly to show a recommended response structure and concrete model answer guidance.
+- **Tri-Language, Difficulty & Keyword Filters**: Switch seamlessly between **English**, **Hindi**, and **Hinglish**, filter by **Easy / Moderate / Hard**, search by keyword, and step backward cleanly one filter/view at a time.
 
 ---
 
@@ -126,7 +144,7 @@ Every spoken answer is evaluated across 5 key dimensions:
 
 ## 🛠️ Tech Stack
 
-- 🖥️ **Frontend & Application Framework**: Streamlit
+- 🖥️ **Frontend & Application Frameworks**: Streamlit (Python) & Vanilla JavaScript / Responsive CSS Web App (Vercel)
 - 🎙️ **Voice & Audio Pipeline**: Web Speech API (`SpeechSynthesis` & `webkitSpeechRecognition`), Web Audio HUD
 - 🧠 **AI & Evaluation Core**: Google Gemini API, Context-Aware LLM Prompt Engineering, Multi-Persona Orchestration
 - 💾 **Data & Session Persistence**: File-backed JSON registry with multi-user workspace isolation and active session persistence
