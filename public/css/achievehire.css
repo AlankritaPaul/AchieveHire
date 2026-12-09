@@ -1456,16 +1456,51 @@ html, body {
     padding: 12px 14px;
     cursor: pointer;
     color: var(--text-primary);
-    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
 }
 .ah-lib-cat-btn:hover {
     border-color: var(--brand-navy);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.08);
+}
+.ah-lib-cat-btn:active {
+    transform: scale(0.985);
 }
 .ah-lib-cat-btn.active {
     background: var(--surface);
     border-color: var(--brand-navy);
     border-left: 4px solid var(--brand-navy);
+}
+.ah-lib-step-box {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 16px;
+    animation: ahFadeStep 0.2s ease-out;
+}
+.ah-lib-step-hdr {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+.ah-lib-custom-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+@media (max-width: 680px) {
+    .ah-lib-custom-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+@keyframes ahFadeStep {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 .ah-lib-cat-title {
     font-family: var(--font-heading);

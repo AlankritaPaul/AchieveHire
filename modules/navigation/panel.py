@@ -90,9 +90,12 @@ def _go_one_step_back():
         if lib_hist:
             prev_snap = lib_hist.pop()
             st.session_state["lib_history"] = lib_hist
-            st.session_state.lib_cat = prev_snap.get("lib_cat", "job_role")
-            st.session_state.lib_sub_topic = prev_snap.get("lib_sub_topic", "Software Engineer")
+            st.session_state.lib_stage = prev_snap.get("lib_stage", 0)
+            st.session_state.lib_cat = prev_snap.get("lib_cat", "")
+            st.session_state.lib_sub_topic = prev_snap.get("lib_sub_topic", "")
             st.session_state.lib_custom_topic = prev_snap.get("lib_custom_topic", "")
+            st.session_state.lib_lang = prev_snap.get("lib_lang", "")
+            st.session_state.lib_diff = prev_snap.get("lib_diff", "")
             st.session_state.lib_batches = prev_snap.get("lib_batches", 0)
             st.rerun()
             return
@@ -749,6 +752,13 @@ def render_navigation_drawer(t: dict):
 
         if st.button("📚  Practice Question Library", key="nav_btn_practice_library", use_container_width=True):
             st.session_state["ac_screen"] = "practice_library"
+            st.session_state["lib_stage"] = 0
+            st.session_state["lib_cat"] = ""
+            st.session_state["lib_sub_topic"] = ""
+            st.session_state["lib_custom_topic"] = ""
+            st.session_state["lib_lang"] = ""
+            st.session_state["lib_diff"] = ""
+            st.session_state["lib_batches"] = 0
             st.session_state["lib_history"] = []
             st.session_state["nav_open"] = False
             st.rerun()

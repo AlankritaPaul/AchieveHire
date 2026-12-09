@@ -225,13 +225,14 @@
             this.animFrameId = null;
             this.ladderFrameId = null;
             this.authTab = 'new'; // 'new' | 'existing' | 'transfer'
-            this.libraryCategory = 'job_role';
-            this.librarySubTopic = 'Software Engineer';
+            this.libraryStage = 0; // 0: Category, 1: Sub-topic/Custom, 2: Language, 3: Level, 4: Questions
+            this.libraryCategory = '';
+            this.librarySubTopic = '';
             this.libraryCustomTopic = '';
-            this.libraryDifficulty = 'All';
+            this.libraryDifficulty = '';
             this.librarySearch = '';
             this.libraryBatches = 0;
-            this.libraryLang = 'English';
+            this.libraryLang = '';
             this.libraryStepStack = [];
             this.activeFeature = 'Live Voice AI';
         }
@@ -709,6 +710,16 @@
             this.manualInputOpen = false;
             if (page !== this.currentPage) {
                 this.libraryStepStack = [];
+                if (page === 'library') {
+                    this.libraryStage = 0;
+                    this.libraryCategory = '';
+                    this.librarySubTopic = '';
+                    this.libraryCustomTopic = '';
+                    this.libraryLang = '';
+                    this.libraryDifficulty = '';
+                    this.librarySearch = '';
+                    this.libraryBatches = 0;
+                }
             }
 
             if (replace) {
@@ -729,6 +740,7 @@
 
         _pushLibraryStep() {
             this.libraryStepStack.push({
+                libraryStage: this.libraryStage,
                 libraryCategory: this.libraryCategory,
                 librarySubTopic: this.librarySubTopic,
                 libraryCustomTopic: this.libraryCustomTopic,
@@ -749,6 +761,7 @@
 
             if (this.currentPage === 'library' && this.libraryStepStack.length > 0) {
                 const prevLib = this.libraryStepStack.pop();
+                this.libraryStage = prevLib.libraryStage;
                 this.libraryCategory = prevLib.libraryCategory;
                 this.librarySubTopic = prevLib.librarySubTopic;
                 this.libraryCustomTopic = prevLib.libraryCustomTopic;
@@ -1831,85 +1844,102 @@
                 return;
             }
             const categories = mgr.CATEGORIES;
-            const activeCat = mgr.CATEGORY_BY_KEY[this.libraryCategory] || categories[0];
-            if (!activeCat.subTopics.includes(this.librarySubTopic)) {
-                this.librarySubTopic = activeCat.subTopics[0];
-            }
+            const activeCat = this.libraryCategory ? mgr.CATEGORY_BY_KEY[this.libraryCategory] : null;
+            const stage = activeCat ? Math.max(1, this.libraryStage) : 0;
 
             root.innerHTML = `
                 <div class="ah-page">
                     <div class="ah-card">
                         <div style="margin-bottom:14px;">
-                            <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;">Unlimited Guided Preparation</div>
+                            <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;">Guided Preparation</div>
                             <h2 style="margin:0 0 6px;">Practice Question Library</h2>
                             <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
-                                Choose a preparation category below, select a sub-topic or enter your own custom role/skill, filter by language and difficulty, and generate unlimited additional question batches.
+                                Select your category, sub-topic or custom skill, language, and question level step by step to view questions, final answers, and expand +10 more anytime.
                             </p>
                         </div>
 
+                        <div class="ah-lib-step-hdr">1. Choose Preparation Category</div>
                         <div class="ah-lib-cat-grid" id="ah-lib-cats">
                             ${categories.map((cat) => `
-                                <button type="button" class="ah-lib-cat-btn ${cat.key === activeCat.key ? 'active' : ''}" data-libcat="${escapeHtml(cat.key)}">
+                                <button type="button" class="ah-lib-cat-btn ${activeCat && cat.key === activeCat.key ? 'active' : ''}" data-libcat="${escapeHtml(cat.key)}">
                                     <div class="ah-lib-cat-title">${escapeHtml(cat.title)}</div>
                                     <div class="ah-lib-cat-sub">${escapeHtml(cat.subtitle)}</div>
                                 </button>
                             `).join('')}
                         </div>
 
-                        <div style="padding-top:4px;border-top:1px solid var(--border);">
-                            <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-top:8px;">Sub-Topics · ${escapeHtml(activeCat.title)}</div>
-                            <div class="ah-lib-chip-row" id="ah-lib-subtopics">
-                                ${activeCat.subTopics.map((sub) => `
-                                    <button type="button" class="ah-lib-chip ${(!this.libraryCustomTopic && sub === this.librarySubTopic) ? 'active' : ''}" data-libsub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
-                                `).join('')}
+                        ${stage >= 1 && activeCat ? `
+                            <div class="ah-lib-step-box">
+                                <div class="ah-lib-step-hdr">2. Choose Sub-Topic · ${escapeHtml(activeCat.title)}</div>
+                                <div class="ah-lib-chip-row" id="ah-lib-subtopics">
+                                    ${activeCat.subTopics.map((sub) => `
+                                        <button type="button" class="ah-lib-chip ${(!this.libraryCustomTopic && sub === this.librarySubTopic) ? 'active' : ''}" data-libsub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
+                                    `).join('')}
+                                </div>
+                                ${activeCat.allowsCustom ? `
+                                    <div style="margin-top:8px;">
+                                        <label class="ah-label" for="ah-lib-custom">Not listed above? Enter your own custom role or technical skill</label>
+                                        <div class="ah-lib-custom-row">
+                                            <input type="text" class="ah-input" id="ah-lib-custom" value="${escapeHtml(this.libraryCustomTopic)}" placeholder="${escapeHtml(activeCat.customPlaceholder)}">
+                                            <button type="button" class="ah-btn" id="ah-lib-apply-custom">Use This Topic</button>
+                                        </div>
+                                    </div>
+                                ` : ''}
                             </div>
+                        ` : ''}
 
-                            ${activeCat.allowsCustom ? `
+                        ${stage >= 2 && activeCat ? `
+                            <div class="ah-lib-step-box">
+                                <div class="ah-lib-step-hdr">3. Choose Language</div>
+                                <div class="ah-lib-chip-row">
+                                    ${mgr.LANGUAGES.map((lang) => `
+                                        <button type="button" class="ah-lib-chip ${this.libraryLang === lang ? 'active' : ''}" data-liblang="${escapeHtml(lang)}">${escapeHtml(lang)}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${stage >= 3 && activeCat ? `
+                            <div class="ah-lib-step-box">
+                                <div class="ah-lib-step-hdr">4. Choose Question Level</div>
+                                <div class="ah-lib-chip-row">
+                                    ${mgr.DIFFICULTIES.map((diff) => `
+                                        <button type="button" class="ah-lib-chip ${this.libraryDifficulty === diff ? 'active' : ''}" data-libdiff="${escapeHtml(diff)}">${diff === 'All' ? 'All Levels' : escapeHtml(diff)}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${stage >= 4 && activeCat ? `
+                            <div class="ah-lib-step-box">
+                                <div class="ah-lib-step-hdr">5. Questions &amp; Final Answers</div>
                                 <div style="margin-bottom:12px;">
-                                    <label class="ah-label" for="ah-lib-custom">Custom Role / Topic (Optional — overrides preset above)</label>
-                                    <input type="text" class="ah-input" id="ah-lib-custom" value="${escapeHtml(this.libraryCustomTopic)}" placeholder="${escapeHtml(activeCat.customPlaceholder)}">
+                                    <input type="text" class="ah-input" id="ah-lib-search" value="${escapeHtml(this.librarySearch)}" placeholder="Filter questions by keyword...">
                                 </div>
-                            ` : ''}
-
-                            <div class="ah-lib-controls">
-                                <div>
-                                    <label class="ah-label" for="ah-lib-search">Search Questions / Keywords</label>
-                                    <input type="text" class="ah-input" id="ah-lib-search" value="${escapeHtml(this.librarySearch)}" placeholder="Filter by keyword...">
-                                </div>
-                                <div>
-                                    <label class="ah-label" for="ah-lib-lang">Language</label>
-                                    <select class="ah-input" id="ah-lib-lang">
-                                        ${mgr.LANGUAGES.map((l) => `<option value="${escapeHtml(l)}" ${this.libraryLang === l ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="ah-label" for="ah-lib-diff">Difficulty</label>
-                                    <select class="ah-input" id="ah-lib-diff">
-                                        ${mgr.DIFFICULTIES.map((d) => `<option value="${escapeHtml(d)}" ${this.libraryDifficulty === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
-                                    </select>
-                                </div>
+                                <div id="ah-lib-results"></div>
                             </div>
-                        </div>
-
-                        <div id="ah-lib-results"></div>
+                        ` : ''}
                     </div>
                 </div>
             `;
 
-            const resultsEl = root.querySelector('#ah-lib-results');
-            this._renderLibraryResults(resultsEl, activeCat);
+            if (stage >= 4 && activeCat) {
+                const resultsEl = root.querySelector('#ah-lib-results');
+                this._renderLibraryResults(resultsEl, activeCat);
+            }
 
             root.querySelectorAll('[data-libcat]').forEach((btn) => {
                 btn.onclick = () => {
                     const nextKey = btn.getAttribute('data-libcat');
-                    if (nextKey !== this.libraryCategory) {
-                        this._pushLibraryStep();
-                    }
+                    this._pushLibraryStep();
                     this.libraryCategory = nextKey;
-                    const nextCat = mgr.CATEGORY_BY_KEY[this.libraryCategory] || categories[0];
-                    this.librarySubTopic = nextCat.subTopics[0];
+                    this.librarySubTopic = '';
                     this.libraryCustomTopic = '';
+                    this.libraryLang = '';
+                    this.libraryDifficulty = '';
+                    this.librarySearch = '';
                     this.libraryBatches = 0;
+                    this.libraryStage = 1;
                     this._renderLibrary(root);
                 };
             });
@@ -1917,50 +1947,62 @@
             root.querySelectorAll('[data-libsub]').forEach((btn) => {
                 btn.onclick = () => {
                     const nextSub = btn.getAttribute('data-libsub');
-                    if (nextSub !== this.librarySubTopic || this.libraryCustomTopic || this.libraryBatches > 0) {
-                        this._pushLibraryStep();
-                    }
+                    this._pushLibraryStep();
                     this.librarySubTopic = nextSub;
                     this.libraryCustomTopic = '';
                     this.libraryBatches = 0;
+                    this.libraryStage = Math.max(2, this.libraryStage);
                     this._renderLibrary(root);
                 };
             });
 
             const customInp = root.querySelector('#ah-lib-custom');
+            const applyCustomBtn = root.querySelector('#ah-lib-apply-custom');
+            const applyCustom = () => {
+                if (!customInp) return;
+                const val = customInp.value.trim();
+                if (!val) return;
+                this._pushLibraryStep();
+                this.libraryCustomTopic = val;
+                this.librarySubTopic = '';
+                this.libraryBatches = 0;
+                this.libraryStage = Math.max(2, this.libraryStage);
+                this._renderLibrary(root);
+            };
+            if (applyCustomBtn) applyCustomBtn.onclick = applyCustom;
             if (customInp) {
-                customInp.oninput = (e) => {
-                    this.libraryCustomTopic = e.target.value;
-                    this.libraryBatches = 0;
-                    root.querySelectorAll('[data-libsub]').forEach((chip) => {
-                        chip.classList.toggle('active', !this.libraryCustomTopic.trim() && chip.getAttribute('data-libsub') === this.librarySubTopic);
-                    });
-                    this._renderLibraryResults(resultsEl, activeCat);
+                customInp.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyCustom();
+                    }
                 };
             }
+
+            root.querySelectorAll('[data-liblang]').forEach((btn) => {
+                btn.onclick = () => {
+                    this._pushLibraryStep();
+                    this.libraryLang = btn.getAttribute('data-liblang');
+                    this.libraryStage = Math.max(3, this.libraryStage);
+                    this._renderLibrary(root);
+                };
+            });
+
+            root.querySelectorAll('[data-libdiff]').forEach((btn) => {
+                btn.onclick = () => {
+                    this._pushLibraryStep();
+                    this.libraryDifficulty = btn.getAttribute('data-libdiff');
+                    this.libraryBatches = 0;
+                    this.libraryStage = 4;
+                    this._renderLibrary(root);
+                };
+            });
 
             const searchInp = root.querySelector('#ah-lib-search');
-            if (searchInp) {
+            if (searchInp && activeCat) {
+                const resultsEl = root.querySelector('#ah-lib-results');
                 searchInp.oninput = (e) => {
                     this.librarySearch = e.target.value;
-                    this._renderLibraryResults(resultsEl, activeCat);
-                };
-            }
-
-            const langSel = root.querySelector('#ah-lib-lang');
-            if (langSel) {
-                langSel.onchange = (e) => {
-                    this._pushLibraryStep();
-                    this.libraryLang = e.target.value;
-                    this._renderLibraryResults(resultsEl, activeCat);
-                };
-            }
-
-            const diffSel = root.querySelector('#ah-lib-diff');
-            if (diffSel) {
-                diffSel.onchange = (e) => {
-                    this._pushLibraryStep();
-                    this.libraryDifficulty = e.target.value;
                     this._renderLibraryResults(resultsEl, activeCat);
                 };
             }
@@ -1973,8 +2015,8 @@
                 categoryKey: activeCat.key,
                 subTopic: this.librarySubTopic,
                 customTopic: this.libraryCustomTopic,
-                language: this.libraryLang,
-                difficulty: this.libraryDifficulty,
+                language: this.libraryLang || 'English',
+                difficulty: this.libraryDifficulty || 'All',
                 searchQuery: this.librarySearch,
                 extraBatches: this.libraryBatches,
             });
@@ -1982,14 +2024,14 @@
 
             resultsEl.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.84rem;color:var(--text-secondary);">
-                    <span>Showing <strong style="color:var(--text-primary);">${list.length}</strong> questions for <strong style="color:var(--text-primary);">${escapeHtml(activeLabel)}</strong> (${escapeHtml(this.libraryLang)} · ${escapeHtml(this.libraryDifficulty)})</span>
+                    <span>Showing <strong style="color:var(--text-primary);">${list.length}</strong> questions for <strong style="color:var(--text-primary);">${escapeHtml(activeLabel)}</strong> (${escapeHtml(this.libraryLang)} · ${escapeHtml(this.libraryDifficulty === 'All' ? 'All Levels' : this.libraryDifficulty)})</span>
                 </div>
 
                 ${list.length === 0 ? `
-                    <div class="ah-info-callout">No questions matched that keyword/difficulty combination. Clear your filter or generate more questions below.</div>
+                    <div class="ah-info-callout">No questions matched that keyword/level combination. Clear your filter or generate more questions below.</div>
                 ` : `<div style="display:flex;flex-direction:column;gap:10px;">
                     ${list.map((item, idx) => `
-                        <details class="ac-qa-item" ${idx < 2 ? 'open' : ''}>
+                        <details class="ac-qa-item" open>
                             <summary>
                                 <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                     <span class="ah-lib-diff ${escapeHtml(item.difficulty.toLowerCase())}">${escapeHtml(item.difficulty)}</span>
@@ -1998,10 +2040,10 @@
                             </summary>
                             <div class="ac-qa-body">
                                 <div style="margin-bottom:8px;">
-                                    <strong>Recommended Structure:</strong> ${escapeHtml(item.framework)}
+                                    <strong>Answering Framework:</strong> ${escapeHtml(item.framework)}
                                 </div>
                                 <div>
-                                    <strong>Sample Answer Guide:</strong> ${escapeHtml(item.model_answer)}
+                                    <strong>Final Answer Guide:</strong> ${escapeHtml(item.model_answer)}
                                 </div>
                             </div>
                         </details>

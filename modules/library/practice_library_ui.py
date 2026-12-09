@@ -734,16 +734,18 @@ def render_practice_library_page():
     render_top_nav_bar(t, title="Practice Question Library")
 
     # Session state initialization
+    if "lib_stage" not in st.session_state:
+        st.session_state.lib_stage = 0
     if "lib_cat" not in st.session_state:
-        st.session_state.lib_cat = LIBRARY_CATEGORIES[0]["key"]
+        st.session_state.lib_cat = ""
     if "lib_sub_topic" not in st.session_state:
-        st.session_state.lib_sub_topic = LIBRARY_CATEGORIES[0]["sub_topics"][0]
+        st.session_state.lib_sub_topic = ""
     if "lib_custom_topic" not in st.session_state:
         st.session_state.lib_custom_topic = ""
     if "lib_lang" not in st.session_state:
-        st.session_state.lib_lang = "English"
+        st.session_state.lib_lang = ""
     if "lib_diff" not in st.session_state:
-        st.session_state.lib_diff = "All"
+        st.session_state.lib_diff = ""
     if "lib_batches" not in st.session_state:
         st.session_state.lib_batches = 0
     if "lib_history" not in st.session_state:
@@ -752,127 +754,164 @@ def render_practice_library_page():
     def _push_lib_snapshot():
         hist = list(st.session_state.get("lib_history", []))
         hist.append({
+            "lib_stage": st.session_state.lib_stage,
             "lib_cat": st.session_state.lib_cat,
             "lib_sub_topic": st.session_state.lib_sub_topic,
             "lib_custom_topic": st.session_state.lib_custom_topic,
+            "lib_lang": st.session_state.lib_lang,
+            "lib_diff": st.session_state.lib_diff,
             "lib_batches": st.session_state.lib_batches,
         })
         st.session_state.lib_history = hist[-20:]
 
-    active_cat = CATEGORY_BY_KEY.get(st.session_state.lib_cat, LIBRARY_CATEGORIES[0])
-    if st.session_state.lib_sub_topic not in active_cat["sub_topics"]:
-        st.session_state.lib_sub_topic = active_cat["sub_topics"][0]
+    active_cat = CATEGORY_BY_KEY.get(st.session_state.lib_cat)
+    stage = max(1, st.session_state.lib_stage) if active_cat else 0
 
     st.markdown(clean_html(f"""
     <div style="max-width:1100px; margin: 18px auto 12px; padding: 0 12px;">
         <div style="display:inline-block; background:{t['accent_soft']}; color:{t['accent']}; font-size:0.78rem; font-weight:700; padding:4px 12px; border-radius:50px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">
-            Unlimited Guided Preparation
+            Guided Preparation
         </div>
         <h1 style="font-size: 2.05rem; font-weight: 800; color:{t['text_primary']}; margin:0 0 6px;">
             Practice Question Library
         </h1>
         <p style="font-size: 0.98rem; color:{t['text_secondary']}; margin:0;">
-            Select any preparation category below, drill down into a sub-topic or enter your own custom role/skill, and generate unlimited practice batches across English, Hindi, and Hinglish.
+            Select your category, sub-topic or custom skill, language, and question level step by step to view questions, final answers, and expand +10 more anytime.
         </p>
     </div>
     """), unsafe_allow_html=True)
 
     # ── 1. FIVE DESCRIPTIVE CATEGORY OPTIONS ────────────────────────────────
+    st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:8px 0 8px;'>1. Choose Preparation Category</div>", unsafe_allow_html=True)
     cat_cols = st.columns(5)
     for col, cat in zip(cat_cols, LIBRARY_CATEGORIES):
         with col:
-            is_sel = (cat["key"] == active_cat["key"])
+            is_sel = bool(active_cat and cat["key"] == active_cat["key"])
             btn_label = f"✓ {cat['title']}" if is_sel else cat["title"]
             if st.button(btn_label, key=f"lib_cat_btn_{cat['key']}", use_container_width=True):
-                if cat["key"] != st.session_state.lib_cat:
-                    _push_lib_snapshot()
-                st.session_state.lib_cat = cat["key"]
-                st.session_state.lib_sub_topic = cat["sub_topics"][0]
-                st.session_state.lib_custom_topic = ""
-                st.session_state.lib_batches = 0
-                st.rerun()
-
-    st.markdown(clean_html(f"""
-    <div style="background:{t['surface']}; border:1px solid {t['border']}; border-left:4px solid {t['accent']}; border-radius:10px; padding:12px 16px; margin: 12px 0 16px;">
-        <div style="font-weight:700; font-size:1rem; color:{t['text_primary']};">{html.escape(active_cat['title'])}</div>
-        <div style="font-size:0.88rem; color:{t['text_secondary']}; margin-top:2px;">{html.escape(active_cat['subtitle'])}</div>
-    </div>
-    """), unsafe_allow_html=True)
-
-    # ── 2. SUB-TOPIC SELECTOR + FILTERS ─────────────────────────────────────
-    f1, f2, f3, f4 = st.columns([2.2, 1.4, 1.2, 1.8])
-    with f1:
-        chosen_sub = st.selectbox(
-            "Sub-Topic / Focus Area",
-            options=active_cat["sub_topics"],
-            index=active_cat["sub_topics"].index(st.session_state.lib_sub_topic),
-            key="lib_sub_select",
-        )
-        if chosen_sub != st.session_state.lib_sub_topic:
-            _push_lib_snapshot()
-            st.session_state.lib_sub_topic = chosen_sub
-            st.session_state.lib_batches = 0
-    with f2:
-        chosen_lang = st.selectbox(
-            "Language",
-            options=SUPPORTED_LANGUAGES,
-            index=SUPPORTED_LANGUAGES.index(st.session_state.lib_lang),
-            key="lib_lang_select",
-        )
-        st.session_state.lib_lang = chosen_lang
-    with f3:
-        chosen_diff = st.selectbox(
-            "Difficulty",
-            options=DIFFICULTY_LEVELS,
-            index=DIFFICULTY_LEVELS.index(st.session_state.lib_diff),
-            key="lib_diff_select",
-        )
-        st.session_state.lib_diff = chosen_diff
-    with f4:
-        search_val = st.text_input("Search Questions / Keywords", placeholder="Filter by keyword...", key="lib_search_input")
-
-    custom_val = ""
-    if active_cat["allows_custom"]:
-        custom_val = st.text_input(
-            "Custom Role / Topic (Optional — overrides preset above)",
-            value=st.session_state.lib_custom_topic,
-            placeholder=active_cat["custom_placeholder"],
-            key="lib_custom_input",
-        )
-        st.session_state.lib_custom_topic = custom_val
-
-    questions = get_practice_questions(
-        cat_key=active_cat["key"],
-        sub_topic=st.session_state.lib_sub_topic,
-        custom_topic=custom_val,
-        language=st.session_state.lib_lang,
-        difficulty=st.session_state.lib_diff,
-        search_query=search_val,
-        extra_batches=st.session_state.lib_batches,
-    )
-
-    active_label = custom_val.strip() if custom_val.strip() else st.session_state.lib_sub_topic
-    st.caption(f"Showing {len(questions)} questions for **{active_label}** ({st.session_state.lib_lang} · {st.session_state.lib_diff})")
-
-    if not questions:
-        st.info("No questions matched that keyword/difficulty combination. Clear your search or generate more questions below.")
-    else:
-        for i, q in enumerate(questions, start=1):
-            badge = f"[{q['difficulty']}]"
-            with st.expander(f"Q{i}. {badge} {q['question']}", expanded=(i <= 2)):
-                st.markdown(f"**Answering Framework:** {q['framework']}")
-                st.markdown(f"**Model Answer Guide:** {q['model_answer']}")
-
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-    b1, b2 = st.columns([1.6, 1.0])
-    with b1:
-        if st.button("Generate +10 More Questions", key="lib_generate_more_btn", type="primary", use_container_width=True):
-            _push_lib_snapshot()
-            st.session_state.lib_batches += 1
-            st.rerun()
-    with b2:
-        if st.session_state.lib_batches > 0:
-            if st.button("Reset to Initial Pool", key="lib_reset_pool_btn", use_container_width=True):
                 _push_lib_snapshot()
+                st.session_state.lib_cat = cat["key"]
+                st.session_state.lib_sub_topic = ""
+                st.session_state.lib_custom_topic = ""
+                st.session_state.lib_lang = ""
+                st.session_state.lib_diff = ""
                 st.session_state.lib_batches = 0
+                st.session_state.lib_stage = 1
                 st.rerun()
+
+    # ── 2. SUB-TOPICS + INLINE CUSTOM INPUT ─────────────────────────────────
+    if stage >= 1 and active_cat:
+        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>2. Choose Sub-Topic · {html.escape(active_cat['title'])}</div>", unsafe_allow_html=True)
+
+        subs = active_cat["sub_topics"]
+        sub_cols = st.columns(3)
+        for idx, sub in enumerate(subs):
+            with sub_cols[idx % 3]:
+                is_sub_sel = (not st.session_state.lib_custom_topic and sub == st.session_state.lib_sub_topic)
+                sub_lbl = f"✓ {sub}" if is_sub_sel else sub
+                if st.button(sub_lbl, key=f"lib_sub_btn_{active_cat['key']}_{idx}", use_container_width=True):
+                    _push_lib_snapshot()
+                    st.session_state.lib_sub_topic = sub
+                    st.session_state.lib_custom_topic = ""
+                    st.session_state.lib_batches = 0
+                    st.session_state.lib_stage = max(2, st.session_state.lib_stage)
+                    st.rerun()
+
+        if active_cat["allows_custom"]:
+            c_in, c_btn = st.columns([3.2, 1.0])
+            with c_in:
+                custom_val = st.text_input(
+                    "Not listed above? Enter your own custom role or technical skill",
+                    value=st.session_state.lib_custom_topic,
+                    placeholder=active_cat["custom_placeholder"],
+                    key="lib_custom_input",
+                )
+            with c_btn:
+                st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+                apply_clicked = st.button("Use This Topic", key="lib_apply_custom_btn", use_container_width=True)
+            cleaned_custom = (custom_val or "").strip()
+            if (apply_clicked and cleaned_custom) or (cleaned_custom and cleaned_custom != st.session_state.lib_custom_topic):
+                _push_lib_snapshot()
+                st.session_state.lib_custom_topic = cleaned_custom
+                st.session_state.lib_sub_topic = ""
+                st.session_state.lib_batches = 0
+                st.session_state.lib_stage = max(2, st.session_state.lib_stage)
+                st.rerun()
+
+    # ── 3. LANGUAGE ─────────────────────────────────────────────────────────
+    if stage >= 2 and active_cat:
+        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>3. Choose Language</div>", unsafe_allow_html=True)
+        l_cols = st.columns(len(SUPPORTED_LANGUAGES))
+        for col, lang in zip(l_cols, SUPPORTED_LANGUAGES):
+            with col:
+                l_lbl = f"✓ {lang}" if st.session_state.lib_lang == lang else lang
+                if st.button(l_lbl, key=f"lib_lang_btn_{lang}", use_container_width=True):
+                    _push_lib_snapshot()
+                    st.session_state.lib_lang = lang
+                    st.session_state.lib_stage = max(3, st.session_state.lib_stage)
+                    st.rerun()
+
+    # ── 4. QUESTION LEVEL (DIFFICULTY) ──────────────────────────────────────
+    if stage >= 3 and active_cat:
+        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>4. Choose Question Level</div>", unsafe_allow_html=True)
+        d_cols = st.columns(len(DIFFICULTY_LEVELS))
+        for col, diff in zip(d_cols, DIFFICULTY_LEVELS):
+            with col:
+                disp = "All Levels" if diff == "All" else diff
+                d_lbl = f"✓ {disp}" if st.session_state.lib_diff == diff else disp
+                if st.button(d_lbl, key=f"lib_diff_btn_{diff}", use_container_width=True):
+                    _push_lib_snapshot()
+                    st.session_state.lib_diff = diff
+                    st.session_state.lib_batches = 0
+                    st.session_state.lib_stage = 4
+                    st.rerun()
+
+    # ── 5. QUESTIONS, FINAL ANSWERS & +10 EXPANSION ─────────────────────────
+    if stage >= 4 and active_cat:
+        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>5. Questions & Final Answers</div>", unsafe_allow_html=True)
+        search_val = st.text_input("Filter questions by keyword", placeholder="Filter by keyword...", key="lib_search_input")
+
+        chosen_lang = st.session_state.lib_lang or "English"
+        chosen_diff = st.session_state.lib_diff or "All"
+        custom_topic_active = st.session_state.lib_custom_topic.strip()
+
+        questions = get_practice_questions(
+            cat_key=active_cat["key"],
+            sub_topic=st.session_state.lib_sub_topic,
+            custom_topic=custom_topic_active,
+            language=chosen_lang,
+            difficulty=chosen_diff,
+            search_query=search_val,
+            extra_batches=st.session_state.lib_batches,
+        )
+
+        active_label = custom_topic_active if custom_topic_active else st.session_state.lib_sub_topic
+        disp_diff = "All Levels" if chosen_diff == "All" else chosen_diff
+        st.caption(f"Showing {len(questions)} questions for **{active_label}** ({chosen_lang} · {disp_diff})")
+
+        if not questions:
+            st.info("No questions matched that keyword/level combination. Clear your search or generate more questions below.")
+        else:
+            for i, q in enumerate(questions, start=1):
+                badge = f"[{q['difficulty']}]"
+                with st.expander(f"Q{i}. {badge} {q['question']}", expanded=True):
+                    st.markdown(f"**Answering Framework:** {q['framework']}")
+                    st.markdown(f"**Final Answer Guide:** {q['model_answer']}")
+
+        st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+        b1, b2 = st.columns([1.6, 1.0])
+        with b1:
+            if st.button("Generate +10 More Questions", key="lib_generate_more_btn", type="primary", use_container_width=True):
+                _push_lib_snapshot()
+                st.session_state.lib_batches += 1
+                st.rerun()
+        with b2:
+            if st.session_state.lib_batches > 0:
+                if st.button("Reset to Initial Pool", key="lib_reset_pool_btn", use_container_width=True):
+                    _push_lib_snapshot()
+                    st.session_state.lib_batches = 0
+                    st.rerun()
