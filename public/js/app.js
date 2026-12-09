@@ -999,8 +999,12 @@
                     desc: 'Evaluations scored across Technical Depth, System Thinking, Communication, and Clarity.'
                 },
                 {
+                    title: '6-Stage Adaptive Ladder',
+                    desc: 'Sequentially unlocked rounds progressing from fundamentals to executive panel simulations.'
+                },
+                {
                     title: 'Practice Question Library',
-                    desc: 'Structured reference prompts and answering frameworks accessible from your menu.'
+                    desc: 'Five preparation categories with unlimited Q&A batches, custom topics, and model answers.'
                 }
             ];
 
@@ -1091,11 +1095,13 @@
                     <div class="ah-reel-track">
                         <div class="ah-reel-item">Choose Any Role &amp; Company <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Unlimited Q&amp;A Bank <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Honest Scorecards <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Track Your Growth <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Browser-Private Data <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Choose Any Role &amp; Company <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Unlimited Q&amp;A Bank <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Honest Scorecards <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Track Your Growth <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">Browser-Private Data <span class="ah-reel-sep">·</span></div>

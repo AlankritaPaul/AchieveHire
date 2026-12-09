@@ -645,7 +645,7 @@ def _inject_css(t: dict):
         transform: translateY(-50%);
         display: flex;
         flex-direction: column;
-        gap: 10px; /* Elevated spacing so footer and brainchild credit remain fully visible */
+        gap: 8px; /* Elevated spacing so footer and brainchild credit remain fully visible */
         z-index: 90;
         pointer-events: auto;
     }}
@@ -721,6 +721,41 @@ def _inject_css(t: dict):
             right: auto;
             top: auto;
         }}
+    }}
+
+    /* ── Calm Left-to-Right Readable Marquee Strip ───────────────────── */
+    .ac-reel-wrapper {{
+        max-width: 1120px;
+        margin: 28px auto 8px;
+        background-color: {"#161B22" if is_dark else "#0F2942"};
+        border: 1px solid {t["border"]};
+        border-radius: 8px;
+        overflow: hidden;
+        padding: 11px 0;
+    }}
+    .ac-reel-track {{
+        display: flex;
+        width: max-content;
+        animation: acCinemaReel 44s linear infinite;
+    }}
+    .ac-reel-item {{
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: {"#E2E8F0" if is_dark else "#F8FAFC"};
+        padding: 0 28px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+    }}
+    .ac-reel-sep {{
+        color: {t["accent"]};
+        font-weight: 700;
+    }}
+    @keyframes acCinemaReel {{
+        0%   {{ transform: translateX(-50%); }}
+        100% {{ transform: translateX(0); }}
     }}
 
     /* ── Streamlit Expander styling ───────────────────────────────────── */
@@ -2161,6 +2196,10 @@ def _render_hero(t: dict):
                 <span class="ac-feature-oval-icon">🏆</span>
                 <span class="ac-feature-oval-text">6-Stage Ladder</span>
             </div>
+            <div class="ac-feature-oval-pill">
+                <span class="ac-feature-oval-icon">📚</span>
+                <span class="ac-feature-oval-text">Practice Question Library</span>
+            </div>
         </div>
     </div>
     """), unsafe_allow_html=True)
@@ -2216,6 +2255,22 @@ def _render_core_principle(t: dict):
         </div>
         <div style="margin-top:18px; padding:13px 18px; border-radius:10px; background:rgba(59, 130, 246, 0.10); border-left:4px solid #2563EB; text-align:center; font-size:0.96rem; font-weight:600; color:{t['text_primary']}; line-height:1.5;">
             <span>📌</span> <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
+        </div>
+        <div class="ac-reel-wrapper" aria-label="Platform highlights">
+            <div class="ac-reel-track">
+                <div class="ac-reel-item">Choose Any Role &amp; Company <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">English · Hindi · Hinglish <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Unlimited Q&amp;A Bank <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Honest Scorecards <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Track Your Growth <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Browser-Private Data <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Choose Any Role &amp; Company <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">English · Hindi · Hinglish <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Unlimited Q&amp;A Bank <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Honest Scorecards <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Track Your Growth <span class="ac-reel-sep">·</span></div>
+                <div class="ac-reel-item">Browser-Private Data <span class="ac-reel-sep">·</span></div>
+            </div>
         </div>
     </div>
     """), unsafe_allow_html=True)
