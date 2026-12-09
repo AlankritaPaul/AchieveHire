@@ -217,10 +217,19 @@ def _build_initial_curated_pool(cat_key: str, topic: str, lang: str) -> list[dic
     elif cat_key == "tech_tracks":
         # Check if specialized curated bank matches topic cleanly
         topic_lower = t.lower()
-        for bank_cat, bank_qs in (SPEC_BANK or {}).items():
+        for bank_cat, bank_payload in (SPEC_BANK or {}).items():
             if topic_lower in bank_cat.lower() or bank_cat.lower() in topic_lower:
-                for idx, q in enumerate(bank_qs[:6]):
-                    diff = "Easy" if idx < 2 else ("Moderate" if idx < 4 else "Hard")
+                flat_qs = []
+                if isinstance(bank_payload, dict):
+                    for diff_key in ("Easy", "Moderate", "Hard"):
+                        for q in (bank_payload.get(diff_key) or [])[:2]:
+                            flat_qs.append((diff_key, q))
+                elif isinstance(bank_payload, list):
+                    for idx, q in enumerate(bank_payload[:6]):
+                        diff_lbl = "Easy" if idx < 2 else ("Moderate" if idx < 4 else "Hard")
+                        flat_qs.append((diff_lbl, q))
+
+                for idx, (diff, q) in enumerate(flat_qs[:6]):
                     q_txt = _localized_text(
                         lang,
                         q.get("text_en", ""),
@@ -232,7 +241,7 @@ def _build_initial_curated_pool(cat_key: str, topic: str, lang: str) -> list[dic
                     items.append({
                         "id": f"{cat_key}_spec_{idx}",
                         "category": cat_key,
-                        "sub_topic": topic,
+                        "sub_topic": t,
                         "difficulty": diff,
                         "question": q_txt,
                         "framework": pts,

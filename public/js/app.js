@@ -838,7 +838,9 @@
 
             topBar.innerHTML = `
                 <div class="ac-top-left">
-                    <button id="btn-open-drawer" class="ah-btn" title="Open navigation menu" aria-label="Open menu">Menu</button>
+                    <button id="btn-open-drawer" class="ah-hamburger-btn" title="Open navigation" aria-label="Open navigation">
+                        <span></span><span></span><span></span>
+                    </button>
                     ${isSub ? `<button id="btn-top-back" class="ah-btn">← Back</button>` : ''}
                     ${crumb ? `<span class="ac-breadcrumb">${escapeHtml(crumb)}</span>` : ''}
                 </div>
@@ -1051,41 +1053,50 @@
                     </div>
                 </section>
 
-                <!-- Section 7: Scroll-Down Structured Action Boxes -->
+                <!-- Section 7: Scroll-Down Creative Preparation Cards -->
                 <section>
-                    <div class="ah-section-heading">Get Started &amp; Preparation Workflow</div>
+                    <div class="ah-section-heading">From Setup to Honest Feedback</div>
                     <div class="ah-workflow-grid">
-                        <div class="ah-action-card-wrap">
-                            <div class="ah-action-box">
-                                <div class="ah-step-tag">01 · How To Use</div>
-                                <div class="ah-action-title">Set Up Your Voice Environment</div>
+                        <div class="ah-action-card-wrap ah-craft-setup" data-craft-card="setup">
+                            <div>
+                                <div class="ah-craft-meta">
+                                    <span class="ah-craft-kicker">Step One · Setup</span>
+                                    <span class="ah-craft-num">01</span>
+                                </div>
+                                <div class="ah-action-title">Microphone &amp; Language Check</div>
                                 <div class="ah-action-body">
-                                    Generate or sign in with your unique User ID, select English, Hindi, or Hinglish, and verify your microphone before entering any interview room.
+                                    Create your candidate ID, pick English, Hindi, or Hinglish, and test your mic clarity before stepping in.
                                 </div>
                             </div>
-                            <button id="btn-land-guide" class="ah-btn full">Open Quick Guide</button>
+                            <button type="button" id="btn-land-guide" class="ah-craft-btn">Open Setup Guide</button>
                         </div>
 
-                        <div class="ah-action-card-wrap">
-                            <div class="ah-action-box">
-                                <div class="ah-step-tag">02 · Start Rehearsal</div>
-                                <div class="ah-action-title">Begin Live Voice Simulation</div>
+                        <div class="ah-action-card-wrap ah-craft-room" data-craft-card="room">
+                            <div>
+                                <div class="ah-craft-meta">
+                                    <span class="ah-craft-kicker">Step Two · Practice Room</span>
+                                    <span class="ah-craft-num">02</span>
+                                </div>
+                                <div class="ah-action-title">Step Into a Practice Room</div>
                                 <div class="ah-action-body">
-                                    Choose the 6-Round Job Ladder, Specialized Technical Track, or 30-Minute Sprint Drill. Listen carefully and respond naturally using Stop Mic &amp; Send Response when ready.
+                                    Choose 6-Round Role Prep, a Focused Technical Track, or a 30-minute sprint — speak naturally at your own pace.
                                 </div>
                             </div>
-                            <button id="btn-land-start" class="ah-btn primary full">Start Interview</button>
+                            <button type="button" id="btn-land-start" class="ah-craft-btn">Choose an Interview Track</button>
                         </div>
 
-                        <div class="ah-action-card-wrap">
-                            <div class="ah-action-box">
-                                <div class="ah-step-tag">03 · Audit &amp; Improve</div>
-                                <div class="ah-action-title">Review 9-Criteria PDF Report</div>
+                        <div class="ah-action-card-wrap ah-craft-library" data-craft-card="library">
+                            <div>
+                                <div class="ah-craft-meta">
+                                    <span class="ah-craft-kicker">Step Three · Bank &amp; Notes</span>
+                                    <span class="ah-craft-num">03</span>
+                                </div>
+                                <div class="ah-action-title">Question Bank &amp; Readiness</div>
                                 <div class="ah-action-body">
-                                    Inspect question-by-question spoken transcripts against model benchmark answers, track round progression, and export your audit-stamped PDF report.
+                                    Explore unlimited role, skill, and STAR practice prompts anytime and compare your spoken answers against clear criteria.
                                 </div>
                             </div>
-                            <button id="btn-land-audit" class="ah-btn full">View Sample Audit</button>
+                            <button type="button" id="btn-land-audit" class="ah-craft-btn">Open Question Library</button>
                         </div>
                     </div>
                 </section>
@@ -1153,9 +1164,35 @@
                 });
             });
 
-            document.getElementById('btn-land-guide').onclick = () => this.toggleDrawer(true);
-            document.getElementById('btn-land-start').onclick = () => this.requireAuthOrNavigate('jr_setup');
-            document.getElementById('btn-land-audit').onclick = () => this.navigateTo('library');
+            const craftCards = root.querySelectorAll('.ah-action-card-wrap');
+            const activateDeepCard = (targetCard) => {
+                craftCards.forEach((c) => c.classList.remove('is-deep-active'));
+                targetCard.classList.add('is-deep-active');
+            };
+            craftCards.forEach((card) => {
+                card.addEventListener('pointerdown', () => activateDeepCard(card));
+                card.addEventListener('click', (e) => {
+                    activateDeepCard(card);
+                    if (e.target.closest('button')) return;
+                    const kind = card.getAttribute('data-craft-card');
+                    if (kind === 'setup') window.setTimeout(() => this.toggleDrawer(true), 140);
+                    else if (kind === 'room') window.setTimeout(() => this.requireAuthOrNavigate('jr_setup'), 140);
+                    else if (kind === 'library') window.setTimeout(() => this.navigateTo('library'), 140);
+                });
+            });
+
+            document.getElementById('btn-land-guide').onclick = (e) => {
+                activateDeepCard(e.target.closest('.ah-action-card-wrap'));
+                window.setTimeout(() => this.toggleDrawer(true), 140);
+            };
+            document.getElementById('btn-land-start').onclick = (e) => {
+                activateDeepCard(e.target.closest('.ah-action-card-wrap'));
+                window.setTimeout(() => this.requireAuthOrNavigate('jr_setup'), 140);
+            };
+            document.getElementById('btn-land-audit').onclick = (e) => {
+                activateDeepCard(e.target.closest('.ah-action-card-wrap'));
+                window.setTimeout(() => this.navigateTo('library'), 140);
+            };
         }
 
         // =========================================================================

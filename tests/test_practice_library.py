@@ -72,6 +72,14 @@ class PracticeLibraryTests(unittest.TestCase):
         self.assertGreaterEqual(len(searched), 1)
         self.assertIn("All", DIFFICULTY_LEVELS)
 
+    def test_all_categories_and_preset_topics_render_cleanly(self):
+        for cat in LIBRARY_CATEGORIES:
+            for sub in cat["sub_topics"]:
+                qs = get_practice_questions(cat["key"], sub, extra_batches=0)
+                self.assertEqual(len(qs), 10, f"Expected 10 base questions for {cat['key']}/{sub}")
+                qs_more = get_practice_questions(cat["key"], sub, extra_batches=1)
+                self.assertEqual(len(qs_more), 20, f"Expected 20 expanded questions for {cat['key']}/{sub}")
+
 
 if __name__ == "__main__":
     unittest.main()

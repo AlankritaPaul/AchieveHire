@@ -737,8 +737,8 @@ def render_navigation_drawer(t: dict):
                 _guard_nav_access("Last-Minute Preparation Interview", "interview_last_minute")
 
         if st.button("📚  Practice Question Library", key="nav_btn_practice_library", use_container_width=True):
-            st.session_state.ac_screen = "practice_library"
-            st.session_state.ac_drawer_open = False
+            st.session_state["ac_screen"] = "practice_library"
+            st.session_state["nav_open"] = False
             st.rerun()
 
         user_id = st.session_state.get("user_id")

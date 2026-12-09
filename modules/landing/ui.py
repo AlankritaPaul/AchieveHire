@@ -1051,6 +1051,8 @@ def _inject_css(t: dict):
             margin-top: 36px !important;
         }}
         .ac-footer-inner {{
+            display: flex !important;
+            grid-template-columns: 1fr !important;
             flex-direction: column !important;
             text-align: left !important;
             align-items: flex-start !important;
