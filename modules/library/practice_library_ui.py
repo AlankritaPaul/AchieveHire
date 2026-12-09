@@ -746,6 +746,18 @@ def render_practice_library_page():
         st.session_state.lib_diff = "All"
     if "lib_batches" not in st.session_state:
         st.session_state.lib_batches = 0
+    if "lib_history" not in st.session_state:
+        st.session_state.lib_history = []
+
+    def _push_lib_snapshot():
+        hist = list(st.session_state.get("lib_history", []))
+        hist.append({
+            "lib_cat": st.session_state.lib_cat,
+            "lib_sub_topic": st.session_state.lib_sub_topic,
+            "lib_custom_topic": st.session_state.lib_custom_topic,
+            "lib_batches": st.session_state.lib_batches,
+        })
+        st.session_state.lib_history = hist[-20:]
 
     active_cat = CATEGORY_BY_KEY.get(st.session_state.lib_cat, LIBRARY_CATEGORIES[0])
     if st.session_state.lib_sub_topic not in active_cat["sub_topics"]:
@@ -772,6 +784,8 @@ def render_practice_library_page():
             is_sel = (cat["key"] == active_cat["key"])
             btn_label = f"✓ {cat['title']}" if is_sel else cat["title"]
             if st.button(btn_label, key=f"lib_cat_btn_{cat['key']}", use_container_width=True):
+                if cat["key"] != st.session_state.lib_cat:
+                    _push_lib_snapshot()
                 st.session_state.lib_cat = cat["key"]
                 st.session_state.lib_sub_topic = cat["sub_topics"][0]
                 st.session_state.lib_custom_topic = ""
@@ -795,6 +809,7 @@ def render_practice_library_page():
             key="lib_sub_select",
         )
         if chosen_sub != st.session_state.lib_sub_topic:
+            _push_lib_snapshot()
             st.session_state.lib_sub_topic = chosen_sub
             st.session_state.lib_batches = 0
     with f2:
@@ -852,10 +867,12 @@ def render_practice_library_page():
     b1, b2 = st.columns([1.6, 1.0])
     with b1:
         if st.button("Generate +10 More Questions", key="lib_generate_more_btn", type="primary", use_container_width=True):
+            _push_lib_snapshot()
             st.session_state.lib_batches += 1
             st.rerun()
     with b2:
         if st.session_state.lib_batches > 0:
             if st.button("Reset to Initial Pool", key="lib_reset_pool_btn", use_container_width=True):
+                _push_lib_snapshot()
                 st.session_state.lib_batches = 0
                 st.rerun()

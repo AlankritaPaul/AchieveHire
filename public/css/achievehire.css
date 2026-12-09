@@ -445,6 +445,13 @@ html, body {
     align-items: start;
 }
 
+.ah-left-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
 .ah-ladder-aside {
     width: 100%;
     display: flex;
@@ -459,9 +466,41 @@ html, body {
     width: 100%;
     max-width: 380px;
     height: auto;
-    aspect-ratio: 380 / 500;
+    aspect-ratio: 380 / 420;
     display: block;
     background: transparent;
+}
+
+.ah-side-points {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ah-side-point {
+    background-color: var(--surface-glass);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.ah-side-point-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+
+.ah-side-point-text {
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: var(--text-secondary);
+    margin: 0;
 }
 
 .ah-capabilities-grid {
@@ -512,6 +551,16 @@ html, body {
 
 @media (max-width: 1080px) {
     .ah-hero-wrap { padding-top: 8px; }
+    .ah-side-points {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+}
+@media (max-width: 680px) {
+    .ah-side-points {
+        grid-template-columns: 1fr;
+    }
 }
 
 .ah-welcome-kicker {

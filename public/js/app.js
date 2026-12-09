@@ -232,6 +232,7 @@
             this.librarySearch = '';
             this.libraryBatches = 0;
             this.libraryLang = 'English';
+            this.libraryStepStack = [];
             this.activeFeature = 'Live Voice AI';
         }
 
@@ -239,9 +240,44 @@
             this.applyTheme(window.state.getTheme());
             this.bindModals();
             this._startFullPageSkyCanvas();
+            try {
+                window.history.replaceState({ ahApp: true, page: this.currentPage, libDepth: 0 }, '', window.location.pathname);
+            } catch (e) {}
+            window.addEventListener('popstate', () => this._handleBrowserPopState());
             this.renderAll();
 
             window.addEventListener('resize', () => this._resizeSkyCanvas());
+        }
+
+        _pushBrowserHistory(page) {
+            try {
+                window.history.pushState(
+                    { ahApp: true, page: page || this.currentPage, libDepth: this.libraryStepStack.length },
+                    '',
+                    window.location.pathname
+                );
+            } catch (e) {}
+        }
+
+        _handleBrowserPopState() {
+            const openModal = document.querySelector('.ah-modal-overlay.open');
+            if (openModal) {
+                openModal.classList.remove('open');
+                this._pushBrowserHistory(this.currentPage);
+                return;
+            }
+            if (this.drawerOpen) {
+                this.toggleDrawer(false);
+                this._pushBrowserHistory(this.currentPage);
+                return;
+            }
+            if (
+                (this.currentPage === 'library' && this.libraryStepStack.length > 0) ||
+                this.navStack.length > 1 ||
+                this.currentPage !== 'landing'
+            ) {
+                this.goOneStepBack({ fromPopState: true });
+            }
         }
 
         // --- Theme & Full-Page Background Sky + Left Ladder Illustration ---
@@ -671,12 +707,19 @@
 
             this.drawerOpen = false;
             this.manualInputOpen = false;
+            if (page !== this.currentPage) {
+                this.libraryStepStack = [];
+            }
 
             if (replace) {
                 this.navStack[this.navStack.length - 1] = page;
+                try {
+                    window.history.replaceState({ ahApp: true, page, libDepth: 0 }, '', window.location.pathname);
+                } catch (e) {}
             } else if (push && this.navStack[this.navStack.length - 1] !== page) {
                 this.navStack.push(page);
                 if (this.navStack.length > 24) this.navStack.shift();
+                this._pushBrowserHistory(page);
             }
 
             this.currentPage = page;
@@ -684,12 +727,37 @@
             this.renderAll();
         }
 
-        goOneStepBack() {
+        _pushLibraryStep() {
+            this.libraryStepStack.push({
+                libraryCategory: this.libraryCategory,
+                librarySubTopic: this.librarySubTopic,
+                libraryCustomTopic: this.libraryCustomTopic,
+                libraryDifficulty: this.libraryDifficulty,
+                libraryLang: this.libraryLang,
+                libraryBatches: this.libraryBatches,
+            });
+            if (this.libraryStepStack.length > 24) this.libraryStepStack.shift();
+            this._pushBrowserHistory('library');
+        }
+
+        goOneStepBack(options = {}) {
             if (window.speechEngine) window.speechEngine.stopAll();
             this._stopLastMinTimer();
             this._stopAnswerClock();
             this._stopLadderAside();
             this.manualInputOpen = false;
+
+            if (this.currentPage === 'library' && this.libraryStepStack.length > 0) {
+                const prevLib = this.libraryStepStack.pop();
+                this.libraryCategory = prevLib.libraryCategory;
+                this.librarySubTopic = prevLib.librarySubTopic;
+                this.libraryCustomTopic = prevLib.libraryCustomTopic;
+                this.libraryDifficulty = prevLib.libraryDifficulty;
+                this.libraryLang = prevLib.libraryLang;
+                this.libraryBatches = prevLib.libraryBatches;
+                this.renderAll();
+                return;
+            }
 
             const hierarchicalParent = ONE_STEP_PARENT[this.currentPage];
 
@@ -1011,10 +1079,22 @@
             ];
 
             root.innerHTML = `
-                <!-- Section 6: Clean Above-The-Fold Hero + Left Unobstructed Ladder Stage + Right Interactive Capabilities -->
+                <!-- Section 6: Left Ladder + Side Points | Clean Middle Hero | Right Platform Capabilities -->
                 <section class="ah-split-grid">
-                    <div class="ah-ladder-aside">
-                        <canvas id="ah-ladder-stage" width="380" height="520" aria-label="Candidate climbing preparation ladders"></canvas>
+                    <div class="ah-left-aside">
+                        <div class="ah-ladder-aside">
+                            <canvas id="ah-ladder-stage" width="380" height="420" aria-label="Candidate climbing preparation ladders"></canvas>
+                        </div>
+                        <div class="ah-side-points" aria-label="Platform commitments">
+                            <div class="ah-side-point">
+                                <div class="ah-side-point-label">Personalized Control</div>
+                                <p class="ah-side-point-text">Tailored voice practice and honest feedback — you control your profile and pace.</p>
+                            </div>
+                            <div class="ah-side-point">
+                                <div class="ah-side-point-label">Readiness Focus</div>
+                                <p class="ah-side-point-text">Built strictly for interview preparation — AchieveHire does not guarantee jobs or selection.</p>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -1022,18 +1102,6 @@
                             <div class="ah-welcome-kicker">Welcome to AchieveHire</div>
                             <h1 class="ah-main-title">Achieve<span class="accent">Hire</span></h1>
                             <div class="ah-tagline-badge">Where Preparation Meets Opportunity.</div>
-                        </div>
-
-                        <div class="ah-principle-box">
-                            <div class="ah-principle-label">Core Principle</div>
-                            <p class="ah-principle-text">
-                                AchieveHire gives every candidate personalized voice interview practice, clear feedback, and skill-building
-                                tailored to your goals. You stay in complete control of your profile and preparation.
-                            </p>
-                        </div>
-
-                        <div class="ah-note-box">
-                            <strong>Note:</strong> AchieveHire helps you prepare for interviews — we do not guarantee any job or selection.
                         </div>
                     </div>
 
@@ -1833,7 +1901,11 @@
 
             root.querySelectorAll('[data-libcat]').forEach((btn) => {
                 btn.onclick = () => {
-                    this.libraryCategory = btn.getAttribute('data-libcat');
+                    const nextKey = btn.getAttribute('data-libcat');
+                    if (nextKey !== this.libraryCategory) {
+                        this._pushLibraryStep();
+                    }
+                    this.libraryCategory = nextKey;
                     const nextCat = mgr.CATEGORY_BY_KEY[this.libraryCategory] || categories[0];
                     this.librarySubTopic = nextCat.subTopics[0];
                     this.libraryCustomTopic = '';
@@ -1844,7 +1916,11 @@
 
             root.querySelectorAll('[data-libsub]').forEach((btn) => {
                 btn.onclick = () => {
-                    this.librarySubTopic = btn.getAttribute('data-libsub');
+                    const nextSub = btn.getAttribute('data-libsub');
+                    if (nextSub !== this.librarySubTopic || this.libraryCustomTopic || this.libraryBatches > 0) {
+                        this._pushLibraryStep();
+                    }
+                    this.librarySubTopic = nextSub;
                     this.libraryCustomTopic = '';
                     this.libraryBatches = 0;
                     this._renderLibrary(root);
@@ -1874,6 +1950,7 @@
             const langSel = root.querySelector('#ah-lib-lang');
             if (langSel) {
                 langSel.onchange = (e) => {
+                    this._pushLibraryStep();
                     this.libraryLang = e.target.value;
                     this._renderLibraryResults(resultsEl, activeCat);
                 };
@@ -1882,6 +1959,7 @@
             const diffSel = root.querySelector('#ah-lib-diff');
             if (diffSel) {
                 diffSel.onchange = (e) => {
+                    this._pushLibraryStep();
                     this.libraryDifficulty = e.target.value;
                     this._renderLibraryResults(resultsEl, activeCat);
                 };
@@ -1939,6 +2017,7 @@
             const genBtn = resultsEl.querySelector('#ah-lib-generate-more');
             if (genBtn) {
                 genBtn.onclick = () => {
+                    this._pushLibraryStep();
                     this.libraryBatches += 1;
                     this._renderLibraryResults(resultsEl, activeCat);
                 };
@@ -1946,6 +2025,7 @@
             const resetBtn = resultsEl.querySelector('#ah-lib-reset-pool');
             if (resetBtn) {
                 resetBtn.onclick = () => {
+                    this._pushLibraryStep();
                     this.libraryBatches = 0;
                     this._renderLibraryResults(resultsEl, activeCat);
                 };
