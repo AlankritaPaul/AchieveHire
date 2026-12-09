@@ -233,6 +233,7 @@
             this.librarySearch = '';
             this.libraryBatches = 0;
             this.libraryLang = '';
+            this.librarySlideDir = 'forward';
             this.libraryStepStack = [];
             this.activeFeature = 'Live Voice AI';
         }
@@ -761,14 +762,32 @@
 
             if (this.currentPage === 'library' && this.libraryStepStack.length > 0) {
                 const prevLib = this.libraryStepStack.pop();
-                this.libraryStage = prevLib.libraryStage;
-                this.libraryCategory = prevLib.libraryCategory;
-                this.librarySubTopic = prevLib.librarySubTopic;
-                this.libraryCustomTopic = prevLib.libraryCustomTopic;
-                this.libraryDifficulty = prevLib.libraryDifficulty;
-                this.libraryLang = prevLib.libraryLang;
-                this.libraryBatches = prevLib.libraryBatches;
-                this.renderAll();
+                const stageChanged = prevLib.libraryStage !== this.libraryStage;
+                const applyPrev = () => {
+                    this.libraryStage = prevLib.libraryStage;
+                    this.libraryCategory = prevLib.libraryCategory;
+                    this.librarySubTopic = prevLib.librarySubTopic;
+                    this.libraryCustomTopic = prevLib.libraryCustomTopic;
+                    this.libraryDifficulty = prevLib.libraryDifficulty;
+                    this.libraryLang = prevLib.libraryLang;
+                    this.libraryBatches = prevLib.libraryBatches;
+                    this.librarySlideDir = stageChanged ? 'back' : 'none';
+                    this.renderAll();
+                };
+                if (stageChanged) {
+                    const root = document.getElementById('ah-main-root');
+                    const stageEl = root && root.querySelector('.ah-lib-slide-stage');
+                    if (stageEl) {
+                        stageEl.classList.remove('entering-forward', 'entering-back');
+                        stageEl.classList.add('leaving-back');
+                        window.setTimeout(() => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            applyPrev();
+                        }, 150);
+                        return;
+                    }
+                }
+                applyPrev();
                 return;
             }
 
@@ -1837,6 +1856,23 @@
             this._bindSyncControls(root);
         }
 
+        _transitionLibraryPage(root, direction, mutateFn) {
+            const stageEl = root && root.querySelector('.ah-lib-slide-stage');
+            const finish = () => {
+                this.librarySlideDir = direction;
+                mutateFn();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this._renderLibrary(root);
+            };
+            if (stageEl) {
+                stageEl.classList.remove('entering-forward', 'entering-back');
+                stageEl.classList.add(direction === 'back' ? 'leaving-back' : 'leaving-forward');
+                window.setTimeout(finish, 150);
+            } else {
+                finish();
+            }
+        }
+
         _renderLibrary(root) {
             const mgr = window.practiceLibraryManager;
             if (!mgr) {
@@ -1846,76 +1882,120 @@
             const categories = mgr.CATEGORIES;
             const activeCat = this.libraryCategory ? mgr.CATEGORY_BY_KEY[this.libraryCategory] : null;
             const stage = activeCat ? Math.max(1, this.libraryStage) : 0;
+            const slideCls = this.librarySlideDir === 'back'
+                ? 'entering-back'
+                : (this.librarySlideDir === 'forward' ? 'entering-forward' : '');
+            const activeTopicLabel = (this.libraryCustomTopic || '').trim() || this.librarySubTopic;
+
+            const langMeta = {
+                English: 'Standard international interview phrasing',
+                Hindi: 'Shuddh aur natural Hindi interview wording',
+                Hinglish: 'Conversational Indian technical mix'
+            };
+            const diffMeta = {
+                All: 'Mix of foundational, scenario, and deep rounds',
+                Easy: 'Core concepts and entry-level clarity',
+                Moderate: 'Practical debugging and applied trade-offs',
+                Hard: 'System architecture, scale, and executive judgment'
+            };
+
+            const trailItems = [];
+            if (stage >= 1 && activeCat) trailItems.push(activeCat.title);
+            if (stage >= 2 && activeTopicLabel) trailItems.push(activeTopicLabel);
+            if (stage >= 3 && this.libraryLang) trailItems.push(this.libraryLang);
+            if (stage >= 4 && this.libraryDifficulty) trailItems.push(this.libraryDifficulty === 'All' ? 'All Levels' : this.libraryDifficulty);
+
+            let stageHtml = '';
+            if (stage === 0) {
+                stageHtml = `
+                    <div class="ah-lib-step-hdr">Step 1 of 5 · Choose Preparation Category</div>
+                    <div class="ah-lib-cat-grid" id="ah-lib-cats">
+                        ${categories.map((cat) => `
+                            <button type="button" class="ah-lib-cat-btn" data-libcat="${escapeHtml(cat.key)}">
+                                <div class="ah-lib-cat-title">${escapeHtml(cat.title)}</div>
+                                <div class="ah-lib-cat-sub">${escapeHtml(cat.subtitle)}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (stage === 1 && activeCat) {
+                stageHtml = `
+                    <div class="ah-lib-step-hdr">Step 2 of 5 · Choose Sub-Topic (${escapeHtml(activeCat.title)})</div>
+                    <div class="ah-lib-chip-row" id="ah-lib-subtopics">
+                        ${activeCat.subTopics.map((sub) => `
+                            <button type="button" class="ah-lib-chip ${(!this.libraryCustomTopic && sub === this.librarySubTopic) ? 'active' : ''}" data-libsub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
+                        `).join('')}
+                    </div>
+                    ${activeCat.allowsCustom ? `
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                            <label class="ah-label" for="ah-lib-custom">Not listed above? Enter any custom role or technical skill</label>
+                            <div class="ah-lib-custom-row">
+                                <input type="text" class="ah-input" id="ah-lib-custom" value="${escapeHtml(this.libraryCustomTopic)}" placeholder="${escapeHtml(activeCat.customPlaceholder)}">
+                                <button type="button" class="ah-btn" id="ah-lib-apply-custom">Use This Topic</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+            } else if (stage === 2 && activeCat) {
+                stageHtml = `
+                    <div class="ah-lib-step-hdr">Step 3 of 5 · Choose Language</div>
+                    <div class="ah-lib-choice-grid">
+                        ${mgr.LANGUAGES.map((lang) => `
+                            <button type="button" class="ah-lib-choice-btn ${this.libraryLang === lang ? 'active' : ''}" data-liblang="${escapeHtml(lang)}">
+                                <div class="ah-lib-choice-title">${escapeHtml(lang)}</div>
+                                <div class="ah-lib-choice-sub">${escapeHtml(langMeta[lang] || '')}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (stage === 3 && activeCat) {
+                stageHtml = `
+                    <div class="ah-lib-step-hdr">Step 4 of 5 · Choose Question Level</div>
+                    <div class="ah-lib-choice-grid">
+                        ${mgr.DIFFICULTIES.map((diff) => `
+                            <button type="button" class="ah-lib-choice-btn ${this.libraryDifficulty === diff ? 'active' : ''}" data-libdiff="${escapeHtml(diff)}">
+                                <div class="ah-lib-choice-title">${diff === 'All' ? 'All Levels' : escapeHtml(diff)}</div>
+                                <div class="ah-lib-choice-sub">${escapeHtml(diffMeta[diff] || '')}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (stage >= 4 && activeCat) {
+                stageHtml = `
+                    <div class="ah-lib-step-hdr">Step 5 of 5 · Questions &amp; Final Answers</div>
+                    <div id="ah-lib-results"></div>
+                `;
+            }
 
             root.innerHTML = `
                 <div class="ah-page">
-                    <div class="ah-card">
+                    <div class="ah-card ah-lib-viewport">
                         <div style="margin-bottom:14px;">
                             <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;">Guided Preparation</div>
                             <h2 style="margin:0 0 6px;">Practice Question Library</h2>
-                            <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
-                                Select your category, sub-topic or custom skill, language, and question level step by step to view questions, final answers, and expand +10 more anytime.
+                            <p style="margin:0;color:var(--text-secondary);font-size:0.92rem;">
+                                Choose one option per step — each selection slides smoothly to the next page until your questions and final answers appear.
                             </p>
                         </div>
 
-                        <div class="ah-lib-step-hdr">1. Choose Preparation Category</div>
-                        <div class="ah-lib-cat-grid" id="ah-lib-cats">
-                            ${categories.map((cat) => `
-                                <button type="button" class="ah-lib-cat-btn ${activeCat && cat.key === activeCat.key ? 'active' : ''}" data-libcat="${escapeHtml(cat.key)}">
-                                    <div class="ah-lib-cat-title">${escapeHtml(cat.title)}</div>
-                                    <div class="ah-lib-cat-sub">${escapeHtml(cat.subtitle)}</div>
-                                </button>
+                        <div class="ah-lib-progress" aria-label="Step ${stage + 1} of 5">
+                            ${[0, 1, 2, 3, 4].map((idx) => `
+                                <div class="ah-lib-progress-bar ${idx < stage ? 'done' : (idx === stage ? 'current' : '')}"></div>
                             `).join('')}
                         </div>
 
-                        ${stage >= 1 && activeCat ? `
-                            <div class="ah-lib-step-box">
-                                <div class="ah-lib-step-hdr">2. Choose Sub-Topic · ${escapeHtml(activeCat.title)}</div>
-                                <div class="ah-lib-chip-row" id="ah-lib-subtopics">
-                                    ${activeCat.subTopics.map((sub) => `
-                                        <button type="button" class="ah-lib-chip ${(!this.libraryCustomTopic && sub === this.librarySubTopic) ? 'active' : ''}" data-libsub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>
-                                    `).join('')}
-                                </div>
-                                ${activeCat.allowsCustom ? `
-                                    <div style="margin-top:8px;">
-                                        <label class="ah-label" for="ah-lib-custom">Not listed above? Enter your own custom role or technical skill</label>
-                                        <div class="ah-lib-custom-row">
-                                            <input type="text" class="ah-input" id="ah-lib-custom" value="${escapeHtml(this.libraryCustomTopic)}" placeholder="${escapeHtml(activeCat.customPlaceholder)}">
-                                            <button type="button" class="ah-btn" id="ah-lib-apply-custom">Use This Topic</button>
-                                        </div>
-                                    </div>
-                                ` : ''}
+                        ${trailItems.length > 0 ? `
+                            <div class="ah-lib-trail">
+                                ${trailItems.map((item, i) => `
+                                    ${i > 0 ? '<span aria-hidden="true">›</span>' : ''}
+                                    <span class="ah-lib-trail-pill">${escapeHtml(item)}</span>
+                                `).join('')}
                             </div>
                         ` : ''}
 
-                        ${stage >= 2 && activeCat ? `
-                            <div class="ah-lib-step-box">
-                                <div class="ah-lib-step-hdr">3. Choose Language</div>
-                                <div class="ah-lib-chip-row">
-                                    ${mgr.LANGUAGES.map((lang) => `
-                                        <button type="button" class="ah-lib-chip ${this.libraryLang === lang ? 'active' : ''}" data-liblang="${escapeHtml(lang)}">${escapeHtml(lang)}</button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        ` : ''}
-
-                        ${stage >= 3 && activeCat ? `
-                            <div class="ah-lib-step-box">
-                                <div class="ah-lib-step-hdr">4. Choose Question Level</div>
-                                <div class="ah-lib-chip-row">
-                                    ${mgr.DIFFICULTIES.map((diff) => `
-                                        <button type="button" class="ah-lib-chip ${this.libraryDifficulty === diff ? 'active' : ''}" data-libdiff="${escapeHtml(diff)}">${diff === 'All' ? 'All Levels' : escapeHtml(diff)}</button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        ` : ''}
-
-                        ${stage >= 4 && activeCat ? `
-                            <div class="ah-lib-step-box">
-                                <div class="ah-lib-step-hdr">5. Questions &amp; Final Answers</div>
-                                <div id="ah-lib-results"></div>
-                            </div>
-                        ` : ''}
+                        <div class="ah-lib-slide-stage ${slideCls}">
+                            ${stageHtml}
+                        </div>
                     </div>
                 </div>
             `;
@@ -1928,28 +2008,29 @@
             root.querySelectorAll('[data-libcat]').forEach((btn) => {
                 btn.onclick = () => {
                     const nextKey = btn.getAttribute('data-libcat');
-                    this._pushLibraryStep();
-                    this.libraryCategory = nextKey;
-                    this.librarySubTopic = '';
-                    this.libraryCustomTopic = '';
-                    this.libraryLang = '';
-                    this.libraryDifficulty = '';
-                    this.librarySearch = '';
-                    this.libraryBatches = 0;
-                    this.libraryStage = 1;
-                    this._renderLibrary(root);
+                    this._transitionLibraryPage(root, 'forward', () => {
+                        this._pushLibraryStep();
+                        this.libraryCategory = nextKey;
+                        this.librarySubTopic = '';
+                        this.libraryCustomTopic = '';
+                        this.libraryLang = '';
+                        this.libraryDifficulty = '';
+                        this.libraryBatches = 0;
+                        this.libraryStage = 1;
+                    });
                 };
             });
 
             root.querySelectorAll('[data-libsub]').forEach((btn) => {
                 btn.onclick = () => {
                     const nextSub = btn.getAttribute('data-libsub');
-                    this._pushLibraryStep();
-                    this.librarySubTopic = nextSub;
-                    this.libraryCustomTopic = '';
-                    this.libraryBatches = 0;
-                    this.libraryStage = Math.max(2, this.libraryStage);
-                    this._renderLibrary(root);
+                    this._transitionLibraryPage(root, 'forward', () => {
+                        this._pushLibraryStep();
+                        this.librarySubTopic = nextSub;
+                        this.libraryCustomTopic = '';
+                        this.libraryBatches = 0;
+                        this.libraryStage = 2;
+                    });
                 };
             });
 
@@ -1959,12 +2040,13 @@
                 if (!customInp) return;
                 const val = customInp.value.trim();
                 if (!val) return;
-                this._pushLibraryStep();
-                this.libraryCustomTopic = val;
-                this.librarySubTopic = '';
-                this.libraryBatches = 0;
-                this.libraryStage = Math.max(2, this.libraryStage);
-                this._renderLibrary(root);
+                this._transitionLibraryPage(root, 'forward', () => {
+                    this._pushLibraryStep();
+                    this.libraryCustomTopic = val;
+                    this.librarySubTopic = '';
+                    this.libraryBatches = 0;
+                    this.libraryStage = 2;
+                });
             };
             if (applyCustomBtn) applyCustomBtn.onclick = applyCustom;
             if (customInp) {
@@ -1978,20 +2060,24 @@
 
             root.querySelectorAll('[data-liblang]').forEach((btn) => {
                 btn.onclick = () => {
-                    this._pushLibraryStep();
-                    this.libraryLang = btn.getAttribute('data-liblang');
-                    this.libraryStage = Math.max(3, this.libraryStage);
-                    this._renderLibrary(root);
+                    const nextLang = btn.getAttribute('data-liblang');
+                    this._transitionLibraryPage(root, 'forward', () => {
+                        this._pushLibraryStep();
+                        this.libraryLang = nextLang;
+                        this.libraryStage = 3;
+                    });
                 };
             });
 
             root.querySelectorAll('[data-libdiff]').forEach((btn) => {
                 btn.onclick = () => {
-                    this._pushLibraryStep();
-                    this.libraryDifficulty = btn.getAttribute('data-libdiff');
-                    this.libraryBatches = 0;
-                    this.libraryStage = 4;
-                    this._renderLibrary(root);
+                    const nextDiff = btn.getAttribute('data-libdiff');
+                    this._transitionLibraryPage(root, 'forward', () => {
+                        this._pushLibraryStep();
+                        this.libraryDifficulty = nextDiff;
+                        this.libraryBatches = 0;
+                        this.libraryStage = 4;
+                    });
                 };
             });
         }

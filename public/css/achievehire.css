@@ -1422,11 +1422,69 @@ html, body {
     border-color: var(--brand-navy);
     border-left: 4px solid var(--brand-navy);
 }
-.ah-lib-step-box {
-    border-top: 1px solid var(--border);
-    padding-top: 16px;
-    margin-top: 16px;
-    animation: ahFadeStep 0.2s ease-out;
+.ah-lib-viewport {
+    overflow: hidden;
+    position: relative;
+}
+.ah-lib-progress {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.ah-lib-progress-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background-color 0.25s ease;
+}
+.ah-lib-progress-bar.done {
+    background: var(--brand-navy);
+}
+.ah-lib-progress-bar.current {
+    background: var(--accent);
+}
+.ah-lib-trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+.ah-lib-trail-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.ah-lib-slide-stage {
+    transition: transform 0.16s cubic-bezier(0.4, 0, 1, 1), opacity 0.16s ease;
+}
+.ah-lib-slide-stage.entering-forward {
+    animation: ahSlideInForward 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ah-lib-slide-stage.entering-back {
+    animation: ahSlideInBack 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ah-lib-slide-stage.leaving-forward {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0) scale(0.985);
+}
+.ah-lib-slide-stage.leaving-back {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0) scale(0.985);
+}
+@keyframes ahSlideInForward {
+    from { opacity: 0; transform: translate3d(44px, 0, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ahSlideInBack {
+    from { opacity: 0; transform: translate3d(-44px, 0, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 .ah-lib-step-hdr {
     font-size: 0.78rem;
@@ -1434,7 +1492,44 @@ html, body {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+}
+.ah-lib-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+}
+.ah-lib-choice-btn {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ah-lib-choice-btn:hover {
+    border-color: var(--brand-navy);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.08);
+}
+.ah-lib-choice-btn.active {
+    border-color: var(--brand-navy);
+    border-left: 4px solid var(--brand-navy);
+}
+.ah-lib-choice-title {
+    font-family: var(--font-heading);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+}
+.ah-lib-choice-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
 }
 .ah-lib-custom-row {
     display: flex;
@@ -1448,10 +1543,9 @@ html, body {
         flex-direction: column;
         align-items: stretch;
     }
-}
-@keyframes ahFadeStep {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    .ah-lib-choice-grid {
+        grid-template-columns: 1fr;
+    }
 }
 .ah-lib-cat-title {
     font-family: var(--font-heading);

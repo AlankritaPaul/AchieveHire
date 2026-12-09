@@ -90,7 +90,9 @@ def _go_one_step_back():
         if lib_hist:
             prev_snap = lib_hist.pop()
             st.session_state["lib_history"] = lib_hist
-            st.session_state.lib_stage = prev_snap.get("lib_stage", 0)
+            prev_stage = prev_snap.get("lib_stage", 0)
+            st.session_state.lib_slide_dir = "back" if prev_stage != st.session_state.get("lib_stage", 0) else "none"
+            st.session_state.lib_stage = prev_stage
             st.session_state.lib_cat = prev_snap.get("lib_cat", "")
             st.session_state.lib_sub_topic = prev_snap.get("lib_sub_topic", "")
             st.session_state.lib_custom_topic = prev_snap.get("lib_custom_topic", "")
@@ -753,6 +755,7 @@ def render_navigation_drawer(t: dict):
         if st.button("📚  Practice Question Library", key="nav_btn_practice_library", use_container_width=True):
             st.session_state["ac_screen"] = "practice_library"
             st.session_state["lib_stage"] = 0
+            st.session_state["lib_slide_dir"] = "forward"
             st.session_state["lib_cat"] = ""
             st.session_state["lib_sub_topic"] = ""
             st.session_state["lib_custom_topic"] = ""

@@ -748,6 +748,8 @@ def render_practice_library_page():
         st.session_state.lib_diff = ""
     if "lib_batches" not in st.session_state:
         st.session_state.lib_batches = 0
+    if "lib_slide_dir" not in st.session_state:
+        st.session_state.lib_slide_dir = "forward"
     if "lib_history" not in st.session_state:
         st.session_state.lib_history = []
 
@@ -766,59 +768,105 @@ def render_practice_library_page():
 
     active_cat = CATEGORY_BY_KEY.get(st.session_state.lib_cat)
     stage = max(1, st.session_state.lib_stage) if active_cat else 0
+    slide_dir = st.session_state.get("lib_slide_dir", "forward")
+    active_topic_label = st.session_state.lib_custom_topic.strip() or st.session_state.lib_sub_topic
+
+    progress_bars = "".join(
+        f"<div style=\"height:4px;border-radius:999px;background:{t['accent'] if idx == stage else (t['text_primary'] if idx < stage else t['border'])};transition:background-color 0.25s ease;\"></div>"
+        for idx in range(5)
+    )
+
+    trail_parts = []
+    if stage >= 1 and active_cat:
+        trail_parts.append(html.escape(active_cat["title"]))
+    if stage >= 2 and active_topic_label:
+        trail_parts.append(html.escape(active_topic_label))
+    if stage >= 3 and st.session_state.lib_lang:
+        trail_parts.append(html.escape(st.session_state.lib_lang))
+    if stage >= 4 and st.session_state.lib_diff:
+        diff_disp = "All Levels" if st.session_state.lib_diff == "All" else st.session_state.lib_diff
+        trail_parts.append(html.escape(diff_disp))
+    trail_html = ""
+    if trail_parts:
+        pills = " › ".join(
+            f"<span style='background:{t['surface2']};border:1px solid {t['border']};border-radius:999px;padding:3px 10px;font-weight:600;color:{t['text_primary']};font-size:0.78rem;'>{p}</span>"
+            for p in trail_parts
+        )
+        trail_html = f"<div style='display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;'>{pills}</div>"
+
+    anim_name = "acLibSlideBack" if slide_dir == "back" else "acLibSlideForward"
+    anim_css = "" if slide_dir == "none" else f"animation: {anim_name} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;"
 
     st.markdown(clean_html(f"""
-    <div style="max-width:1100px; margin: 18px auto 12px; padding: 0 12px;">
+    <style>
+    @keyframes acLibSlideForward {{
+        from {{ opacity: 0; transform: translate3d(42px, 0, 0) scale(0.985); }}
+        to   {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+    }}
+    @keyframes acLibSlideBack {{
+        from {{ opacity: 0; transform: translate3d(-42px, 0, 0) scale(0.985); }}
+        to   {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+    }}
+    [data-testid="stMainBlockContainer"] {{
+        overflow-x: hidden !important;
+    }}
+    .ac-lib-stage-anim {{
+        {anim_css}
+    }}
+    </style>
+    <div style="max-width:1100px; margin: 14px auto 8px; padding: 0 12px;">
         <div style="display:inline-block; background:{t['accent_soft']}; color:{t['accent']}; font-size:0.78rem; font-weight:700; padding:4px 12px; border-radius:50px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">
             Guided Preparation
         </div>
-        <h1 style="font-size: 2.05rem; font-weight: 800; color:{t['text_primary']}; margin:0 0 6px;">
+        <h1 style="font-size: 2.0rem; font-weight: 800; color:{t['text_primary']}; margin:0 0 6px;">
             Practice Question Library
         </h1>
-        <p style="font-size: 0.98rem; color:{t['text_secondary']}; margin:0;">
-            Select your category, sub-topic or custom skill, language, and question level step by step to view questions, final answers, and expand +10 more anytime.
+        <p style="font-size: 0.96rem; color:{t['text_secondary']}; margin:0 0 14px;">
+            Choose one option per step — each choice transitions cleanly to the next page.
         </p>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px;">{progress_bars}</div>
+        {trail_html}
     </div>
     """), unsafe_allow_html=True)
 
-    # ── 1. FIVE DESCRIPTIVE CATEGORY OPTIONS ────────────────────────────────
-    st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:8px 0 8px;'>1. Choose Preparation Category</div>", unsafe_allow_html=True)
-    cat_cols = st.columns(5)
-    for col, cat in zip(cat_cols, LIBRARY_CATEGORIES):
-        with col:
-            is_sel = bool(active_cat and cat["key"] == active_cat["key"])
-            btn_label = f"✓ {cat['title']}" if is_sel else cat["title"]
-            if st.button(btn_label, key=f"lib_cat_btn_{cat['key']}", use_container_width=True):
-                _push_lib_snapshot()
-                st.session_state.lib_cat = cat["key"]
-                st.session_state.lib_sub_topic = ""
-                st.session_state.lib_custom_topic = ""
-                st.session_state.lib_lang = ""
-                st.session_state.lib_diff = ""
-                st.session_state.lib_batches = 0
-                st.session_state.lib_stage = 1
-                st.rerun()
+    st.markdown('<div class="ac-lib-stage-anim">', unsafe_allow_html=True)
 
-    # ── 2. SUB-TOPICS + INLINE CUSTOM INPUT ─────────────────────────────────
-    if stage >= 1 and active_cat:
-        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>2. Choose Sub-Topic · {html.escape(active_cat['title'])}</div>", unsafe_allow_html=True)
+    # ── PAGE 1: CHOOSE CATEGORY ─────────────────────────────────────────────
+    if stage == 0:
+        st.markdown(f"<div style='font-size:0.80rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:6px 0 10px;'>Step 1 of 5 · Choose Preparation Category</div>", unsafe_allow_html=True)
+        cat_cols = st.columns(5)
+        for col, cat in zip(cat_cols, LIBRARY_CATEGORIES):
+            with col:
+                if st.button(cat["title"], key=f"lib_cat_btn_{cat['key']}", use_container_width=True):
+                    _push_lib_snapshot()
+                    st.session_state.lib_cat = cat["key"]
+                    st.session_state.lib_sub_topic = ""
+                    st.session_state.lib_custom_topic = ""
+                    st.session_state.lib_lang = ""
+                    st.session_state.lib_diff = ""
+                    st.session_state.lib_batches = 0
+                    st.session_state.lib_slide_dir = "forward"
+                    st.session_state.lib_stage = 1
+                    st.rerun()
 
+    # ── PAGE 2: CHOOSE SUB-TOPIC OR CUSTOM INPUT ────────────────────────────
+    elif stage == 1 and active_cat:
+        st.markdown(f"<div style='font-size:0.80rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:6px 0 10px;'>Step 2 of 5 · Choose Sub-Topic ({html.escape(active_cat['title'])})</div>", unsafe_allow_html=True)
         subs = active_cat["sub_topics"]
         sub_cols = st.columns(3)
         for idx, sub in enumerate(subs):
             with sub_cols[idx % 3]:
-                is_sub_sel = (not st.session_state.lib_custom_topic and sub == st.session_state.lib_sub_topic)
-                sub_lbl = f"✓ {sub}" if is_sub_sel else sub
-                if st.button(sub_lbl, key=f"lib_sub_btn_{active_cat['key']}_{idx}", use_container_width=True):
+                if st.button(sub, key=f"lib_sub_btn_{active_cat['key']}_{idx}", use_container_width=True):
                     _push_lib_snapshot()
                     st.session_state.lib_sub_topic = sub
                     st.session_state.lib_custom_topic = ""
                     st.session_state.lib_batches = 0
-                    st.session_state.lib_stage = max(2, st.session_state.lib_stage)
+                    st.session_state.lib_slide_dir = "forward"
+                    st.session_state.lib_stage = 2
                     st.rerun()
 
         if active_cat["allows_custom"]:
+            st.markdown("<hr style='margin:14px 0 10px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
             c_in, c_btn = st.columns([3.2, 1.0])
             with c_in:
                 custom_val = st.text_input(
@@ -836,43 +884,41 @@ def render_practice_library_page():
                 st.session_state.lib_custom_topic = cleaned_custom
                 st.session_state.lib_sub_topic = ""
                 st.session_state.lib_batches = 0
-                st.session_state.lib_stage = max(2, st.session_state.lib_stage)
+                st.session_state.lib_slide_dir = "forward"
+                st.session_state.lib_stage = 2
                 st.rerun()
 
-    # ── 3. LANGUAGE ─────────────────────────────────────────────────────────
-    if stage >= 2 and active_cat:
-        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>3. Choose Language</div>", unsafe_allow_html=True)
+    # ── PAGE 3: CHOOSE LANGUAGE ─────────────────────────────────────────────
+    elif stage == 2 and active_cat:
+        st.markdown(f"<div style='font-size:0.80rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:6px 0 10px;'>Step 3 of 5 · Choose Language</div>", unsafe_allow_html=True)
         l_cols = st.columns(len(SUPPORTED_LANGUAGES))
         for col, lang in zip(l_cols, SUPPORTED_LANGUAGES):
             with col:
-                l_lbl = f"✓ {lang}" if st.session_state.lib_lang == lang else lang
-                if st.button(l_lbl, key=f"lib_lang_btn_{lang}", use_container_width=True):
+                if st.button(lang, key=f"lib_lang_btn_{lang}", use_container_width=True):
                     _push_lib_snapshot()
                     st.session_state.lib_lang = lang
-                    st.session_state.lib_stage = max(3, st.session_state.lib_stage)
+                    st.session_state.lib_slide_dir = "forward"
+                    st.session_state.lib_stage = 3
                     st.rerun()
 
-    # ── 4. QUESTION LEVEL (DIFFICULTY) ──────────────────────────────────────
-    if stage >= 3 and active_cat:
-        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>4. Choose Question Level</div>", unsafe_allow_html=True)
+    # ── PAGE 4: CHOOSE QUESTION LEVEL ───────────────────────────────────────
+    elif stage == 3 and active_cat:
+        st.markdown(f"<div style='font-size:0.80rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:6px 0 10px;'>Step 4 of 5 · Choose Question Level</div>", unsafe_allow_html=True)
         d_cols = st.columns(len(DIFFICULTY_LEVELS))
         for col, diff in zip(d_cols, DIFFICULTY_LEVELS):
             with col:
                 disp = "All Levels" if diff == "All" else diff
-                d_lbl = f"✓ {disp}" if st.session_state.lib_diff == diff else disp
-                if st.button(d_lbl, key=f"lib_diff_btn_{diff}", use_container_width=True):
+                if st.button(disp, key=f"lib_diff_btn_{diff}", use_container_width=True):
                     _push_lib_snapshot()
                     st.session_state.lib_diff = diff
                     st.session_state.lib_batches = 0
+                    st.session_state.lib_slide_dir = "forward"
                     st.session_state.lib_stage = 4
                     st.rerun()
 
-    # ── 5. QUESTIONS, FINAL ANSWERS & +10 EXPANSION ─────────────────────────
-    if stage >= 4 and active_cat:
-        st.markdown("<hr style='margin:16px 0 12px;border:none;border-top:1px solid " + t["border"] + ";'>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin-bottom:8px;'>5. Questions & Final Answers</div>", unsafe_allow_html=True)
+    # ── PAGE 5: QUESTIONS, FINAL ANSWERS & +10 EXPANSION ────────────────────
+    else:
+        st.markdown(f"<div style='font-size:0.80rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:{t['text_secondary']};margin:6px 0 10px;'>Step 5 of 5 · Questions & Final Answers</div>", unsafe_allow_html=True)
 
         chosen_lang = st.session_state.lib_lang or "English"
         chosen_diff = st.session_state.lib_diff or "All"
@@ -902,11 +948,15 @@ def render_practice_library_page():
         with b1:
             if st.button("Generate +10 More Questions", key="lib_generate_more_btn", type="primary", use_container_width=True):
                 _push_lib_snapshot()
+                st.session_state.lib_slide_dir = "none"
                 st.session_state.lib_batches += 1
                 st.rerun()
         with b2:
             if st.session_state.lib_batches > 0:
                 if st.button("Reset to Initial Pool", key="lib_reset_pool_btn", use_container_width=True):
                     _push_lib_snapshot()
+                    st.session_state.lib_slide_dir = "none"
                     st.session_state.lib_batches = 0
                     st.rerun()
+
+    st.markdown('</div>', unsafe_allow_html=True)
