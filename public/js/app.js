@@ -1070,14 +1070,16 @@
                 <!-- Section 8: Calm Left-to-Right Readable Marquee Strip -->
                 <div class="ah-reel-wrapper" aria-label="Platform highlights">
                     <div class="ah-reel-track">
-                        <div class="ah-reel-item">Live Voice Interviews <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Choose Any Role &amp; Company <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">No Mic Cutoff <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">9-Criteria PDF Audit <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">Live Voice Interviews <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Honest Scorecards <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Track Your Growth <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Browser-Private Data <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Choose Any Role &amp; Company <span class="ah-reel-sep">·</span></div>
                         <div class="ah-reel-item">English · Hindi · Hinglish <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">No Mic Cutoff <span class="ah-reel-sep">·</span></div>
-                        <div class="ah-reel-item">9-Criteria PDF Audit <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Honest Scorecards <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Track Your Growth <span class="ah-reel-sep">·</span></div>
+                        <div class="ah-reel-item">Browser-Private Data <span class="ah-reel-sep">·</span></div>
                     </div>
                 </div>
 
