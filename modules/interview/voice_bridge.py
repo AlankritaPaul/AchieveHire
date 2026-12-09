@@ -261,8 +261,8 @@ class VoiceBridgeHTTPHandler(http.server.BaseHTTPRequestHandler):
                 # Authentic closing speech
                 if "hindi" in lang.lower():
                     closing = (
-                        f"{reaction}. आज के इस इंटरव्यू राउंड के लिए आपका बहुत-बहुत धन्यवाद। "
-                        f"हमारे पूरे पैनल ने आपके सभी जवाबों का मूल्यांकन कर लिया है। आपकी विस्तृत परफॉर्मेंस रिपोर्ट अब तैयार है।"
+                        f"{reaction}. Aaj ke is saakshatkar charan ke liye aapka bahut-bahut dhanyavaad. "
+                        f"Humari poori samiti ne aapke sabhi uttaron ka mulyankan kar liya hai. Aapki vistarit pradarshan report ab taiyaar hai."
                     )
                 elif "hinglish" in lang.lower():
                     closing = (

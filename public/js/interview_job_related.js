@@ -116,7 +116,7 @@
 
     function getLocalizedIntroQuestion(language) {
         if (language === 'Hindi') {
-            return 'कृपया अपना परिचय दें।';
+            return 'Apne baare mein thoda batayein.';
         }
         if (language === 'Hinglish') {
             return 'Please apna introduction dijiye — aapka background, core skills, aur is role ke liye preparation ke baare mein batayein.';
@@ -158,10 +158,10 @@
                 ],
                 Hindi: [
                     getLocalizedIntroQuestion('Hindi'),
-                    `आप ${C} में ${R} की भूमिका के लिए आवेदन करने के लिए विशेष रूप से क्यों प्रेरित हैं?`,
-                    `अपने किसी ऐसे महत्वपूर्ण प्रोजेक्ट के बारे में बताएं जिसने आपको ${R} की जिम्मेदारियों के लिए तैयार किया।`,
-                    `${C} में ${R} के रूप में आपकी प्रमुख ताकतें किस तरह टीम के लिए उपयोगी होंगी?`,
-                    `${C} के साथ काम करने का कौन सा पहलू आपको सबसे ज्यादा उत्साहित करता है?`
+                    `Aap ${C} mein ${R} ka kaam kyun karna chahte hain?`,
+                    `Apne kisi aise badhiya kaam ke baare mein batayein jisne aapko ${R} ke liye taiyaar kiya ho.`,
+                    `${C} mein ${R} ke liye aapki sabse badi taqat team ke kis kaam aayegi?`,
+                    `${C} ke saath kaam karne ki kaun si baat aapko sabse achhi lagti hai?`
                 ],
                 Hinglish: [
                     getLocalizedIntroQuestion('Hinglish'),
@@ -180,11 +180,11 @@
                     `When requirements change mid-sprint for a ${R} deliverable, how do you adapt without compromising quality?`
                 ],
                 Hindi: [
-                    `${R} के रूप में नया कार्य शुरू करते समय आप किन मूलभूत तकनीकी सिद्धांतों का पालन करते हैं?`,
-                    `प्रोडक्शन में भेजने से पहले आप एज-केस और गुणवत्ता की जांच कैसे सुनिश्चित करते हैं?`,
-                    `आप अपना कोड या डॉक्यूमेंटेशन इस तरह कैसे लिखते हैं कि टीम के अन्य सदस्य आसानी से समझ सकें?`,
-                    `किसी कठिन बग या परफॉर्मेंस समस्या को हल करने के अपने हालिया अनुभव के बारे में बताएं।`,
-                    `यदि काम के बीच में आवश्यकताएं बदल जाएं, तो आप गुणवत्ता बनाए रखते हुए समय पर डिलीवरी कैसे करते हैं?`
+                    `${R} ke taur par naya kaam shuru karte waqt aap kin zaroori baaton ka dhyan rakhte hain?`,
+                    `Kaam bhejne se pehle aap chhoti-badi galtiyan aur sahi tarike kaise check karte hain?`,
+                    `Aap apna kaam is tarah kaise likhte hain ki team ke baaki log aasani se samajh sakein?`,
+                    `Kisi mushkil galti ya dheemi speed ko theek karne ka apna koi haal ka kissa batayein.`,
+                    `Agar kaam ke beech mein maang badal jaaye, toh aap sahi quality rakhte hue samay par kaise poora karte hain?`
                 ],
                 Hinglish: [
                     `Ek ${R} ke taur par, koi naya feature ya module start karte waqt aap kin core fundamentals ko sabse pehle check karte hain?`,
@@ -203,11 +203,11 @@
                     `Walk me through breaking down an ambiguous problem for ${C} into concrete milestones and measurable acceptance criteria.`
                 ],
                 Hindi: [
-                    `मान लीजिए ${C} के एक महत्वपूर्ण सिस्टम में अचानक एरर रेट बढ़ जाती है। आप स्थिति को कैसे संभालेंगे?`,
-                    `सख्त डेडलाइन के दौरान आप त्वरित सुधार और दीर्घकालिक समाधान के बीच संतुलन कैसे बनाते हैं?`,
-                    `जब गति, लागत और गुणवत्ता के बीच चयन करना हो, तो आप अपना निर्णय कैसे लेते हैं?`,
-                    `यह सुनिश्चित करने के लिए कि पुरानी समस्या दोबारा न आए, आप कैसी टेस्टिंग रणनीति अपनाते हैं?`,
-                    `किसी अस्पष्ट समस्या को स्पष्ट लक्ष्यों और छोटे चरणों में आप कैसे विभाजित करते हैं?`
+                    `Maan lijiye ${C} ke ek bade system mein achanak galtiyan badh jaati hain. Aap use kaise sambhalenge?`,
+                    `Kam samay mein aap turant theek karne aur lambe samay ke pakke hal ke beech faisla kaise karte hain?`,
+                    `Jab speed, kharch aur quality ke beech chunna ho, toh aap apna faisla kaise lete hain?`,
+                    `Wahi galti dobara na ho, iske liye aap kaise test lagate hain?`,
+                    `Kisi uljhi hui baat ko chhote-chhote saaf hisson mein aap kaise baantte hain?`
                 ],
                 Hinglish: [
                     `Maan lijiye ${C} ke high-traffic workflow mein sudden errors aur latency spikes aa rahe hain — aapka step-by-step triage plan kya hoga?`,
@@ -226,11 +226,11 @@
                     `As a ${R} at ${C}, how do you balance security, compliance, and rapid product iteration?`
                 ],
                 Hindi: [
-                    `यदि आपको ${C} के लाखों उपयोगकर्ताओं के लिए एक बड़े सिस्टम का डिज़ाइन बनाना हो, तो आप किन मुख्य स्तरों को प्राथमिकता देंगे?`,
-                    `ग्राहकों को प्रभावित करने से पहले आप डेटा फ्लो और स्केलेबिलिटी की कमियों को कैसे पहचानते हैं?`,
-                    `सिस्टम की निगरानी और अलर्टिंग के लिए आप किन प्रमुख मैट्रिक्स का उपयोग करेंगे?`,
-                    `किसी ऐसे तकनीकी निर्णय के बारे में बताएं जहाँ आपने ठोस प्रमाण के साथ बेहतर विकल्प सुझाया हो।`,
-                    `${C} में सुरक्षा और तेज़ डिलीवरी के बीच आप संतुलन कैसे स्थापित करते हैं?`
+                    `Agar aapko ${C} ke laakhon logon ke liye ek bada system banana ho, toh sabse pehle kin cheezon par dhyan denge?`,
+                    `Logon ko dikkat aane se pehle aap system ki speed aur bhaar ki kamiyon ko kaise pakadte hain?`,
+                    `System par nazar rakhne aur samasya ki khabar paane ke liye aap kya-kya check lagayenge?`,
+                    `Kisi aise faisle ke baare mein batayein jahan aapne saboot ke saath behtar rasta sujhaya ho.`,
+                    `${C} mein suraksha aur tez kaam ke beech aap talmel kaise banate hain?`
                 ],
                 Hinglish: [
                     `Agar aapko ${C} ke millions of users ke liye ek critical architecture design karni ho, toh scalability aur fault tolerance ke liye aap kya prioritize karenge?`,
@@ -249,11 +249,11 @@
                     `Share an example where proactive communication prevented a serious misunderstanding or missed deadline.`
                 ],
                 Hindi: [
-                    `किसी ऐसे अवसर के बारे में बताएं जब टीम के किसी सदस्य से आपकी असहमति हुई हो और आपने उसे सकारात्मक रूप से सुलझाया हो।`,
-                    `अत्यधिक दबाव या अनपेक्षित समस्या के समय आपने अपनी जिम्मेदारी कैसे निभाई और उससे क्या सीखा?`,
-                    `आपने अपने सहकर्मियों का मार्गदर्शन या टीम के कार्य स्तर को बेहतर बनाने में क्या योगदान दिया है?`,
-                    `${C} की कार्य संस्कृति का कौन सा मूल्य आपकी कार्यशैली से सबसे अधिक मेल खाता है?`,
-                    `एक उदाहरण दें जहाँ समय पर स्पष्ट संवाद ने किसी बड़ी देरी या गलतफहमी को रोका हो।`
+                    `Kisi aise mauke ke baare mein batayein jab team ke kisi sathi se aapki baat na mili ho aur aapne pyaar se use suljhaya ho.`,
+                    `Zyada dabav ya achanak aayi dikkat ke waqt aapne apni zimmedari kaise nibhai aur usse kya seekha?`,
+                    `Aapne apne sathiyon ko sikhane ya team ka kaam behtar karne mein kya madad ki hai?`,
+                    `${C} ke kaam karne ke tarike ki kaun si baat aapki aadat se sabse zyada milti hai?`,
+                    `Ek udaharan dein jahan samay par saaf baat karne se koi badi galatfahmi ruk gayi.`
                 ],
                 Hinglish: [
                     `Kisi aise situation ke baare mein batayein jahan aapka teammate ya stakeholder ke saath disagreement hua ho — aapne use constructively kaise resolve kiya?`,
@@ -272,11 +272,11 @@
                     `We are wrapping up our panel for ${R} at ${C} — what thoughtful questions do you have for us, or what final takeaway would you leave with the hiring committee?`
                 ],
                 Hindi: [
-                    `अंतिम चयन समीक्षा में, बताएं कि ${R} के रूप में आपकी सोच और कार्यशैली अन्य उम्मीदवारों से कैसे अलग है?`,
-                    `यदि आपको ${C} में एक पुरानी और जटिल प्रणाली की जिम्मेदारी मिले, तो आपके पहले 60 दिनों की रणनीति क्या होगी?`,
-                    `आप अपने दैनिक कार्य को ग्राहक विश्वास और व्यावसायिक परिणामों से कैसे जोड़ते हैं?`,
-                    `अगले स्तर पर पहुंचने के लिए आप अभी किस कौशल को सबसे अधिक निखार रहे हैं?`,
-                    `इंटरव्यू के समापन पर, आप ${C} में इस भूमिका के बारे में हमसे क्या प्रश्न पूछना चाहेंगे?`
+                    `Aakhiri daur mein, batayein ki ${R} ke roop mein aapki soch aur kaam karne ka tarika baakiyon se kaise alag hai?`,
+                    `Agar aapko ${C} mein ek purana aur uljha hua system mil jaaye, toh aapke pehle saath din ki yojana kya hogi?`,
+                    `Aap apne roz ke kaam ko grahak ke bharose aur company ke fayde se kaise jodte hain?`,
+                    `Aage badhne ke liye aap abhi apni kaun si skill ko sabse zyada behtar bana rahe hain?`,
+                    `Aakhiri mein, aap ${C} aur is kaam ke baare mein humse kya sawal poochna chahenge?`
                 ],
                 Hinglish: [
                     `Final bar-raiser review mein, ${C} ke liye ek ${R} ke roop mein aapki problem-solving approach aapko kaise stand out karati hai?`,
@@ -307,7 +307,7 @@
 
         if (!clean || words < 6) {
             if (language === 'Hindi') {
-                reaction = 'कोई बात नहीं, हम इसे सरल रखते हैं और आगे बढ़ते हैं।';
+                reaction = 'Koi baat nahi, hum ise aasan rakhte hain aur aage badhte hain.';
             } else if (language === 'Hinglish') {
                 reaction = 'Theek hai, no worries — chaliye agle point par badhte hain.';
             } else {
@@ -318,8 +318,8 @@
         } else if (words >= 45) {
             if (language === 'Hindi') {
                 reaction = topTopic
-                    ? `${topTopic} पर आपके विस्तृत उत्तर के लिए धन्यवाद। इसी को ध्यान में रखते हुए आगे समझते हैं:`
-                    : 'आपके विस्तृत और स्पष्ट उत्तर के लिए धन्यवाद। आइए अगले प्रश्न पर चलते हैं:';
+                    ? `${topTopic} par itne vistar se batane ke liye dhanyavaad. Isi baat ko aage badhate hain:`
+                    : 'Itne achhe aur saaf jawab ke liye dhanyavaad. Chaliye agla sawal dekhte hain:';
             } else if (language === 'Hinglish') {
                 reaction = topTopic
                     ? `${topTopic} par detailed explanation share karne ke liye thank you. Isi context ko aage badhate hue:`
@@ -337,8 +337,8 @@
         } else if (words >= 18) {
             if (language === 'Hindi') {
                 reaction = topTopic
-                    ? `${topTopic} के अच्छे उल्लेख के साथ स्पष्ट उत्तर देने के लिए धन्यवाद।`
-                    : 'स्पष्ट उत्तर के लिए धन्यवाद। आइए अगले प्रश्न की ओर बढ़ते हैं।';
+                    ? `${topTopic} ke baare mein saaf batane ke liye dhanyavaad.`
+                    : 'Saaf jawab ke liye dhanyavaad. Chaliye agle sawal par chalte hain.';
             } else if (language === 'Hinglish') {
                 reaction = topTopic
                     ? `Achha point hai — aapne ${topTopic} clearly mention kiya. Ab next question:`
@@ -350,7 +350,7 @@
             }
         } else {
             if (language === 'Hindi') {
-                reaction = 'धन्यवाद, मैंने आपका मुख्य बिंदु नोट किया। अगले प्रश्न में थोड़ा और विस्तार से बताइएगा:';
+                reaction = 'Dhanyavaad, maine aapki mukhya baat likh li hai. Agle sawal mein thoda aur khulkar batayiega:';
             } else if (language === 'Hinglish') {
                 reaction = 'Got it — aane wale question mein aap concrete example ya thodi aur depth bhi add kar sakte hain:';
             } else {
@@ -365,22 +365,38 @@
         };
     }
 
+    function hasQuestionRelevance(questionText, answerText, role, company, topics) {
+        if (topics && topics.length > 0) return true;
+        const ans = (answerText || '').toLowerCase();
+        const qTokens = `${questionText || ''} ${role || ''} ${company || ''}`
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter((w) => w.length >= 4 && !['what', 'when', 'where', 'which', 'your', 'with', 'that', 'this', 'from', 'have', 'about', 'would', 'could', 'walk', 'tell', 'describe', 'explain', 'kaise', 'kya', 'apne', 'apna', 'aapke', 'aapki', 'mein', 'liye', 'saath', 'baare', 'kripaya', 'role', 'company'].includes(w));
+        if (qTokens.some((tok) => ans.includes(tok))) return true;
+        // Accept genuine intro / career / problem-solving vocabulary across English, Hindi & Hinglish
+        return /\b(name|naam|graduate|degree|college|university|parichay|experience|anubhav|engineer|abhiyanta|developer|manager|analyst|student|intern|skill|kshamta|kaam|work|kaarya|pranali|system|project|code|data|api|bug|samasya|samadhan|solution|sudhar|hal|prayas|challenge|chunauti|goal|lakshya|reason|wajah|karen|learn|seekha|zimmedari|ownership)\b/i.test(ans);
+    }
+
     function evaluateAnswer(questionText, answerText, role, company, language) {
         const clean = (answerText || '').trim();
         const words = clean ? clean.split(/\s+/).length : 0;
         const topics = extractKeyTopics(clean);
         const lower = clean.toLowerCase();
 
-        const hasActionVerbs = /\b(built|designed|implemented|led|optimized|tested|debugged|resolved|collaborated|delivered|improved|created|managed|analyzed)\b/i.test(clean);
-        const hasMetrics = /\d+%|\d+x|\bmillion\b|\bthousand\b|\bsecond|\bms\b|\bhours?\b|\bdays?\b/i.test(clean);
-        const hasExample = /\b(for example|for instance|in my project|at my previous|specifically|when we|i worked on|situation)\b/i.test(clean);
-        const hasHesitation = /\b(don't know|dont know|skip|no idea|not sure|pass)\b/i.test(lower);
+        const hasActionVerbs = /\b(built|designed|implemented|led|optimized|tested|debugged|resolved|collaborated|delivered|improved|created|managed|analyzed|architected|shipped|banaya|likha|sudhara|hal kiya|sambhala|samjhaya|laagu|jaanch)\b/i.test(clean);
+        const hasMetrics = /\d+%|\d+x|\bmillion\b|\bthousand\b|\bsecond|\bms\b|\bhours?\b|\bdays?\b|\bcrore|\blakh|\bkarod|\bguna\b/i.test(clean);
+        const hasExample = /\b(for example|for instance|in my project|at my previous|specifically|when we|i worked on|situation|udaharan|project mein|jab maine|humne|pichhle|instance)\b/i.test(clean);
+        const hasHesitation = /\b(don't know|dont know|skip|no idea|not sure|pass|nahi pata|pata nahi|mujhe nahi pata)\b/i.test(lower);
+        const isRelevant = hasQuestionRelevance(questionText, clean, role, company, topics);
 
         let classification = 'Correct';
-        if (!clean || (hasHesitation && words < 12)) {
+        if (!clean || (hasHesitation && words < 14)) {
             classification = 'Unanswered';
         } else if (words < 10) {
             classification = 'Unclear';
+        } else if (!isRelevant) {
+            classification = 'Irrelevant';
         } else if (words > 230) {
             classification = 'Excessively Long';
         } else if (words < 22 || (!hasActionVerbs && topics.length === 0)) {
@@ -390,7 +406,8 @@
         }
 
         let base = 0;
-        if (classification === 'Unanswered') base = 1;
+        if (classification === 'Unanswered') base = 0;
+        else if (classification === 'Irrelevant') base = 2;
         else if (classification === 'Unclear') base = 3;
         else if (classification === 'Partially Correct') base = 6;
         else if (classification === 'Correct but Incomplete') base = 7;
@@ -398,16 +415,40 @@
         else base = 8;
 
         const clamp = (n) => Math.max(0, Math.min(10, Math.round(n)));
-        const scores = {
-            'Technical/Professional Knowledge': classification === 'Unanswered' ? 0 : clamp(base + (topics.length > 0 ? 1 : 0)),
-            'Relevance': classification === 'Unanswered' ? 0 : clamp(base + (words >= 12 ? 1 : 0)),
-            'Communication': classification === 'Unanswered' ? 0 : clamp(base + (words >= 20 && words <= 180 ? 1 : 0)),
-            'Clarity': classification === 'Unanswered' ? 0 : clamp(base + (hasActionVerbs ? 1 : 0)),
-            'Completeness': classification === 'Unanswered' ? 0 : clamp(base - (words < 25 ? 2 : 0) + (hasExample ? 1 : 0)),
-            'Depth': classification === 'Unanswered' ? 0 : clamp(base - (words < 20 ? 2 : 0) + (hasMetrics || topics.length >= 2 ? 2 : 0)),
-            'Conciseness': classification === 'Unanswered' ? 0 : clamp(words > 220 ? 5 : words >= 18 ? 8 : 6),
-            'Follow-up Handling': classification === 'Unanswered' ? 0 : clamp(base + (hasExample ? 1 : 0)),
-            'Interview Behaviour': classification === 'Unanswered' ? 2 : clamp(base + 1)
+        const emptySilent = !clean;
+        const isZeroLike = classification === 'Unanswered';
+        const isOffTopic = classification === 'Irrelevant';
+
+        const scores = isZeroLike ? {
+            'Technical/Professional Knowledge': 0,
+            'Relevance': 0,
+            'Communication': 0,
+            'Clarity': 0,
+            'Completeness': 0,
+            'Depth': 0,
+            'Conciseness': 0,
+            'Follow-up Handling': 0,
+            'Interview Behaviour': emptySilent ? 0 : 4
+        } : isOffTopic ? {
+            'Technical/Professional Knowledge': 1,
+            'Relevance': 1,
+            'Communication': clamp(words >= 15 ? 4 : 3),
+            'Clarity': 3,
+            'Completeness': 1,
+            'Depth': 1,
+            'Conciseness': 4,
+            'Follow-up Handling': 2,
+            'Interview Behaviour': 3
+        } : {
+            'Technical/Professional Knowledge': clamp(base + (topics.length > 0 ? 1 : 0)),
+            'Relevance': clamp(base + (words >= 12 ? 1 : 0)),
+            'Communication': clamp(base + (words >= 20 && words <= 180 ? 1 : 0)),
+            'Clarity': clamp(base + (hasActionVerbs ? 1 : 0)),
+            'Completeness': clamp(base - (words < 25 ? 2 : 0) + (hasExample ? 1 : 0)),
+            'Depth': clamp(base - (words < 20 ? 2 : 0) + (hasMetrics || topics.length >= 2 ? 2 : 0)),
+            'Conciseness': clamp(words > 220 ? 5 : words >= 18 ? 8 : 6),
+            'Follow-up Handling': clamp(base + (hasExample ? 1 : 0)),
+            'Interview Behaviour': clamp(base + 1)
         };
 
         const values = Object.values(scores);
@@ -416,13 +457,19 @@
 
         let feedback = '';
         if (classification === 'Unanswered') {
-            feedback = 'This question did not receive a complete spoken/typed answer. Prepare a crisp 30-45 second structured response covering context, action, and outcome.';
+            feedback = emptySilent
+                ? 'No spoken or typed answer was captured for this prompt. Use a crisp 30-45 second structure covering context, action, and outcome.'
+                : 'Honest self-awareness is respected, though you should review this area before the next round.';
+        } else if (classification === 'Irrelevant') {
+            feedback = `Your response (${words} words) did not directly address the question or ${role} competencies. Focus strictly on what the panel asked.`;
+        } else if (classification === 'Unclear') {
+            feedback = `Too brief (${words} words) to evaluate depth. Expand with concrete actions, tools, and a specific outcome.`;
         } else if (classification === 'Correct') {
             feedback = `Strong structured answer (${words} words)${topics.length ? ' touching on ' + topics.slice(0, 2).join(', ') : ''}. ${hasMetrics ? 'Great inclusion of measurable outcomes.' : 'Adding one quantified metric would elevate it from strong to executive-ready.'}`;
         } else if (classification === 'Excessively Long') {
             feedback = `Detailed answer (${words} words) with useful context, though tightening it to 60-90 seconds with a headline summary first will boost executive impact.`;
         } else {
-            feedback = `Solid start (${words} words). Strengthen completeness and depth by adding a specific example from your ${role} experience and measurable results.`;
+            feedback = `Relevant start (${words} words). Strengthen completeness and depth by adding a specific example from your ${role} experience and measurable results.`;
         }
 
         const betterAnswer = `Structure your response using Context → Concrete Action → Measurable Outcome tailored to ${role} at ${company}, mentioning the trade-offs you balanced${topics.length ? ' around ' + topics[0] : ''}.`;
@@ -568,10 +615,11 @@
         }
 
         buildCancelledZeroSummary(session) {
-            const emptyEvals = (session.questions || []).map((q) =>
-                evaluateAnswer(q.text, '', session.role, session.company, session.language)
+            const recorded = Array.isArray(session.evaluations) ? session.evaluations : [];
+            const mergedEvals = (session.questions || []).map((q, idx) =>
+                recorded[idx] || evaluateAnswer(q.text, '', session.role, session.company, session.language)
             );
-            const summary = buildRoundSummary(session.round, session.role, session.company, session.language, emptyEvals);
+            const summary = buildRoundSummary(session.round, session.role, session.company, session.language, mergedEvals);
             summary.cancelled = true;
             summary.totalScore = 0;
             summary.pct = 0;
@@ -580,7 +628,7 @@
         }
 
         buildOverallSummary(completedMap) {
-            const entries = Object.values(completedMap || {}).sort((a, b) => a.round - b.round);
+            const entries = Object.values(completedMap || {}).filter((r) => r && !r.cancelled).sort((a, b) => a.round - b.round);
             if (!entries.length) return null;
 
             const totalScore = entries.reduce((acc, r) => acc + (r.totalScore || 0), 0);

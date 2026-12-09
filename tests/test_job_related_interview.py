@@ -97,7 +97,7 @@ class TestJobRelatedInterview(unittest.TestCase):
 
         # Test Hindi intro
         q_list_hi, _ = generate_round_questions("Backend Developer", "Amazon", profile, "Hindi", 1)
-        self.assertIn("परिचय", q_list_hi[0].question_text)
+        self.assertIn("parichay", q_list_hi[0].question_text.lower())
 
         # Verify Round 2 does NOT start with introduce yourself
         q_list_r2, _ = generate_round_questions("Backend Developer", "Amazon", profile, "English", 2)

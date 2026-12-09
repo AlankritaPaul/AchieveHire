@@ -107,7 +107,7 @@ class TestSpecializedInterviewModule(unittest.TestCase):
         q = QuestionItem(
             id="test_q1",
             text_en="What is a Python generator and how does yield work?",
-            text_hi="पायथन जेनरेटर क्या है और यील्ड कैसे काम करता है?",
+            text_hi="Python generator kya hai aur yield kaise kaam karta hai?",
             text_hinglish="Python generator kya hai aur yield kaise kaam karta hai?",
             difficulty="Easy",
             specialization="Python",

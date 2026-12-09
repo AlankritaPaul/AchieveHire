@@ -39,25 +39,25 @@
             return [
                 {
                     tier: 'Intro',
-                    text: 'कृपया संक्षेप में अपना परिचय दें।'
+                    text: 'Apne baare mein thoda batayein.'
                 },
                 {
                     tier: 'Easy',
                     text: isSpec
-                        ? `${focus} में सबसे आवश्यक मूल अवधारणा क्या है जिसे आपको इंटरव्यू से पहले स्पष्ट रखना चाहिए?`
-                        : `${org} में ${focus} भूमिका के लिए आपकी सबसे बड़ी ताकत क्या है?`
+                        ? `${focus} mein sabse zaroori baat kya hai jo aapko interview se pehle bilkul saaf honi chahiye?`
+                        : `${org} mein ${focus} ke kaam ke liye aapki sabse badi taqat kya hai?`
                 },
                 {
                     tier: 'Moderate',
                     text: isSpec
-                        ? `${focus} में प्रदर्शन या बग आने पर आप समस्या का त्वरित निदान कैसे करते हैं?`
-                        : `${focus} के रूप में दबाव वाली स्थिति में लिए गए किसी कठिन निर्णय का उदाहरण दें।`
+                        ? `${focus} mein speed kam hone ya galti aane par aap samasya ko turant kaise pakadte hain?`
+                        : `${focus} ke taur par dabav wale samay mein liye gaye kisi mushkil faisle ka udaharan batayein.`
                 },
                 {
                     tier: 'Hard',
                     text: isSpec
-                        ? `${focus} से जुड़ी किसी जटिल स्केलेबिलिटी समस्या का समाधान कम समय में कैसे करेंगे?`
-                        : `यदि ${org} में अचानक लक्ष्य बदल जाएं और समय कम हो, तो आप प्राथमिकताएं कैसे तय करेंगे?`
+                        ? `${focus} se judi kisi badi rukawat ya bheed ki dikkat ko kam samay mein aap kaise theek karenge?`
+                        : `Agar ${org} mein achanak kaam badal jaaye aur samay kam ho, toh aap pehle kya karenge?`
                 }
             ];
         }
@@ -117,28 +117,76 @@
 
     function scoreRapidAnswer(questionObj, answerText) {
         const clean = (answerText || '').trim();
+        const lower = clean.toLowerCase();
         const words = clean ? clean.split(/\s+/).length : 0;
-        const hasSubstance = /\b(built|designed|solved|system|scale|metric|percent|team|trade|result|because|example)\b/i.test(clean);
+
+        const hasSubstance = /\b(built|designed|solved|system|scale|metric|percent|team|trade|result|because|example|query|index|cache|api|latency|schema|pranali|gati|anubhav|banaya|sudhara|parinam|natija|udaaharan|samasya|samadhan|kaam|project|engineer)\b/i.test(clean);
+        const hasMetrics = /\d+%|\d+x|\bmillion\b|\bthousand\b|\bsecond|\bms\b|\bhours?\b|\bdays?\b|\bkarod|\blakh|\bguna\b/i.test(clean);
+        const hasExample = /\b(example|instance|project|situation|when|jab|maine|humne|pichhle|udaaharan)\b/i.test(clean);
+        const qTokens = String(questionObj.text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
+        const hasRelevance = hasSubstance || qTokens.some((tok) => lower.includes(tok));
 
         let classification = 'Correct';
         if (!clean) classification = 'Unanswered';
         else if (words < 10) classification = 'Unclear';
+        else if (!hasRelevance) classification = 'Irrelevant';
         else if (words > 210) classification = 'Excessively Long';
         else if (words < 20 || !hasSubstance) classification = 'Correct but Incomplete';
+        else if (!hasExample && words < 32) classification = 'Partially Correct';
 
-        const base = classification === 'Unanswered' ? 1
-            : classification === 'Unclear' ? 4
-                : classification === 'Correct but Incomplete' ? 7
-                    : classification === 'Excessively Long' ? 7
-                        : 8;
+        const base = classification === 'Unanswered' ? 0
+            : classification === 'Irrelevant' ? 2
+                : classification === 'Unclear' ? 3
+                    : classification === 'Partially Correct' ? 6
+                        : classification === 'Correct but Incomplete' ? 7
+                            : classification === 'Excessively Long' ? 7
+                                : 8;
 
         const clamp = (n) => Math.max(0, Math.min(10, Math.round(n)));
-        const scores = {};
-        EVALUATION_CRITERIA.forEach((c) => {
-            scores[c] = classification === 'Unanswered' ? 0 : clamp(base + (hasSubstance ? 1 : 0));
-        });
+        const scores = classification === 'Unanswered' ? {
+            'Technical/Professional Knowledge': 0,
+            'Relevance': 0,
+            'Communication': 0,
+            'Clarity': 0,
+            'Completeness': 0,
+            'Depth': 0,
+            'Conciseness': 0,
+            'Follow-up Handling': 0,
+            'Interview Behaviour': 0
+        } : classification === 'Irrelevant' ? {
+            'Technical/Professional Knowledge': 1,
+            'Relevance': 1,
+            'Communication': clamp(words >= 15 ? 4 : 3),
+            'Clarity': 3,
+            'Completeness': 1,
+            'Depth': 1,
+            'Conciseness': 4,
+            'Follow-up Handling': 2,
+            'Interview Behaviour': 3
+        } : {
+            'Technical/Professional Knowledge': clamp(base + (hasSubstance ? 1 : -1)),
+            'Relevance': clamp(base + (hasRelevance ? 1 : 0)),
+            'Communication': clamp(base + (words >= 18 && words <= 170 ? 1 : 0)),
+            'Clarity': clamp(base + (hasExample ? 1 : 0)),
+            'Completeness': clamp(base - (words < 22 ? 2 : 0) + (hasExample ? 1 : 0)),
+            'Depth': clamp(base - (words < 18 ? 2 : 0) + (hasMetrics ? 2 : (hasSubstance ? 1 : 0))),
+            'Conciseness': clamp(words > 200 ? 5 : (words >= 18 && words <= 120 ? 9 : 6)),
+            'Follow-up Handling': clamp(base + (hasExample ? 1 : 0)),
+            'Interview Behaviour': clamp(base + 1)
+        };
         const total = Object.values(scores).reduce((a, b) => a + b, 0);
         const maxTotal = EVALUATION_CRITERIA.length * 10;
+
+        let feedback = '';
+        if (classification === 'Unanswered') {
+            feedback = 'Skipped under time pressure. Practice a 20-second fallback structure so you never leave a question blank.';
+        } else if (classification === 'Irrelevant') {
+            feedback = `Response (${words} words) wandered off-topic from the panel prompt. Anchor strictly on the asked concept.`;
+        } else if (classification === 'Unclear') {
+            feedback = `Too brief (${words} words) for a timed panel sprint. Give the direct answer + 1 reason + 1 concrete example.`;
+        } else {
+            feedback = `Rapid response captured (${words} words). ${hasMetrics ? 'Good quantified impact.' : 'Keep leading with your conclusion and adding concrete examples.'}`;
+        }
 
         return {
             tier: questionObj.tier,
@@ -150,9 +198,7 @@
             scores,
             total,
             maxTotal,
-            feedback: classification === 'Unanswered'
-                ? 'Skipped under time pressure. Practice a 20-second fallback structure so you never leave a question blank.'
-                : `Rapid response captured (${words} words). Keep leading with your conclusion in the first sentence.`
+            feedback
         };
     }
 
@@ -215,11 +261,26 @@
             session.currentIndex = nextIdx;
             const nextQ = session.questions[nextIdx];
             const words = (answerText || '').trim().split(/\s+/).filter(Boolean).length;
-            const reaction = words === 0
-                ? 'Okay, rapid transition to our next panelist:'
-                : words >= 35
-                    ? `Solid rapid framing. Let's now hear from ${nextQ.interviewer.name}:`
-                    : `Thank you — moving into ${nextQ.tier} escalation with ${nextQ.interviewer.name}:`;
+            let reaction = '';
+            if (session.language === 'Hindi') {
+                reaction = words === 0
+                    ? `Theek hai, ab agle sathi ${nextQ.interviewer.name} ke paas chalte hain:`
+                    : words >= 35
+                        ? `Tez aur saaf jawab ke liye dhanyavaad. Ab ${nextQ.interviewer.name} agla sawal poochenge:`
+                        : `Dhanyavaad — ab ${nextQ.tier} level par ${nextQ.interviewer.name} aage poochenge:`;
+            } else if (session.language === 'Hinglish') {
+                reaction = words === 0
+                    ? `Okay, quickly next panelist ${nextQ.interviewer.name} par move karte hain:`
+                    : words >= 35
+                        ? `Solid crisp framing. Ab ${nextQ.interviewer.name} ke saath next question dekhte hain:`
+                        : `Thank you — ab ${nextQ.tier} level par ${nextQ.interviewer.name} next question poochenge:`;
+            } else {
+                reaction = words === 0
+                    ? 'Okay, rapid transition to our next panelist:'
+                    : words >= 35
+                        ? `Solid rapid framing. Let's now hear from ${nextQ.interviewer.name}:`
+                        : `Thank you — moving into ${nextQ.tier} escalation with ${nextQ.interviewer.name}:`;
+            }
 
             session.lastReaction = reaction;
             session.activeQuestionText = nextQ.text;

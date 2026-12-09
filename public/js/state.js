@@ -331,10 +331,11 @@
             if (!jr) return;
             jr.completedRounds = jr.completedRounds || {};
             jr.completedRounds[String(roundNum)] = result;
-            // Automatically point selection to next uncompleted round
+            // Automatically point selection to lowest round without a non-cancelled completion
             let nextUncompleted = 6;
             for (let r = 1; r <= 6; r++) {
-                if (!jr.completedRounds[String(r)]) {
+                const entry = jr.completedRounds[String(r)];
+                if (!entry || entry.cancelled) {
                     nextUncompleted = r;
                     break;
                 }
@@ -394,7 +395,8 @@
             sp.completedBySpec[key][String(roundNum)] = result;
             let nextUncompleted = 4;
             for (let r = 1; r <= 4; r++) {
-                if (!sp.completedBySpec[key][String(r)]) {
+                const entry = sp.completedBySpec[key][String(r)];
+                if (!entry || entry.cancelled) {
                     nextUncompleted = r;
                     break;
                 }

@@ -63,35 +63,35 @@ REACTIONS = {
     },
     "Hindi": {
         "strong": [
-            "बहुत अच्छा। आपका स्पष्टीकरण काफी सटीक था।",
-            "बढ़िया। चलिए अगले प्रश्न की ओर बढ़ते हैं।",
-            "स्पष्ट और सही उत्तर। आगे बढ़ते हैं।",
+            "Bahut achha. Aapka spashtikaran kaafi sateek tha.",
+            "Badhiya. Chaliye agle prashn ki ore badhte hain.",
+            "Spasht aur sahi uttar. Aage badhte hain.",
         ],
         "good_followup": [
-            "अच्छा बिंदु है। चलिए इस पर थोड़ा और गहराई से चर्चा करते हैं।",
-            "ठीक है, क्या आप इस हिस्से को थोड़ा और विस्तार से समझा सकते हैं?",
+            "Achha bindu hai. Chaliye is par thoda aur gahrai se charcha karte hain.",
+            "Theek hai, kya aap is hisse ko thoda aur vistar se samjha sakte hain?",
         ],
         "partial": [
-            "समझ गया। आपने मुख्य बिंदु छू लिया है। अगले प्रश्न पर चलते हैं।",
-            "ठीक है, चलिए अगले विषय को देखते हैं।",
+            "Samajh gaya. Aapne mukhya bindu chhu liya hai. Agle prashn par chalte hain.",
+            "Theek hai, chaliye agle vishay ko dekhte hain.",
         ],
         "incorrect": [
-            "ठीक है, नोट कर लिया। चलिए अगले प्रश्न की ओर बढ़ते हैं।",
-            "समझ गया। आगे बढ़ते हैं।",
+            "Theek hai, likh liya hai. Chaliye agle prashn ki ore badhte hain.",
+            "Samajh gaya. Aage badhte hain.",
         ],
         "irrelevant": [
-            "आपका उत्तर सीधे प्रश्न से संबंधित नहीं लग रहा है। कृपया मुख्य विषय पर ध्यान दें।",
-            "कृपया प्रश्न के मुख्य बिंदु पर केंद्रित रहें।",
+            "Aapka uttar seedhe prashn se sambandhit nahi lag raha hai. Kripaya mukhya vishay par dhyan dein.",
+            "Kripaya prashn ke mukhya bindu par kendrit rahein.",
         ],
         "overly_long": [
-            "कृपया अपने उत्तर को संक्षिप्त रखें और मुख्य बिंदु पर फोकस करें।",
+            "Kripaya apne uttar ko sankshipt rakhein aur mukhya bindu par dhyan dein.",
         ],
         "unanswered": [
-            "कोई बात नहीं, यह बिल्कुल स्वाभाविक है। अगले प्रश्न पर चलते हैं।",
-            "ठीक है, चलिए आगे बढ़ते हैं।",
+            "Koi baat nahi, yah bilkul swabhavik hai. Agle prashn par chalte hain.",
+            "Theek hai, chaliye aage badhte hain.",
         ],
         "closing_answer": [
-            "यह पूछने के लिए धन्यवाद! हमारी इंजीनियरिंग टीम स्केलेबिलिटी और गुणवत्ता पर बहुत ध्यान देती है। इसके साथ ही हमारा स्पेशलाइज्ड इंटरव्यू समाप्त होता है।",
+            "Yah poochne ke liye dhanyavaad! Humari abhiyanta dal vistar kshamta aur gunvatta par bahut dhyan deti hai. Iske saath hi humara vishesh saakshatkar samapt hota hai.",
         ],
     },
     "Hinglish": {

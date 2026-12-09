@@ -1889,8 +1889,8 @@
 
             const langMeta = {
                 English: 'Standard international interview phrasing',
-                Hindi: 'Shuddh aur natural Hindi interview wording',
-                Hinglish: 'Conversational Indian technical mix'
+                Hindi: 'Pure Hindi written in English letters',
+                Hinglish: 'Conversational Hindi + English in English letters'
             };
             const diffMeta = {
                 All: 'Mix of foundational, scenario, and deep rounds',
@@ -2267,12 +2267,13 @@
 
             const { SUGGESTED_ROLES, SUGGESTED_COMPANIES, INTERVIEW_LANGUAGES, JOB_ROUNDS_CONFIG } = window.jobManager.getConfigData();
             const completedMap = jr.completedRounds || {};
-            const completedCount = Object.keys(completedMap).length;
+            const completedCount = Object.values(completedMap).filter((r) => r && !r.cancelled).length;
 
-            // Find lowest uncompleted round
+            // Find lowest round without a non-cancelled completion
             let nextUnlocked = null;
             for (let i = 1; i <= 6; i++) {
-                if (!completedMap[String(i)]) { nextUnlocked = i; break; }
+                const item = completedMap[String(i)];
+                if (!item || item.cancelled) { nextUnlocked = i; break; }
             }
 
             const roleVal = jr.selectedRole === 'Custom Role...' && jr.customRole ? jr.customRole : jr.selectedRole;
@@ -2340,7 +2341,8 @@
                             <div style="display:flex;flex-direction:column;gap:12px;">
                                 ${Object.values(JOB_ROUNDS_CONFIG).map((r) => {
                                     const res = completedMap[String(r.round)];
-                                    const isDone = Boolean(res);
+                                    const isDone = Boolean(res && !res.cancelled);
+                                    const isCancelled = Boolean(res && res.cancelled);
                                     const isNext = r.round === nextUnlocked;
                                     return `
                                         <div class="ah-card" style="padding:14px 16px;">
@@ -2353,17 +2355,21 @@
                                                 </div>
                                                 ${isDone
                                                     ? `<span class="ah-badge-done">Completed (${res.pct}%)</span>`
-                                                    : isNext
-                                                        ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
-                                                        : `<span class="ah-badge-locked">Locked</span>`
+                                                    : isCancelled
+                                                        ? `<span class="ah-badge-locked">Cancelled (0%) · Retake Required</span>`
+                                                        : isNext
+                                                            ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
+                                                            : `<span class="ah-badge-locked">Locked</span>`
                                                 }
                                             </div>
-                                            <div style="margin-top:10px;">
+                                            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                                                 ${isDone
                                                     ? `<button class="ah-btn btn-jr-view" data-round="${r.round}">View Your Performance</button>`
-                                                    : isNext
-                                                        ? `<button class="ah-btn primary btn-jr-start" data-round="${r.round}">Start Round ${r.round} Interview</button>`
-                                                        : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} to unlock</span>`
+                                                    : isCancelled
+                                                        ? `<button class="ah-btn primary btn-jr-start" data-round="${r.round}">Retake Round ${r.round}</button><button class="ah-btn btn-jr-view" data-round="${r.round}">View Record</button>`
+                                                        : isNext
+                                                            ? `<button class="ah-btn primary btn-jr-start" data-round="${r.round}">Start Round ${r.round} Interview</button>`
+                                                            : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} to unlock</span>`
                                                 }
                                             </div>
                                         </div>
@@ -2467,11 +2473,12 @@
             const { PRESET_SPECIALIZATIONS, INTERVIEW_LANGUAGES, SPEC_ROUNDS_CONFIG } = window.specializedManager.getConfigData();
             const activeSpec = window.state.getEffectiveSpecName();
             const completedMap = window.state.getSpecCompletedMap(activeSpec);
-            const completedCount = Object.keys(completedMap).length;
+            const completedCount = Object.values(completedMap).filter((r) => r && !r.cancelled).length;
 
             let nextUnlocked = null;
             for (let i = 1; i <= 4; i++) {
-                if (!completedMap[String(i)]) { nextUnlocked = i; break; }
+                const item = completedMap[String(i)];
+                if (!item || item.cancelled) { nextUnlocked = i; break; }
             }
 
             root.innerHTML = `
@@ -2536,7 +2543,8 @@
                             <div style="display:flex;flex-direction:column;gap:12px;">
                                 ${Object.values(SPEC_ROUNDS_CONFIG).map((r) => {
                                     const res = completedMap[String(r.round)];
-                                    const isDone = Boolean(res);
+                                    const isDone = Boolean(res && !res.cancelled);
+                                    const isCancelled = Boolean(res && res.cancelled);
                                     const isNext = r.round === nextUnlocked;
                                     return `
                                         <div class="ah-card" style="padding:14px 16px;">
@@ -2547,17 +2555,21 @@
                                                 </div>
                                                 ${isDone
                                                     ? `<span class="ah-badge-done">Completed (${res.pct}%)</span>`
-                                                    : isNext
-                                                        ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
-                                                        : `<span class="ah-badge-locked">Locked</span>`
+                                                    : isCancelled
+                                                        ? `<span class="ah-badge-locked">Cancelled (0%) · Retake Required</span>`
+                                                        : isNext
+                                                            ? `<span class="ah-badge-open">Unlocked · Next Up</span>`
+                                                            : `<span class="ah-badge-locked">Locked</span>`
                                                 }
                                             </div>
-                                            <div style="margin-top:10px;">
+                                            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                                                 ${isDone
                                                     ? `<button class="ah-btn btn-spec-view" data-round="${r.round}">View Your Performance</button>`
-                                                    : isNext
-                                                        ? `<button class="ah-btn primary btn-spec-start" data-round="${r.round}">Start Round ${r.round} (${r.difficulty})</button>`
-                                                        : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} first</span>`
+                                                    : isCancelled
+                                                        ? `<button class="ah-btn primary btn-spec-start" data-round="${r.round}">Retake Round ${r.round} (${r.difficulty})</button><button class="ah-btn btn-spec-view" data-round="${r.round}">View Record</button>`
+                                                        : isNext
+                                                            ? `<button class="ah-btn primary btn-spec-start" data-round="${r.round}">Start Round ${r.round} (${r.difficulty})</button>`
+                                                            : `<span style="font-size:0.82rem;color:var(--text-secondary);">Complete Round ${r.round - 1} first</span>`
                                                 }
                                             </div>
                                         </div>
@@ -2830,23 +2842,66 @@
         // =========================================================================
         // SHARED LIVE VOICE STUDIO (JR / SPEC / LM)
         // =========================================================================
-        _speakActiveQuestion(spokenText, { language, gender }) {
+        _updateLiveWordBadge(text) {
+            const pill = document.getElementById('live-mic-word-pill');
+            if (!pill) return;
+            const wc = (text || '').trim().split(/\s+/).filter(Boolean).length;
+            pill.textContent = wc > 0 ? `Mic Capturing · ${wc} word${wc === 1 ? '' : 's'}` : 'Mic Active · Waiting for speech...';
+        }
+
+        _showLiveMicError(msg) {
+            const box = document.getElementById('live-mic-error');
+            if (box) {
+                box.textContent = msg;
+                box.style.display = msg ? 'block' : 'none';
+            }
+            const pill = document.getElementById('live-mic-word-pill');
+            if (pill && msg) {
+                pill.textContent = 'Mic Unavailable — Use Type Answer';
+            }
+        }
+
+        _speakActiveQuestion(spokenText, { language, gender, tone = 'question' }) {
             this.liveDraftAnswer = '';
             this._stopAnswerClock();
             window.speechEngine.stopListeningOnly();
+            this._showLiveMicError('');
+
+            const stageCaption = document.getElementById('live-stage-caption');
+            if (stageCaption) stageCaption.textContent = 'Interviewer speaking — listen carefully...';
+            const pill = document.getElementById('live-mic-word-pill');
+            if (pill) pill.textContent = 'Interviewer Audio Playing...';
+
+            const inferredTone = (this.activeSession && this.activeSession.round >= 5) ? 'executive' : tone;
             window.speechEngine.speak(spokenText, {
                 language,
                 gender,
                 rate: window.state.getSpeechSpeed(),
+                tone: inferredTone,
+                onStart: () => {
+                    const cap = document.getElementById('live-stage-caption');
+                    if (cap) cap.textContent = 'Interviewer speaking — listen carefully...';
+                },
                 onEnd: () => {
                     // Only auto-start mic if user hasn't navigated away or switched to manual input
                     if (!this.activeSession || !['jr_live', 'spec_live', 'lm_live'].includes(this.currentPage)) return;
                     this._startAnswerClock();
-                    if (this.manualInputOpen) return;
+                    const cap = document.getElementById('live-stage-caption');
+                    if (cap) cap.textContent = 'Listening — speak your answer freely, then click Stop Mic & Send Response.';
+                    if (this.manualInputOpen) {
+                        const pEl = document.getElementById('live-mic-word-pill');
+                        if (pEl) pEl.textContent = 'Keyboard Input Active';
+                        return;
+                    }
+                    this._updateLiveWordBadge('');
                     window.speechEngine.startListening({
                         language,
                         onInterim: (text) => {
                             this.liveDraftAnswer = text;
+                            this._updateLiveWordBadge(text);
+                        },
+                        onError: (errMsg) => {
+                            this._showLiveMicError(errMsg);
                         }
                     });
                 }
@@ -2940,6 +2995,10 @@
 
                             <div class="stage-caption" id="live-stage-caption">Speak your answer freely when ready, then click Stop Mic &amp; Send Response.</div>
                             <div class="stage-hint">You control when to submit — pausing to think will never cut you off.</div>
+                            <div id="live-mic-word-pill" class="ah-mini-badge" style="margin:6px auto 10px;display:inline-block;">
+                                ${this.manualInputOpen ? 'Keyboard Input Active' : 'Mic Standby'}
+                            </div>
+                            <div id="live-mic-error" class="ah-info-callout" style="display:none;max-width:660px;margin:0 auto 12px;border-color:#DC2626;background:rgba(220,38,38,0.08);color:#B91C1C;text-align:left;"></div>
 
                             <div class="speed-control" style="margin-bottom:18px;">
                                 <span style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);padding:0 8px;">Voice Pace:</span>
@@ -2972,12 +3031,21 @@
                 </div>
             `;
 
-            // Speed buttons
+            // Speed buttons (update active pill immediately without wiping active mic/wave state)
             root.querySelectorAll('.speed-btn').forEach((btn) => {
                 btn.onclick = () => {
                     const nextSpd = parseFloat(btn.getAttribute('data-spd'));
                     window.state.setSpeechSpeed(nextSpd);
-                    this._renderLiveStudio(root, mode);
+                    root.querySelectorAll('.speed-btn').forEach((b) => {
+                        const bSpd = parseFloat(b.getAttribute('data-spd'));
+                        b.classList.toggle('active', Math.abs(bSpd - nextSpd) < 0.02);
+                    });
+                    if (window.speechEngine && window.speechEngine.isSpeaking) {
+                        this._speakActiveQuestion(s.activeSpokenText || s.activeQuestionText, {
+                            language: s.language,
+                            gender: interviewer.gender
+                        });
+                    }
                 };
             });
 
@@ -3018,13 +3086,14 @@
                 const captured = window.speechEngine.stopListeningAndGetData();
                 const manualEl = document.getElementById('inp-manual-answer');
                 const typedVal = manualEl ? manualEl.value : '';
-                const finalText = typedVal || captured.transcript || this.liveDraftAnswer || '';
-                const usedVoice = Boolean(!typedVal && (captured.transcript || captured.audioUrl));
+                const spokenText = (captured.transcript || this.liveDraftAnswer || '').trim();
+                const finalText = (typedVal || spokenText || '').trim();
+                const usedVoice = Boolean(!typedVal && spokenText.length > 0);
                 this._submitCurrentAnswer(mode, {
                     text: finalText,
                     durationSeconds: captured.durationSeconds || this.answerElapsedSec,
                     usedVoice,
-                    audioUrl: captured.audioUrl || null
+                    audioUrl: usedVoice ? (captured.audioUrl || null) : null
                 });
             };
 
@@ -3320,7 +3389,7 @@
                                             <span class="ah-mini-badge">STAR: ${starText}</span>
                                         </div>
                                     ` : ''}
-                                    ${clipUrl ? `
+                                    ${clipUrl && qa.classification !== 'Unanswered' && qa.userAnswer !== '(No answer recorded)' ? `
                                         <div style="margin:8px 0;">
                                             <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">Replay Your Voice Response:</div>
                                             <audio controls src="${clipUrl}" style="width:100%;max-width:420px;height:36px;"></audio>

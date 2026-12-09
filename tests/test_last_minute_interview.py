@@ -119,7 +119,7 @@ class TestLastMinutePreparationInterview(unittest.TestCase):
 
         # 2. Multi-language support (Hindi / Hinglish intro)
         q_hi, _ = generate_last_minute_questions(MODE_SPECIALIZED, "Python", language="Hindi")
-        self.assertIn("परिचय", q_hi[0].question_text)
+        self.assertIn("parichay", q_hi[0].question_text.lower())
 
         q_hing, _ = generate_last_minute_questions(MODE_SPECIALIZED, "Python", language="Hinglish")
         self.assertIn("introduce yourself", q_hing[0].question_text.lower())

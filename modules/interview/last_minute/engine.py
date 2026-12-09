@@ -36,7 +36,7 @@ def generate_last_minute_questions(
     # ── Question 1: Strictly 'Please introduce yourself.' ────────────────────
     intro_q = "Please introduce yourself."
     if lang == "Hindi":
-        intro_q = "कृपया अपना संक्षिप्त परिचय दीजिए।"
+        intro_q = "Kripaya apna sankshipt parichay dijiye."
     elif lang == "Hinglish":
         intro_q = "Please introduce yourself aur apne technical background ke baare mein brief bataiye."
 

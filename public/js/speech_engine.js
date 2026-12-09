@@ -58,8 +58,9 @@
                 let s = 0;
 
                 if (lang === 'hindi') {
-                    if (vLang.startsWith('hi')) s += 80;
-                    else if (vLang === 'en-in') s += 40;
+                    if (vLang === 'en-in') s += 85;
+                    else if (vLang.startsWith('hi')) s += 60;
+                    else if (vLang.startsWith('en')) s += 30;
                 } else if (lang === 'hinglish') {
                     if (vLang === 'en-in') s += 85;
                     else if (vLang.startsWith('hi')) s += 60;
@@ -182,12 +183,57 @@
             }
         }
 
+        _computeSpeechProfile(language = 'English', gender = 'Neutral', pitchOverride = null, tone = 'question') {
+            const g = (gender || 'Neutral').toLowerCase();
+            let pitch = 1.0;
+            if (typeof pitchOverride === 'number' && !Number.isNaN(pitchOverride)) {
+                pitch = pitchOverride;
+            } else if (g === 'male') {
+                pitch = 0.93;
+            } else if (g === 'female') {
+                pitch = 1.12;
+            }
+
+            // Subtle conversational modulation: warmer slightly lifted tone for reactions/encouragement,
+            // firmer composed pitch for probing or executive prompts
+            if (tone === 'reaction') pitch += 0.03;
+            else if (tone === 'executive') pitch -= 0.04;
+            else if (tone === 'probing') pitch -= 0.02;
+
+            // Gentle Indian-English / Hindi phrasing inflection guard
+            const l = (language || 'English').toLowerCase();
+            if ((l === 'hindi' || l === 'hinglish') && g === 'female') {
+                pitch = Math.min(1.18, pitch + 0.02);
+            }
+
+            return Math.max(0.75, Math.min(1.35, Number(pitch.toFixed(2))));
+        }
+
+        _splitIntoNaturalClauses(text) {
+            const clean = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return [];
+            const rawParts = clean.match(/[^.!?।:]+(?:[.!?।:]+|$)/g) || [clean];
+            const clauses = [];
+            for (const part of rawParts) {
+                const p = part.trim();
+                if (!p) continue;
+                // Merge tiny orphan fragments (< 24 chars) with previous clause so cadence stays natural
+                if (clauses.length && p.length < 24) {
+                    clauses[clauses.length - 1] = `${clauses[clauses.length - 1]} ${p}`;
+                } else {
+                    clauses.push(p);
+                }
+            }
+            return clauses.length ? clauses : [clean];
+        }
+
         speak(text, options = {}) {
             const {
                 language = 'English',
                 gender = 'Neutral',
                 rate = 0.96,
-                pitch = 1.0,
+                pitch = null,
+                tone = 'question',
                 onStart = null,
                 onEnd = null
             } = options;
@@ -207,18 +253,10 @@
                 return;
             }
 
-            const utterance = new SpeechSynthesisUtterance(text);
+            const clauses = this._splitIntoNaturalClauses(text);
+            const effectiveRate = typeof rate === 'number' ? Math.max(0.7, Math.min(1.35, rate)) : 0.96;
+            const computedPitch = this._computeSpeechProfile(language, gender, pitch, tone);
             const chosen = this._pickVoice(language, gender);
-            if (chosen) {
-                utterance.voice = chosen;
-                utterance.lang = chosen.lang;
-            } else {
-                utterance.lang = this._recognitionLang(language);
-            }
-            utterance.rate = typeof rate === 'number' ? rate : 0.96;
-            utterance.pitch = pitch;
-            utterance.volume = 1.0;
-            this.currentUtterance = utterance;
 
             let finished = false;
             const finishOnce = () => {
@@ -233,38 +271,89 @@
                 if (onEnd) onEnd();
             };
 
-            utterance.onstart = () => {
-                if (token !== this.speakToken) return;
-                this.isSpeaking = true;
-                this.startWaveAnimation('speaking');
-                if (onStart) onStart();
-            };
-
-            utterance.onend = finishOnce;
-            utterance.onerror = finishOnce;
-
-            // Chrome speechSynthesis pauses on longer utterances (~15s) unless nudged every 10s
+            // Chrome speechSynthesis pauses on longer utterances (~15s) unless gently nudged
             this.keepAliveTimer = window.setInterval(() => {
-                if (!this.synth || !this.isSpeaking) return;
+                if (!this.synth || !this.isSpeaking || token !== this.speakToken) return;
                 try {
-                    if (this.synth.paused) this.synth.resume();
+                    if (this.synth.paused) {
+                        this.synth.resume();
+                    }
                 } catch (e) {
                     // ignore
                 }
-            }, 10000);
+            }, 9000);
 
-            // Safety max timeout in case browser blocks autoplay audio without firing onend
-            const safetyMs = Math.max(8000, Math.min(45000, text.length * 110));
+            // Scale timeout safely for slow rates (0.85x) so long panel questions never cut off early
+            const totalChars = clauses.join(' ').length;
+            const safetyMs = Math.max(9000, Math.min(60000, Math.round((totalChars * 115) / effectiveRate)));
             window.setTimeout(finishOnce, safetyMs);
 
-            try {
+            let started = false;
+            const speakClause = (idx) => {
+                if (finished || token !== this.speakToken) return;
+                if (idx >= clauses.length) {
+                    finishOnce();
+                    return;
+                }
+
+                const clauseText = clauses[idx];
+                const utterance = new SpeechSynthesisUtterance(clauseText);
+                if (chosen) {
+                    utterance.voice = chosen;
+                    utterance.lang = chosen.lang;
+                } else {
+                    utterance.lang = this._recognitionLang(language);
+                }
+
+                // Slightly adjust pitch/rate on opening reaction clause vs main question clause for natural voice modulation
+                const isOpeningReaction = idx === 0 && clauses.length > 1;
+                utterance.rate = isOpeningReaction ? Math.min(1.18, Number((effectiveRate + 0.03).toFixed(2))) : effectiveRate;
+                utterance.pitch = isOpeningReaction ? Math.min(1.3, Number((computedPitch + 0.03).toFixed(2))) : computedPitch;
+                utterance.volume = 1.0;
+                this.currentUtterance = utterance;
+
+                utterance.onstart = () => {
+                    if (token !== this.speakToken) return;
+                    this.isSpeaking = true;
+                    this.startWaveAnimation('speaking');
+                    if (!started) {
+                        started = true;
+                        if (onStart) onStart();
+                    }
+                };
+
+                utterance.onend = () => {
+                    if (finished || token !== this.speakToken) return;
+                    if (idx + 1 < clauses.length) {
+                        // Brief natural breath pause between sentences prevents robotic rush
+                        window.setTimeout(() => speakClause(idx + 1), 160);
+                    } else {
+                        finishOnce();
+                    }
+                };
+
+                utterance.onerror = () => {
+                    finishOnce();
+                };
+
+                try {
+                    this.synth.speak(utterance);
+                } catch (e) {
+                    finishOnce();
+                }
+            };
+
+            // Yield briefly after cancel() to avoid Chromium dropping opening syllables
+            window.setTimeout(() => {
+                if (finished || token !== this.speakToken) return;
                 this.isSpeaking = true;
                 this.startWaveAnimation('speaking');
-                if (onStart) onStart();
-                this.synth.speak(utterance);
-            } catch (e) {
-                finishOnce();
-            }
+                if (!started) {
+                    started = true;
+                    if (onStart) onStart();
+                }
+                speakClause(0);
+            }, 75);
         }
 
         async _initAudioAnalyser() {
@@ -498,7 +587,9 @@
                 ['literally', /\bliterally\b/gi],
                 ['you know', /\byou know\b/gi],
                 ['sort of', /\bsort of\b/gi],
-                ['kind of', /\bkind of\b/gi]
+                ['kind of', /\bkind of\b/gi],
+                ['matlab', /\bmatlab\b/gi],
+                ['yaani', /\byaani\b/gi]
             ];
             let fillerCount = 0;
             const detectedFillers = [];
@@ -511,10 +602,10 @@
             });
 
             const starSignals = {
-                situation: /\b(when|during|while|project|at my|previously|last year|context|background|experience)\b/i.test(clean),
-                task: /\b(goal|task|responsible|needed to|challenge|problem|issue|requirement|assigned|target)\b/i.test(clean),
-                action: /\b(built|designed|implemented|created|led|optimized|debugged|tested|resolved|used|i did|we decided|refactored)\b/i.test(clean),
-                result: /\b(result|outcome|improved|reduced|increased|achieved|delivered|faster|saved|%|percent|learned|impact)\b/i.test(clean)
+                situation: /\b(when|during|while|project|at my|previously|last year|context|background|experience|jab|dauran|pehle|pichhle|kaarya)\b/i.test(clean),
+                task: /\b(goal|task|responsible|needed to|challenge|problem|issue|requirement|assigned|target|zimmedari|lakshya|samasya|chunauti)\b/i.test(clean),
+                action: /\b(built|designed|implemented|created|led|optimized|debugged|tested|resolved|used|i did|we decided|refactored|banaya|likha|sudhara|hal kiya|lagaya|laagu)\b/i.test(clean),
+                result: /\b(result|outcome|improved|reduced|increased|achieved|delivered|faster|saved|%|percent|learned|impact|parinam|natija|behtar|kam|badha|laabh)\b/i.test(clean)
             };
             const starScore = Object.values(starSignals).filter(Boolean).length;
 

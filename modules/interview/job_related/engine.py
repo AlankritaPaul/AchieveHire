@@ -34,9 +34,9 @@ REACTIONS_STRONG = {
         "Excellent point! Moving on to our next topic.",
     ],
     "Hindi": [
-        "बहुत अच्छा उत्तर! आपने स्पष्ट और व्यवस्थित ढंग से समझाया।",
-        "बढ़िया जवाब! आपने मुख्य बिंदुओं को अच्छी तरह से कवर किया।",
-        "शानदार तर्क! आपका दृष्टिकोण काफी स्पष्ट है।",
+        "Bahut achha uttar! Aapne spasht aur vyavasthit dhang se samjhaya.",
+        "Badhiya jawab! Aapne mukhya binduon ko achhi tarah se samjhaya hai.",
+        "Shandar tark! Aapka drishtikon kaafi spasht hai.",
     ],
     "Hinglish": [
         "Good! Kaafi clear aur structured answer hai. Let's move to the next question.",
@@ -52,8 +52,8 @@ REACTIONS_NEUTRAL = {
         "Okay, I see. Let's take our next question now.",
     ],
     "Hindi": [
-        "ठीक है, आपकी बात समझ आ गई। चलिए आगे बढ़ते हैं।",
-        "समझ गया, इसे ध्यान में रखते हुए अगले प्रश्न पर चलते हैं।",
+        "Theek hai, aapki baat samajh aa gayi. Chaliye aage badhte hain.",
+        "Samajh gaya, ise dhyan mein rakhte hue agle prashn par chalte hain.",
     ],
     "Hinglish": [
         "Okay! Understood, isko note karke next topic par badhte hain.",
@@ -69,10 +69,10 @@ REACTIONS_DEEPEN = {
         "Let's look at that from a practical perspective.",
     ],
     "Hindi": [
-        "ठीक है। चलिए इस पर थोड़ा और गहराई से बात करते हैं।",
-        "समझ गया। क्या आप इसे थोड़ा और विस्तार से समझा सकते हैं?",
-        "कृपया इसका वास्तविक प्रभाव और उदाहरण साझा करें।",
-        "आइए इसे व्यावहारिक दृष्टिकोण से देखते हैं।",
+        "Theek hai. Chaliye is par thoda aur gahrai se baat karte hain.",
+        "Samajh gaya. Kya aap ise thoda aur vistar se samjha sakte hain?",
+        "Kripaya iska vastavik prabhav aur udaharan bataiye.",
+        "Aaiye ise vyavaharik drishtikon se dekhte hain.",
     ],
     "Hinglish": [
         "Okay. Let's go a little deeper into this.",
@@ -88,8 +88,8 @@ REACTIONS_REDIRECT = {
         "Understood, but make sure your answer directly addresses the specific problem asked.",
     ],
     "Hindi": [
-        "कृपया मुख्य प्रश्न पर केंद्रित रहकर उत्तर दीजिए।",
-        "ठीक है, लेकिन कृपया सीधे पूछे गए तकनीकी पहलू पर ध्यान दें।",
+        "Kripaya mukhya prashn par kendrit rahkar uttar dijiye.",
+        "Theek hai, lekin kripaya seedhe pooche gaye takneeki pehlu par dhyan dein.",
     ],
     "Hinglish": [
         "Please question ke core point par focus rakhein.",
@@ -203,7 +203,7 @@ def generate_round_questions(
         lead = _next_interviewer()
         intro_q = "Please introduce yourself."
         if lang == "Hindi":
-            intro_q = "कृपया अपना संक्षिप्त परिचय दीजिए।"
+            intro_q = "Kripaya apna sankshipt parichay dijiye."
         elif lang == "Hinglish":
             intro_q = "Please introduce yourself aur apne academic tatha technical background ke baare mein brief bataiye."
 
@@ -223,7 +223,7 @@ def generate_round_questions(
         m2 = _next_interviewer()
         q2_text = f"What motivated you to apply specifically for the {clean_role} position at {clean_company}?"
         if lang == "Hindi":
-            q2_text = f"{clean_company} में {clean_role} पद के लिए आवेदन करने के पीछे आपकी मुख्य प्रेरणा क्या थी?"
+            q2_text = f"{clean_company} mein {clean_role} pad ke liye aavedan karne ke peeche aapki mukhya prerna kya thi?"
         elif lang == "Hinglish":
             q2_text = f"Aapko {clean_company} mein {clean_role} position ke liye apply karne ki main motivation kya thi?"
 
@@ -244,7 +244,7 @@ def generate_round_questions(
         highlight_skill = profile_info["skills"][0] if profile_info["skills"] else "core programming"
         q3_text = f"Looking at the requirements for a {clean_role}, how do you evaluate your proficiency with {highlight_skill} in practical implementations?"
         if lang == "Hindi":
-            q3_text = f"{clean_role} की आवश्यकताओं को देखते हुए, व्यावहारिक प्रोजेक्ट्स में {highlight_skill} पर आपकी पकड़ कैसी रही है?"
+            q3_text = f"{clean_role} ki avashyaktaon ko dekhte hue, vyavaharik projects mein {highlight_skill} par aapki pakad kaisi rahi hai?"
         elif lang == "Hinglish":
             q3_text = f"{clean_role} role ke requirements ke hisaab se, {highlight_skill} mein aapki practical implementation capability kaisi rahi hai?"
 
@@ -265,7 +265,7 @@ def generate_round_questions(
         proj_name = profile_info["projects"][0] if profile_info["projects"] else "your primary technical project"
         q4_text = f"Could you walk me through {proj_name}? What was your specific individual contribution?"
         if lang == "Hindi":
-            q4_text = f"क्या आप {proj_name} के बारे में विस्तार से बता सकते हैं? इसमें आपका व्यक्तिगत तकनीकी योगदान क्या था?"
+            q4_text = f"Kya aap {proj_name} ke baare mein vistar se bata sakte hain? Ismein aapka vyaktigat takneeki yogdan kya tha?"
         elif lang == "Hinglish":
             q4_text = f"Aap mujhe {proj_name} ke baare mein samjha sakte hain? Isme aapka individual contribution exact kya tha?"
 
@@ -285,7 +285,7 @@ def generate_round_questions(
         m5 = _next_interviewer()
         q5_text = f"As an early {clean_role}, when you encounter an unfamiliar technical problem or bug, what is your step-by-step troubleshooting methodology?"
         if lang == "Hindi":
-            q5_text = f"एक {clean_role} के रूप में जब आपके सामने कोई नई तकनीकी समस्या या बग आता है, तो उसे हल करने की आपकी चरणबद्ध प्रक्रिया क्या होती है?"
+            q5_text = f"Ek {clean_role} ke roop mein jab aapke saamne koi nayi takneeki samasya ya galti aati hai, toh use hal karne ki aapki charanbaddh prakriya kya hoti hai?"
         elif lang == "Hinglish":
             q5_text = f"Jab aap kisi complex ya unfamiliar bug ka samna karte hain, toh aapka step-by-step troubleshooting approach kya rehta hai?"
 
@@ -316,7 +316,7 @@ def generate_round_questions(
                     f"In day-to-day operations as a {clean_role} at {clean_company}, how do you ensure the code and designs you produce maintain production quality?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में {clean_role} के दैनिक कार्य में आप कोड और डिज़ाइन की प्रोडक्शन गुणवत्ता कैसे सुनिश्चित करेंगे?"
+                        f"{clean_company} mein {clean_role} ke dainik kaarya mein aap code aur design ki uttam gunvatta kaise sunishchit karenge?"
                         if lang == "Hindi"
                         else f"{clean_company} mein {clean_role} ke daily workflow mein, aap production quality aur reliable standards kaise maintain karenge?"
                     )
@@ -333,7 +333,7 @@ def generate_round_questions(
                     f"When designing an asynchronous process or data workflow in a {clean_role} environment, how do you handle idempotency and state consistency?"
                     if lang == "English"
                     else (
-                        f"एक {clean_role} सिस्टम में एसिंक्रोनस प्रोसेस या डेटा वर्कफ़्लो डिज़ाइन करते समय आप डेटा कंसिस्टेंसी और त्रुटि प्रबंधन कैसे संभालते हैं?"
+                        f"Ek {clean_role} pranali mein asynchronous prakriya ya data kaarya-pranali banate samay aap data samanata aur truti prabandhan kaise sambhalte hain?"
                         if lang == "Hindi"
                         else f"Ek {clean_role} environment mein asynchronous workflow design karte time, aap data consistency aur error handling kaise ensure karte hain?"
                     )
@@ -350,7 +350,7 @@ def generate_round_questions(
                     f"In your work with {profile_info['skills'][0] if profile_info['skills'] else 'core system architectures'}, what is a significant performance bottleneck you faced, and how did you resolve it?"
                     if lang == "English"
                     else (
-                        f"{profile_info['skills'][0] if profile_info['skills'] else 'मुख्य तकनीकी आर्किटेक्चर'} के साथ काम करते समय आपने कौन-सी बड़ी परफॉर्मेंस बाधा का सामना किया और उसे कैसे हल किया?"
+                        f"{profile_info['skills'][0] if profile_info['skills'] else 'mukhya takneeki pranali'} ke saath kaam karte samay aapne kaun-si badi gati badha ka saamna kiya aur use kaise hal kiya?"
                         if lang == "Hindi"
                         else f"Apne projects mein {profile_info['skills'][0] if profile_info['skills'] else 'technical skills'} par kaam karte waqt aapne koi real performance issue ya bottleneck kaise identify aur resolve kiya?"
                     )
@@ -367,7 +367,7 @@ def generate_round_questions(
                     f"How do you distinguish between unit testing, integration testing, and contract testing when deploying services at {clean_company} scale?"
                     if lang == "English"
                     else (
-                        f"{clean_company} के स्तर पर सेवाएं डिप्लॉय करते समय आप यूनिट टेस्टिंग, इंटीग्रेशन टेस्टिंग और कॉन्ट्रैक्ट टेस्टिंग में क्या अंतर रखते हैं?"
+                        f"{clean_company} ke star par sevaayein chalate samay aap unit testing, integration testing aur contract testing mein kya antar rakhte hain?"
                         if lang == "Hindi"
                         else f"{clean_company} scale par services deploy karte waqt unit testing, integration testing aur end-to-end testing mein aap kya boundary rakhte hain?"
                     )
@@ -384,7 +384,7 @@ def generate_round_questions(
                     f"Suppose a team member submits a pull request that solves the issue but violates architectural conventions at {clean_company}. How do you provide feedback?"
                     if lang == "English"
                     else (
-                        f"मान लीजिए टीम के किसी सदस्य का पुल रिक्वेस्ट समस्या हल करता है लेकिन {clean_company} के आर्किटेक्चर नियमों का उल्लंघन करता है, तो आप सकारात्मक फ़ीडबैक कैसे देंगे?"
+                        f"Maan lijiye dal ke kisi sadasya ka pull request samasya hal karta hai lekin {clean_company} ke sanrachna niyamon ka ullanghan karta hai, toh aap sakaratmak sujhaav kaise denge?"
                         if lang == "Hindi"
                         else f"Agar team member ka PR kaam toh karta hai but architecture guidelines violate karta hai, toh aap constructive feedback kaise denge?"
                     )
@@ -401,7 +401,7 @@ def generate_round_questions(
                     f"When requirements shift mid-sprint, how do you manage technical debt versus speed of feature delivery?"
                     if lang == "English"
                     else (
-                        f"यदि स्प्रिंट के बीच में आवश्यकताएं बदल जाएं, तो आप टेक्निकल डेट और तेज़ डिलीवरी के बीच संतुलन कैसे बनाते हैं?"
+                        f"Yadi kaam ke beech mein avashyaktaayein badal jaayein, toh aap takneeki udhaar aur tez kaarya poora karne ke beech santulan kaise banate hain?"
                         if lang == "Hindi"
                         else f"Jab requirements achanak badal jati hain, toh technical debt aur feature delivery speed ke beech balance kaise banate hain?"
                     )
@@ -428,7 +428,7 @@ def generate_round_questions(
                     f"Let's dissect {primary_proj}. Walk us through the high-level architecture. Why did you choose that specific design over alternative patterns?"
                     if lang == "English"
                     else (
-                        f"आइए {primary_proj} के आर्किटेक्चर को समझते हैं। कृपया इसका लेआउट बताइए और आपने अन्य विकल्पों की जगह यही डिज़ाइन क्यों चुना?"
+                        f"Aaiye {primary_proj} ki sanrachna ko samajhte hain. Kripaya iska roop batayein aur aapne anya vikalpon ki jagah yahi yojana kyun chuni?"
                         if lang == "Hindi"
                         else f"{primary_proj} ka architectural layout detail mein bataiye. Dusre alternative patterns ki jagah aapne yahi approach kyun choose kiya?"
                     )
@@ -445,7 +445,7 @@ def generate_round_questions(
                     f"In {primary_proj}, what was the single most dangerous failure mode? If that component had crashed during peak traffic, how would the system behave?"
                     if lang == "English"
                     else (
-                        f"{primary_proj} में सबसे बड़ा संभावित विफलता बिंदु क्या था? यदि पीक ट्रैफ़िक के दौरान वह हिस्सा क्रैश हो जाता, तो सिस्टम कैसे संभलता?"
+                        f"{primary_proj} mein sabse bada sambhavit vifalta bindu kya tha? Yadi adhik bheed ke dauran woh hissa band ho jata, toh pranali kaise sambhalti?"
                         if lang == "Hindi"
                         else f"{primary_proj} mein sabse critical single point of failure kya tha? Peak traffic par crash hone par system graceful degradation kaise karta?"
                     )
@@ -462,7 +462,7 @@ def generate_round_questions(
                     f"Reflecting on {second_proj}, what technical decision did you make that you would implement differently today with your current experience?"
                     if lang == "English"
                     else (
-                        f"{second_proj} को देखते हुए, ऐसा कौन-सा तकनीकी निर्णय था जिसे आप अपने वर्तमान अनुभव के साथ आज अलग तरीके से लागू करेंगे?"
+                        f"{second_proj} ko dekhte hue, aisa kaun-sa takneeki nirnay tha jise aap apne vartaman anubhav ke saath aaj alag tarike se laagu karenge?"
                         if lang == "Hindi"
                         else f"{second_proj} ke dauran aisa kaunsa technical decision tha jisko aaj aap different approach se execute karenge?"
                     )
@@ -479,7 +479,7 @@ def generate_round_questions(
                     f"How did you monitor system health and detect anomalies in your projects? Which specific telemetry metrics did you track?"
                     if lang == "English"
                     else (
-                        f"आपने अपने प्रोजेक्ट्स में सिस्टम हेल्थ की निगरानी और असामान्यताओं का पता कैसे लगाया? आप कौन-से प्रमुख मेट्रिक्स ट्रैक करते थे?"
+                        f"Aapne apne projects mein pranali swasthya ki nigrani aur asamaanyataon ka pata kaise lagaya? Aap kaun-se pramukh mapdand dekhte the?"
                         if lang == "Hindi"
                         else f"Aap apne projects mein telemetry aur error monitoring kaise karte the? Kaunse metrics sabse critical the?"
                     )
@@ -496,7 +496,7 @@ def generate_round_questions(
                     f"What specific security and access-control measures did you integrate into your applications to safeguard user credentials and data?"
                     if lang == "English"
                     else (
-                        f"उपयोगकर्ता डेटा और क्रेडेंशियल्स को सुरक्षित रखने के लिए आपने अपने एप्लिकेशन में कौन-से विशिष्ट सुरक्षा और एक्सेस-कंट्रोल उपाय लागू किए?"
+                        f"Upyogkarta data aur gupt jankari ko surakshit rakhne ke liye aapne apne upkaran mein kaun-se vishesh suraksha aur adhikar niyantran upay laagu kiye?"
                         if lang == "Hindi"
                         else f"User data aur security protection ke liye aapne apne application mein kaunse measures aur auth practices implement kiye the?"
                     )
@@ -513,7 +513,7 @@ def generate_round_questions(
                     f"If the data volume of your implementation increased by a factor of 100 tomorrow at {clean_company}, what would break first?"
                     if lang == "English"
                     else (
-                        f"यदि कल {clean_company} में आपके सिस्टम का डेटा वॉल्यूम सौ गुना बढ़ जाए, तो सबसे पहले कौन-सा हिस्सा प्रभावित होगा और आप इसे कैसे स्केल करेंगे?"
+                        f"Yadi kal {clean_company} mein aapki pranali ka data bhaar sau guna badh jaaye, toh sabse pehle kaun-sa hissa prabhavit hoga aur aap ise kaise badhayenge?"
                         if lang == "Hindi"
                         else f"Agar kal {clean_company} scale par data volume 100x increase ho jaye, toh sabse pehle kaunsa component break hoga aur aap kaise scale karenge?"
                     )
@@ -539,7 +539,7 @@ def generate_round_questions(
                     f"Design a distributed session management service for {clean_company} that serves 20 million daily active users across three geographic regions. Do you prioritize consistency or availability during a network partition?"
                     if lang == "English"
                     else (
-                        f"{clean_company} के लिए तीन क्षेत्रों में दो करोड़ सक्रिय उपयोगकर्ताओं हेतु एक डिस्ट्रीब्यूटेड सेशन सेवा डिज़ाइन करें। नेटवर्क पार्टीशन के समय आप कंसिस्टेंसी और अवेलेबिलिटी में से किसे प्राथमिकता देंगे?"
+                        f"{clean_company} ke liye teen kshetron mein do karod sakriya upyogkartaon hetu ek vitarit sewa banayein. Network tootne ke samay aap samanata aur upalabdhata mein se kise prathmikta denge?"
                         if lang == "Hindi"
                         else f"{clean_company} ke liye multi-region distributed session service design kijiye. Network partition ke waqt aap Consistency aur Availability mein se kisko prioritize karenge aur kyun?"
                     )
@@ -556,7 +556,7 @@ def generate_round_questions(
                     f"How do you select a database partition / shard key for {clean_company}'s transactional workloads? What strategies mitigate hotspotting on celebrity or mega-enterprise accounts?"
                     if lang == "English"
                     else (
-                        f"{clean_company} के ट्रांज़ैक्शनल वर्कलोड के लिए आप डेटाबेस शार्ड की कैसे चुनते हैं और बड़े एंटरप्राइज़ खातों पर हॉटस्पॉटिंग कैसे रोकते हैं?"
+                        f"{clean_company} ke len-den wale kaaryon ke liye aap database vibhajan kunji kaise chunte hain aur bade khaaton par adhik bhaar kaise rokte hain?"
                         if lang == "Hindi"
                         else f"Database sharding key choose karte waqt hotspotting avoid karne ke liye aapka kya approach hota hai, especially large tenant accounts ke liye?"
                     )
@@ -573,7 +573,7 @@ def generate_round_questions(
                     f"When upstream microservices start timing out under cascading failures, how do you prevent thundering herds and complete platform outages at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"जब अपस्ट्रीम माइक्रोसर्विसेज़ लगातार टाइमआउट होने लगें, तो आप {clean_company} में कैस्केडिंग विफलताओं और थंडरिंग हर्ड समस्या को कैसे रोकेंगे?"
+                        f"Jab upri sevaayein lagatar samay seema paar karne lagein, toh aap {clean_company} mein lagataar vifaltaon aur achanak bheed ki samasya ko kaise rokenge?"
                         if lang == "Hindi"
                         else f"Upstream service cascading failure ke dauran cascading timeouts aur thundering herd problem ko prevent karne ke liye aap kya design implement karenge?"
                     )
@@ -590,7 +590,7 @@ def generate_round_questions(
                     f"Compare optimistic concurrency control with pessimistic locking in high-throughput financial transactions at {clean_company}. When would you choose one over the other?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में हाई-थ्रूपुट वित्तीय लेन-देन के लिए ऑप्टिमिस्टिक कॉन्करेंसी कंट्रोल और पेसिमिस्टिक लॉकिंग की तुलना करें। आप किसे कब चुनेंगे?"
+                        f"{clean_company} mein adhik vittiya len-den ke liye optimistic concurrency control aur pessimistic locking ki tulna karein. Aap kise kab chunenge?"
                         if lang == "Hindi"
                         else f"High-throughput transactions ke liye Optimistic Locking aur Pessimistic Locking mein kya trade-off hota hai? Kis scenario mein kaunsa select karenge?"
                     )
@@ -607,7 +607,7 @@ def generate_round_questions(
                     f"Phil Karlton famously said cache invalidation is one of the hardest problems in Computer Science. How do you design cache-aside versus write-through caching, and how do you prevent stale cache reads?"
                     if lang == "English"
                     else (
-                        f"कैश-असाइड और राइट-थ्रू कैशिंग में से आप कब कौन-सा डिज़ाइन चुनते हैं, और स्टेल कैश रीड्स या कैश स्टैम्पीड को कैसे रोकते हैं?"
+                        f"Cache-Aside aur Write-Through caching mein se aap kab kaun-sa tarika chunte hain, aur purane data ya achanak bhaar ko kaise rokte hain?"
                         if lang == "Hindi"
                         else f"Cache Invalidation problem ko tackle karne ke liye Cache-Aside aur Write-Through mein se kaunsa design kab use karte hain aur cache stampede kaise prevent karte hain?"
                     )
@@ -624,7 +624,7 @@ def generate_round_questions(
                     f"Tell me about a situation where you had a strong technical disagreement with another senior engineer on an architectural design. How did you resolve it?"
                     if lang == "English"
                     else (
-                        f"किसी आर्किटेक्चर डिज़ाइन पर जब आपका किसी अन्य वरिष्ठ इंजीनियर से गंभीर मतभेद हुआ हो, तो आपने उस स्थिति को कैसे सुलझाया?"
+                        f"Kisi sanrachna rooprekha par jab aapka kisi anya varishth abhiyanta se gambhir matbhed hua ho, toh aapne us sthiti ko kaise suljhaya?"
                         if lang == "Hindi"
                         else f"Jab aapka kisi senior engineer ke saath architecture design par disagreement hua ho, toh aapne technical consensus kaise build kiya?"
                     )
@@ -641,7 +641,7 @@ def generate_round_questions(
                     f"How do you execute zero-downtime database schema migrations on a table containing 500 million rows under active writes at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में सक्रिय राइट ट्रैफ़िक वाली पचास करोड़ पंक्तियों की टेबल पर आप ज़ीरो-डाउनटाइम स्कीमा माइग्रेशन कैसे करेंगे?"
+                        f"{clean_company} mein sakriya bhaar wali pachaas karod panktiyon ki talika par aap bina seva roke schema badlav kaise karenge?"
                         if lang == "Hindi"
                         else f"Active high-write traffic table (500M+ rows) par zero-downtime schema migration kaise execute kiya jata hai?"
                     )
@@ -667,7 +667,7 @@ def generate_round_questions(
                     f"It is 2:00 AM on a major shopping holiday. {clean_company}'s checkout latency has spiked by 600%, and errors are at 18%. You are the Incident Commander. Walk me through your first 15 minutes."
                     if lang == "English"
                     else (
-                        f"बड़ी सेल के दौरान रात दो बजे {clean_company} में लेटेंसी और एरर अचानक बढ़ जाएं, तो इंसिडेंट कमांडर के रूप में आपके पहले पंद्रह मिनट की कार्ययोजना क्या होगी?"
+                        f"Badi bikri ke dauran raat do baje {clean_company} mein vilamb aur trutiyan achanak badh jaayein, toh pramukh niyantrak ke roop mein aapke pehle pandrah minute ki yojana kya hogi?"
                         if lang == "Hindi"
                         else f"Peak festive sale ke time raat ke 2 baje {clean_company} par massive error spike hota hai. As Incident Commander, aapke first 15 minutes ka incident management plan kya hoga?"
                     )
@@ -684,7 +684,7 @@ def generate_round_questions(
                     f"How do you conduct a blameless post-mortem at {clean_company} after a severe customer-facing outage? What distinguishes an actionable preventative measure from a superficial fix?"
                     if lang == "English"
                     else (
-                        f"गंभीर आउटेज के बाद आप {clean_company} में ब्लेमलेस पोस्ट-मॉर्टम कैसे करते हैं और सतही सुधार की जगह स्थायी रोकथाम कैसे सुनिश्चित करते हैं?"
+                        f"Gambhir rukawat ke baad aap {clean_company} mein bina dosharopan ke samiksha kaise karte hain aur sthayi roktham kaise sunishchit karte hain?"
                         if lang == "Hindi"
                         else f"Major outage ke baad Blameless Post-Mortem conduct karne ka structured process kya hota hai aur root cause analysis kaise ensure karte hain?"
                     )
@@ -701,7 +701,7 @@ def generate_round_questions(
                     f"The Product team at {clean_company} wants to launch a high-revenue feature in two weeks, but you know the backend needs another month of architectural hardening to be stable. How do you negotiate this?"
                     if lang == "English"
                     else (
-                        f"यदि {clean_company} की प्रोडक्ट टीम दो सप्ताह में नया फ़ीचर लॉन्च करना चाहती है, लेकिन बैकएंड को स्थिरता के लिए एक महीने का समय चाहिए, तो आप समन्वय कैसे करेंगे?"
+                        f"Yadi {clean_company} ka utpad dal do saptah mein nayi suvidha shuru karna chahta hai, lekin pranali ko sthirata ke liye ek mahine ka samay chahiye, toh aap talmel kaise karenge?"
                         if lang == "Hindi"
                         else f"Product team 2 weeks mein high-priority feature chahti hai lekin engineering ko 1 month stability work chahiye. Business aur tech ke beech trade-off kaise negotiate karenge?"
                     )
@@ -718,7 +718,7 @@ def generate_round_questions(
                     f"Define SLA, SLO, and SLI for a mission-critical service at {clean_company}. How do you use Error Budgets to determine whether a team can deploy new features or must focus on reliability?"
                     if lang == "English"
                     else (
-                        f"{clean_company} की महत्वपूर्ण सेवा के लिए SLA, SLO और SLI को समझाइए, और बताइए कि एरर बजट का उपयोग रिलीज़ निर्णय में कैसे होता है?"
+                        f"{clean_company} ki mahatvapurna seva ke liye SLA, SLO aur SLI ko samjhaiye, aur batayein ki truti seema ka upyog agle badlav ke nirnay mein kaise hota hai?"
                         if lang == "Hindi"
                         else f"SLA, SLO aur SLI mein kya difference hota hai aur Google SRE Error Budget philosophy ko team feature velocity decide karne ke liye kaise use kiya jata hai?"
                     )
@@ -735,7 +735,7 @@ def generate_round_questions(
                     f"Perform a rapid STRIDE threat analysis for a new public API endpoint being launched at {clean_company}. What are your top mitigation controls?"
                     if lang == "English"
                     else (
-                        f"{clean_company} के नए पब्लिक API एंडपॉइंट के लिए STRIDE थ्रेट विश्लेषण करें और प्रमुख सुरक्षा नियंत्रण बताएं।"
+                        f"{clean_company} ke naye sarvajanik API bindu ke liye STRIDE suraksha vishleshan karein aur pramukh suraksha niyantran batayein."
                         if lang == "Hindi"
                         else f"New public API ke liye STRIDE threat model analyze kijiye. Top security risks aur mitigations kya rahenge?"
                     )
@@ -752,7 +752,7 @@ def generate_round_questions(
                     f"As you step into a {clean_role} at {clean_company}, how do you lift the technical capabilities of junior engineers and foster psychological safety in code reviews?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में {clean_role} के रूप में आप जूनियर इंजीनियरों की तकनीकी क्षमता कैसे बढ़ाएंगे और कोड रिव्यू में सकारात्मक माहौल कैसे बनाएंगे?"
+                        f"{clean_company} mein {clean_role} ke roop mein aap kanishth abhiyantaon ki takneeki kshamta kaise badhayenge aur code samiksha mein sakaratmak mahaul kaise banayenge?"
                         if lang == "Hindi"
                         else f"Senior level par junior engineers ki mentorship aur healthy engineering culture cultivate karne ke liye aapka approach kya rehta hai?"
                     )
@@ -769,7 +769,7 @@ def generate_round_questions(
                     f"How do you evaluate whether to build an internal proprietary framework versus adopting an open-source solution or commercial SaaS at {clean_company}?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में इन-हाउस फ्रेमवर्क बनाने बनाम ओपन-सोर्स या SaaS समाधान अपनाने का निर्णय आप कैसे करेंगे?"
+                        f"{clean_company} mein apni khud ki pranali banane banaam open-source ya SaaS samadhan apnane ka nirnay aap kaise karenge?"
                         if lang == "Hindi"
                         else f"Build vs Buy decision lete waqt aap total cost of ownership (TCO) aur core competency ka evaluation kaise karte hain?"
                     )
@@ -796,7 +796,7 @@ def generate_round_questions(
                     f"Looking at where the industry is heading over the next three to five years, how will the {clean_role} discipline evolve at {clean_company}, and how are you preparing for that shift?"
                     if lang == "English"
                     else (
-                        f"आने वाले तीन से पाँच वर्षों में {clean_company} में {clean_role} भूमिका कैसे बदलेगी और आप इस बदलाव के लिए स्वयं को कैसे तैयार कर रहे हैं?"
+                        f"Aane wale teen se paanch varshon mein {clean_company} mein {clean_role} pad kaise badlega aur aap is badlav ke liye swayam ko kaise taiyaar kar rahe hain?"
                         if lang == "Hindi"
                         else f"Next 3-5 years mein {clean_role} domain kaise evolve hoga, especially AI aur distributed computing ke emergence ke saath? Aapka personal growth roadmap kya hai?"
                     )
@@ -813,7 +813,7 @@ def generate_round_questions(
                     f"Tell me about a time you discovered an uncomfortable ethical or data privacy concern in a project or company. What action did you take despite organizational pressure?"
                     if lang == "English"
                     else (
-                        f"किसी प्रोजेक्ट में जब आपको डेटा प्राइवेसी या नैतिक जिम्मेदारी से जुड़ी गंभीर चिंता दिखी, तो दबाव के बावजूद आपने क्या कदम उठाया?"
+                        f"Kisi project mein jab aapko data gopniyata ya naitik zimmedari se judi gambhir chinta dikhi, toh dabav ke bawajood aapne kya kadam uthaya?"
                         if lang == "Hindi"
                         else f"Jab aapne kisi project mein ethical ya data privacy concern identify kiya ho, toh organizational pressure ke bawajood aapne accountability kaise uphold ki?"
                     )
@@ -830,7 +830,7 @@ def generate_round_questions(
                     f"Suppose you must guarantee consistent sub-50ms p99 latency for read-heavy global traffic while supporting strong write consistency on balance transfers. Walk us through your end-to-end distributed system topology."
                     if lang == "English"
                     else (
-                        f"वैश्विक रीड-हेवी ट्रैफ़िक पर पचास मिलीसेकंड से कम लेटेंसी और बैलेंस ट्रांसफर में स्ट्रॉन्ग कंसिस्टेंसी सुनिश्चित करने के लिए आपका संपूर्ण सिस्टम डिज़ाइन क्या होगा?"
+                        f"Vaishwik read-heavy bheed par pachaas millisecond se kam vilamb aur len-den mein pakki samanata sunishchit karne ke liye aapki sampoorna pranali rooprekha kya hogi?"
                         if lang == "Hindi"
                         else f"Global read-heavy scale par sub-50ms p99 latency aur balance transfer writes ke liye strong consistency guarantee karne ke liye aapki end-to-end system topology kya hogi?"
                     )
@@ -847,7 +847,7 @@ def generate_round_questions(
                     f"At {clean_company}, engineering excellence must directly convert into customer and business value. How do you measure the return on investment of major refactoring initiatives?"
                     if lang == "English"
                     else (
-                        f"{clean_company} में बड़े तकनीकी रिफैक्टरिंग प्रयासों के व्यापारिक लाभ और रिटर्न ऑन इन्वेस्टमेंट (ROI) को आप कैसे मापते हैं?"
+                        f"{clean_company} mein bade takneeki sudhar ke vyaparik laabh aur lagat ke mukable fayde (ROI) ko aap kaise mapte hain?"
                         if lang == "Hindi"
                         else f"Major technical refactoring aur tech debt reduction ka ROI business stakeholders aur leadership ko kaise demonstrate karte hain?"
                     )
@@ -864,7 +864,7 @@ def generate_round_questions(
                     f"Describe the most catastrophic professional failure of your career so far. What happened, what was your role in it, and how did it change you as an engineer?"
                     if lang == "English"
                     else (
-                        f"अपने करियर की सबसे बड़ी तकनीकी असफलता या चुनौती के बारे में बताइए—क्या हुआ था, आपकी क्या भूमिका थी और आपने उससे क्या सीखा?"
+                        f"Apne career ki sabse badi takneeki asafalta ya chunauti ke baare mein bataiye — kya hua tha, aapki kya bhumika thi aur aapne usse kya seekha?"
                         if lang == "Hindi"
                         else f"Aapke career ka sabse bada setback ya technical failure kya raha hai? Us experience se aapne personal aur professional life mein kya sikha?"
                     )
@@ -881,7 +881,7 @@ def generate_round_questions(
                     f"Why should {clean_company} hire you over dozens of other highly qualified candidates applying for this exact {clean_role}?"
                     if lang == "English"
                     else (
-                        f"{clean_company} को इस {clean_role} पद के लिए अन्य योग्य उम्मीदवारों की तुलना में आपको क्यों चुनना चाहिए?"
+                        f"{clean_company} ko is {clean_role} pad ke liye anya yogya ummeedvaron ki tulna mein aapko kyun chunna chahiye?"
                         if lang == "Hindi"
                         else f"{clean_company} ko is {clean_role} ke liye dusre candidates ke comparison mein aapko kyun select karna chahiye? Aapki unique value proposition kya hai?"
                     )
@@ -898,7 +898,7 @@ def generate_round_questions(
                     f"If you receive an offer from {clean_company}, what are the specific milestones you plan to achieve during your first 90 days?"
                     if lang == "English"
                     else (
-                        f"यदि आपको {clean_company} से ऑफर मिलता है, तो पहले नब्बे दिनों में आप कौन-से प्रमुख लक्ष्य हासिल करेंगे?"
+                        f"Yadi aapko {clean_company} se prastav milta hai, toh pehle nabbe dinon mein aap kaun-se pramukh lakshya haasil karenge?"
                         if lang == "Hindi"
                         else f"{clean_company} join karne ke baad aapke first 30-60-90 days ka execution plan kya rahega?"
                     )
@@ -919,7 +919,7 @@ def generate_clarification_response(
     """Provides a natural clarification or restatement when candidate asks for clarification."""
     lang = language if language in ["English", "Hindi", "Hinglish"] else "English"
     if lang == "Hindi":
-        return f"{interviewer_name}: निश्चित रूप से, मैं इसे सरल शब्दों में स्पष्ट करता हूँ—मूल रूप से हम यह जानना चाहते हैं: {question_text}"
+        return f"{interviewer_name}: Nishchit roop se, main ise saral shabdon mein spasht karta hoon — mool roop se hum yah jaanna chahte hain: {question_text}"
     elif lang == "Hinglish":
         return f"{interviewer_name}: Sure, main question ko simplify kar deta hoon. Basically hum yeh samajhna chahte hain: {question_text}."
     else:
@@ -1015,8 +1015,8 @@ def build_adaptive_transition_and_question(
 
     if is_placeholder:
         if lang == "Hindi":
-            reaction = "आपकी आवाज़ का ट्रांसक्रिप्शन स्पष्ट नहीं मिल पाया, इसलिए आगे बढ़ने के लिए कृपया सुनिश्चित करें कि माइक्रोफ़ोन स्पष्ट सुन रहा है।"
-            adapted_q = f"कृपया इस अगले प्रश्न का उत्तर स्पष्ट और थोड़ा विस्तार से दें: {next_question}"
+            reaction = "Aapki aawaz ka shabdik anuvad spasht nahi mil paaya, isliye aage badhne ke liye kripaya sunishchit karein ki mic spasht sun raha hai."
+            adapted_q = f"Kripaya is agle prashn ka uttar spasht aur thoda vistar se dein: {next_question}"
         elif lang == "Hinglish":
             reaction = "Voice transcription clear capture nahi ho paaya, lekin chaliye agla question dekhte hain."
             adapted_q = f"Is next question ka answer thoda clear aur detail mein dijiyega: {next_question}"
@@ -1027,8 +1027,8 @@ def build_adaptive_transition_and_question(
 
     if classification == "Unanswered":
         if lang == "Hindi":
-            reaction = "कोई बात नहीं, ईमानदारी से बताने के लिए धन्यवाद। चलिए अगले विषय पर चलते हैं।"
-            adapted_q = f"चलिए इस दूसरे पहलू को देखते हैं: {next_question}"
+            reaction = "Koi baat nahi, imaandari se batane ke liye dhanyavaad. Chaliye agle vishay par chalte hain."
+            adapted_q = f"Chaliye is doosre pehlu ko dekhte hain: {next_question}"
         elif lang == "Hinglish":
             reaction = "No problem, honestly batane ke liye thank you. Chaliye next topic dekhte hain."
             adapted_q = f"Ab is dusre area par baat karte hain: {next_question}"
@@ -1040,9 +1040,9 @@ def build_adaptive_transition_and_question(
     # 1. Very brief / short answer (< 15 words) -> Explicitly note brevity & ask for concrete example/depth next
     if wc < 15:
         if lang == "Hindi":
-            ref = f"आपने {topic_str} का उल्लेख किया, लेकिन " if topic_str else ""
-            reaction = f"{ref}आपका उत्तर काफी संक्षिप्त था। वास्तविक {company} इंटरव्यू में उदाहरणों के साथ गहराई की अपेक्षा होती है।"
-            adapted_q = f"कृपया इस अगले प्रश्न में एक ठोस उदाहरण और चरणबद्ध विवरण के साथ उत्तर दें: {next_question}"
+            ref = f"Aapne {topic_str} ka ullekh kiya, lekin " if topic_str else ""
+            reaction = f"{ref}aapka uttar kaafi sankshipt tha. Vastavik {company} saakshatkar mein udaharanon ke saath gahrai ki apeksha hoti hai."
+            adapted_q = f"Kripaya is agle prashn mein ek thos udaharan aur charanbaddh vivaran ke saath uttar dein: {next_question}"
         elif lang == "Hinglish":
             ref = f"Aapne {topic_str} mention kiya, lekin " if topic_str else ""
             reaction = f"{ref}aapka answer kaafi brief tha. {company} ke interviews mein real examples aur depth zaroori hote hain."
@@ -1056,9 +1056,9 @@ def build_adaptive_transition_and_question(
     # 2. Moderate answer (15 - 44 words) -> Acknowledge points & nudge for deeper trade-offs
     if wc < 45:
         if lang == "Hindi":
-            ref = f"{topic_str} पर आपके विचार उपयोगी थे।" if topic_str else "आपके मुख्य बिंदु स्पष्ट थे।"
-            reaction = f"धन्यवाद, {ref} यह एक अच्छा आधार है, हालांकि इसमें व्यावहारिक प्रभाव और जोड़ें।"
-            adapted_q = f"इसे आगे बढ़ाते हुए: {next_question}"
+            ref = f"{topic_str} par aapke vichar upyogi the." if topic_str else "aapke mukhya bindu spasht the."
+            reaction = f"Dhanyavaad, {ref} Yah ek achha aadhar hai, halanki ismein vyavaharik prabhav aur jodein."
+            adapted_q = f"Ise aage badhate hue: {next_question}"
         elif lang == "Hinglish":
             ref = f"{topic_str} par aapka point clear tha." if topic_str else "Aapka basic point samajh aa gaya."
             reaction = f"Thanks! {ref} Yeh achhi shuruwat hai, thode practical trade-offs add karne se answer aur strong hoga."
@@ -1072,11 +1072,11 @@ def build_adaptive_transition_and_question(
     # 3. Lengthy, detailed answer (45 - 180 words) -> Praise depth, reference specific topics, bridge dynamically
     if wc <= 180:
         if lang == "Hindi":
-            ref = f"जिस तरह आपने {topic_str} को विस्तार से समझाया, वह प्रभावशाली था।" if topic_str else "आपका उत्तर काफी विस्तृत और सुव्यवस्थित था।"
-            reaction = f"बहुत बढ़िया! {ref} इसमें अच्छी तकनीकी गहराई दिखी।"
+            ref = f"jis tarah aapne {topic_str} ko vistar se samjhaya, woh prabhavshali tha." if topic_str else "aapka uttar kaafi vistarit aur suvyavasthit tha."
+            reaction = f"Bahut badhiya! {ref} Ismein achhi takneeki gahrai dikhi."
             adapted_q = (
-                f"{topic_str} पर आपकी पकड़ को देखते हुए, आइए अब इसे परखते हैं: {next_question}"
-                if topic_str else f"इसी स्तर की गहराई के साथ अगला प्रश्न: {next_question}"
+                f"{topic_str} par aapki pakad ko dekhte hue, aaiye ab ise parakhte hain: {next_question}"
+                if topic_str else f"Isi star ki gahrai ke saath agla prashn: {next_question}"
             )
         elif lang == "Hinglish":
             ref = f"Jis tarah aapne {topic_str} ko detail mein explain kiya, woh kaafi strong tha." if topic_str else "Aapka answer kaafi detailed aur well-structured tha."
@@ -1096,9 +1096,9 @@ def build_adaptive_transition_and_question(
 
     # 4. Excessively long answer (> 180 words) -> Acknowledge thoroughness, coach on conciseness
     if lang == "Hindi":
-        ref = f"{topic_str} सहित " if topic_str else ""
-        reaction = f"आपने {ref}बहुत सारी जानकारी साझा की, लेकिन पैनल इंटरव्यू में अपने उत्तर को नब्बे सेकंड के भीतर संक्षिप्त रखना बेहतर होता है।"
-        adapted_q = f"कृपया इस अगले प्रश्न का उत्तर मुख्य बिंदुओं पर केंद्रित और संक्षिप्त रखें: {next_question}"
+        ref = f"{topic_str} sahit " if topic_str else ""
+        reaction = f"Aapne {ref}bahut saari jankari saajha ki, lekin samiti saakshatkar mein apne uttar ko nabbe second ke bheetar sankshipt rakhna behtar hota hai."
+        adapted_q = f"Kripaya is agle prashn ka uttar mukhya binduon par kendrit aur sankshipt rakhein: {next_question}"
     elif lang == "Hinglish":
         ref = f"{topic_str} ke saath " if topic_str else ""
         reaction = f"Aapne {ref}kaafi detail cover ki, bas dhyaan rakhein ki live panel mein answers crisp aur 90 seconds ke andar rahein."
