@@ -1014,18 +1014,17 @@
 
                     <div>
                         <div class="ah-welcome-kicker" style="margin-bottom:10px;">Platform Capabilities</div>
-                        ${features.map((f) => {
-                            const isSelected = this.activeFeature === f.title;
-                            return `
-                                <div class="ah-feature-stack ${isSelected ? 'selected' : ''}" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
+                        <div class="ah-capabilities-grid">
+                            ${features.map((f) => `
+                                <div class="ah-feature-stack" data-feature="${escapeHtml(f.title)}" role="button" tabindex="0">
                                     <div class="ah-feature-back" aria-hidden="true"></div>
                                     <div class="ah-feature-card">
                                         <div class="ah-feature-title">${escapeHtml(f.title)}</div>
                                         <div class="ah-feature-desc">${escapeHtml(f.desc)}</div>
                                     </div>
                                 </div>
-                            `;
-                        }).join('')}
+                            `).join('')}
+                        </div>
                     </div>
                 </section>
 
@@ -1094,23 +1093,35 @@
 
             const cards = root.querySelectorAll('.ah-feature-stack');
             cards.forEach((stack) => {
-                const triggerPop = () => {
-                    this.activeFeature = stack.getAttribute('data-feature');
-                    cards.forEach((s) => s.classList.remove('selected', 'touch-pop'));
-                    stack.classList.add('selected', 'touch-pop');
-                    window.setTimeout(() => stack.classList.remove('touch-pop'), 260);
-                };
-                stack.addEventListener('pointerdown', () => {
+                let popTimer = null;
+                const showTouchPop = (durationMs) => {
+                    if (popTimer) window.clearTimeout(popTimer);
+                    cards.forEach((s) => {
+                        if (s !== stack) s.classList.remove('touch-pop');
+                    });
                     stack.classList.add('touch-pop');
+                    if (durationMs > 0) {
+                        popTimer = window.setTimeout(() => stack.classList.remove('touch-pop'), durationMs);
+                    }
+                };
+                stack.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+                        showTouchPop(550);
+                    } else {
+                        showTouchPop(280);
+                    }
                 });
                 stack.addEventListener('pointerleave', () => {
+                    if (popTimer) window.clearTimeout(popTimer);
                     stack.classList.remove('touch-pop');
                 });
-                stack.addEventListener('click', triggerPop);
+                stack.addEventListener('click', (e) => {
+                    if (e.detail === 0) showTouchPop(450);
+                });
                 stack.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        triggerPop();
+                        showTouchPop(450);
                     }
                 });
             });

@@ -407,7 +407,7 @@ html, body {
     font-weight: 600;
 }
 
-/* Split-Screen Landing Layout (Dedicated Transparent Left-Aside Stage) */
+/* Split-Screen Landing Layout (Laptop/Desktop vs Tablet vs Mobile) */
 .ah-split-grid {
     display: grid;
     grid-template-columns: 1.05fr 1.55fr 1.2fr;
@@ -429,22 +429,45 @@ html, body {
     width: 100%;
     max-width: 380px;
     height: auto;
-    aspect-ratio: 380 / 520;
+    aspect-ratio: 380 / 500;
     display: block;
     background: transparent;
+}
+
+.ah-capabilities-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
 }
 
 @media (max-width: 1080px) {
     .ah-split-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 18px;
     }
     .ah-ladder-aside {
-        max-width: 330px;
+        max-width: 320px;
         margin: 0 auto;
     }
     .ah-ladder-aside canvas {
-        aspect-ratio: 380 / 400;
+        aspect-ratio: 380 / 350;
+    }
+    .ah-capabilities-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+}
+
+@media (max-width: 680px) {
+    .ah-ladder-aside {
+        max-width: 265px;
+    }
+    .ah-ladder-aside canvas {
+        aspect-ratio: 380 / 320;
+    }
+    .ah-capabilities-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
     }
 }
 
@@ -530,12 +553,11 @@ html, body {
     color: var(--text-primary);
 }
 
-/* Right Capabilities Column (3D Black-Backed Pop-Up Cards) */
+/* Right Capabilities Column (3D Black-Backed Pop-Up on Cursor Hover / Touch ONLY) */
 .ah-feature-stack {
     position: relative;
-    margin-bottom: 14px;
     cursor: pointer;
-    perspective: 720px;
+    perspective: 760px;
     user-select: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -546,48 +568,64 @@ html, body {
     border-radius: 10px;
     background-color: #090C12;
     border: 1px solid #090C12;
-    transform: translate3d(5px, 5px, 0);
-    transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
     z-index: 0;
     pointer-events: none;
 }
 [data-theme="dark"] .ah-feature-back {
     background-color: #020306;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 .ah-feature-card {
     position: relative;
     z-index: 1;
     background-color: var(--surface);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 13px 15px;
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.20s ease;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.22s ease;
     will-change: transform;
 }
-.ah-feature-stack:hover .ah-feature-back,
+@media (hover: hover) {
+    .ah-feature-stack:hover .ah-feature-back {
+        opacity: 1;
+        transform: translate3d(7px, 8px, 0);
+    }
+    .ah-feature-stack:hover .ah-feature-card {
+        transform: translate3d(-4px, -7px, 0) scale(1.02);
+        border-color: var(--brand-navy);
+        border-left: 4px solid var(--brand-navy);
+        box-shadow: 0 14px 26px rgba(15, 23, 42, 0.24);
+    }
+    [data-theme="dark"] .ah-feature-stack:hover .ah-feature-card {
+        border-color: var(--accent);
+        border-left: 4px solid var(--accent);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
+    }
+}
 .ah-feature-stack:active .ah-feature-back,
 .ah-feature-stack.touch-pop .ah-feature-back,
-.ah-feature-stack.selected .ah-feature-back {
-    transform: translate3d(6px, 7px, 0);
+.ah-feature-stack:focus-visible .ah-feature-back {
+    opacity: 1;
+    transform: translate3d(7px, 8px, 0);
 }
-.ah-feature-stack:hover .ah-feature-card,
 .ah-feature-stack:active .ah-feature-card,
 .ah-feature-stack.touch-pop .ah-feature-card,
-.ah-feature-stack.selected .ah-feature-card {
-    transform: translate3d(-4px, -6px, 0) scale(1.015);
+.ah-feature-stack:focus-visible .ah-feature-card {
+    transform: translate3d(-4px, -7px, 0) scale(1.02);
     border-color: var(--brand-navy);
     border-left: 4px solid var(--brand-navy);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 14px 26px rgba(15, 23, 42, 0.24);
 }
-[data-theme="dark"] .ah-feature-stack:hover .ah-feature-card,
 [data-theme="dark"] .ah-feature-stack:active .ah-feature-card,
 [data-theme="dark"] .ah-feature-stack.touch-pop .ah-feature-card,
-[data-theme="dark"] .ah-feature-stack.selected .ah-feature-card {
+[data-theme="dark"] .ah-feature-stack:focus-visible .ah-feature-card {
     border-color: var(--accent);
     border-left: 4px solid var(--accent);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
 }
 .ah-feature-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -655,25 +693,22 @@ html, body {
     color: var(--text-secondary);
 }
 
-/* Gentle Left-to-Right Marquee Strip (Calm, Readable, Zero Blur) */
+/* Continuous Non-Stop Left-to-Right Marquee Strip (Same Steady Speed, Never Pauses) */
 .ah-reel-wrapper {
     margin-top: 38px;
     background-color: var(--reel-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    padding: 15px 0;
+    padding: 14px 0;
     position: relative;
 }
 
 .ah-reel-track {
     display: flex;
     width: max-content;
-    animation: ahCinemaReel 48s linear infinite;
+    animation: ahCinemaReel 44s linear infinite;
     will-change: transform;
-}
-.ah-reel-wrapper:hover .ah-reel-track {
-    animation-play-state: paused;
 }
 .ah-reel-item {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -686,6 +721,17 @@ html, body {
     display: inline-flex;
     align-items: center;
     gap: 14px;
+}
+@media (max-width: 680px) {
+    .ah-reel-wrapper {
+        margin-top: 28px;
+        padding: 12px 0;
+    }
+    .ah-reel-item {
+        font-size: 0.84rem;
+        padding: 0 20px;
+        gap: 10px;
+    }
 }
 .ah-reel-sep {
     color: var(--accent);
