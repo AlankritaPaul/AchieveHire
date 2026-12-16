@@ -324,10 +324,6 @@
             } else {
                 root.removeAttribute('data-theme');
             }
-            const metaTheme = document.querySelector('meta[name="theme-color"]');
-            if (metaTheme) {
-                metaTheme.setAttribute('content', theme === 'dark' ? '#121214' : '#F3F6FA');
-            }
         }
 
         toggleTheme() {
@@ -368,7 +364,7 @@
             ];
 
             const drawCloud = (cx, cy, w, isLight) => {
-                ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.80)' : 'rgba(255, 255, 255, 0.055)';
+                ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.80)' : 'rgba(30, 41, 59, 0.35)';
                 ctx.beginPath();
                 ctx.arc(cx, cy, w * 0.22, 0, Math.PI * 2);
                 ctx.arc(cx + w * 0.24, cy - w * 0.08, w * 0.28, 0, Math.PI * 2);
@@ -395,16 +391,16 @@
 
                 ctx.clearRect(0, 0, W, H);
 
-                // Full-page sky (bright open sky in Light, real neutral charcoal night sky in Dark)
+                // Full-page open sky gradient
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
                 if (isLight) {
                     skyGrad.addColorStop(0, '#DCEBFA');
                     skyGrad.addColorStop(0.55, '#EEF5FC');
                     skyGrad.addColorStop(1, '#F8FAFC');
                 } else {
-                    skyGrad.addColorStop(0, '#161618');
-                    skyGrad.addColorStop(0.55, '#121214');
-                    skyGrad.addColorStop(1, '#0E0E10');
+                    skyGrad.addColorStop(0, '#0B1220');
+                    skyGrad.addColorStop(0.6, '#0F172A');
+                    skyGrad.addColorStop(1, '#0D1117');
                 }
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, W, H);

@@ -25,28 +25,28 @@
 }
 
 [data-theme="dark"] {
-    --bg: #121214;
-    --surface: #1A1A1D;
-    --surface-glass: rgba(26, 26, 29, 0.94);
-    --surface2: #222226;
-    --border: #2C2C32;
-    --glass-border: #2C2C32;
-    --text-primary: #F4F4F5;
-    --text-secondary: #A1A1AA;
-    --text-muted: #71717A;
-    --brand-navy: #E4E4E7;
-    --accent: #C98A3E;
-    --accent-primary: #C98A3E;
-    --accent-hover: #B47429;
-    --accent-soft: #261E14;
-    --verified-bg: #132219;
-    --verified-border: #238636;
+    --bg: #0D1117;
+    --surface: #161B22;
+    --surface-glass: rgba(22, 27, 34, 0.92);
+    --surface2: #1F242D;
+    --border: #30363D;
+    --glass-border: #30363D;
+    --text-primary: #F0F6FC;
+    --text-secondary: #9CA3AF;
+    --text-muted: #8B949E;
+    --brand-navy: #E2E8F0;
+    --accent: #F59E0B;
+    --accent-primary: #F59E0B;
+    --accent-hover: #D97706;
+    --accent-soft: #292111;
+    --verified-bg: #0F291E;
+    --verified-border: #2EA043;
     --verified-text: #3FB950;
-    --note-bg: rgba(28, 28, 32, 0.94);
-    --note-border: #3F3F46;
-    --reel-bg: #161618;
-    --reel-text: #E4E4E7;
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+    --note-bg: rgba(19, 29, 46, 0.92);
+    --note-border: #3B82F6;
+    --reel-bg: #161B22;
+    --reel-text: #E2E8F0;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -338,9 +338,9 @@ html, body {
     font-weight: 600;
 }
 [data-theme="dark"] .ah-btn.primary {
-    background-color: #F4F4F5;
-    color: #121214;
-    border-color: #F4F4F5;
+    background-color: var(--accent);
+    color: #0D1117;
+    border-color: var(--accent);
 }
 .ah-btn.primary:hover {
     opacity: 0.92;
@@ -692,8 +692,8 @@ html, body {
     pointer-events: none;
 }
 [data-theme="dark"] .ah-feature-back {
-    background-color: #08080A;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: #020306;
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 .ah-feature-card {
     position: relative;
@@ -718,9 +718,9 @@ html, body {
         box-shadow: 0 14px 26px rgba(15, 23, 42, 0.24);
     }
     [data-theme="dark"] .ah-feature-stack:hover .ah-feature-card {
-        border-color: #52525B;
-        border-left: 4px solid #E4E4E7;
-        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+        border-color: var(--accent);
+        border-left: 4px solid var(--accent);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
     }
 }
 .ah-feature-stack:active .ah-feature-back,
@@ -740,9 +740,9 @@ html, body {
 [data-theme="dark"] .ah-feature-stack:active .ah-feature-card,
 [data-theme="dark"] .ah-feature-stack.touch-pop .ah-feature-card,
 [data-theme="dark"] .ah-feature-stack:focus-visible .ah-feature-card {
-    border-color: #52525B;
-    border-left: 4px solid #E4E4E7;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+    border-color: var(--accent);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72);
 }
 .ah-feature-title {
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -834,25 +834,25 @@ html, body {
 }
 
 [data-theme="dark"] .ah-craft-setup {
-    background-color: #1A1A1D;
-    border-color: #2C2C32;
-    border-left-color: #52525B;
+    background-color: #1B1D21;
+    border-color: #2E323A;
+    border-left-color: #6E7681;
 }
 [data-theme="dark"] .ah-craft-setup::before {
-    background-color: #232327;
-    border-color: #2C2C32;
+    background-color: #24272D;
+    border-color: #2E323A;
 }
 [data-theme="dark"] .ah-craft-room {
-    background-color: #1C1C1F;
-    border-color: #32312E;
+    background-color: #211D18;
+    border-color: #3A332A;
 }
 [data-theme="dark"] .ah-craft-room .ah-craft-meta {
-    border-bottom-color: #3D3B37;
+    border-bottom-color: #4A4034;
 }
 [data-theme="dark"] .ah-craft-library {
-    background: linear-gradient(225deg, #2B2B30 0%, #2B2B30 18px, #19191C 18.8px);
-    border-color: #2E2E34;
-    border-bottom-color: #3F3F46;
+    background: linear-gradient(225deg, #25332F 0%, #25332F 18px, #171F1D 18.8px);
+    border-color: #2A3A35;
+    border-bottom-color: #475551;
 }
 
 .ah-craft-meta {
@@ -910,12 +910,13 @@ html, body {
     border-color: var(--text-muted);
 }
 [data-theme="dark"] .ah-craft-btn {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: var(--text-primary);
-    border-color: var(--border);
+    background-color: #262930;
+    color: #F0F6FC;
+    border-color: #3A3F4B;
 }
 [data-theme="dark"] .ah-craft-btn:hover {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: #2F343E;
+    border-color: #525966;
 }
 
 /* Deep Color State — Activated ONLY While Clicking / Selected */
@@ -962,16 +963,16 @@ html, body {
 
 [data-theme="dark"] .ah-action-card-wrap:active,
 [data-theme="dark"] .ah-action-card-wrap.is-deep-active {
-    background: #242429 !important;
-    background-color: #242429 !important;
-    border-color: #E4E4E7 !important;
+    background: #14171D !important;
+    background-color: #14171D !important;
+    border-color: #E2E8F0 !important;
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
 }
 [data-theme="dark"] .ah-action-card-wrap:active .ah-craft-btn,
 [data-theme="dark"] .ah-action-card-wrap.is-deep-active .ah-craft-btn {
-    background-color: #F4F4F5 !important;
-    border-color: #F4F4F5 !important;
-    color: #121214 !important;
+    background-color: #F0F6FC !important;
+    border-color: #F0F6FC !important;
+    color: #0D1117 !important;
 }
 
 /* Continuous Non-Stop Left-to-Right Marquee Strip (Same Steady Speed, Never Pauses) */
@@ -983,6 +984,10 @@ html, body {
     overflow: hidden;
     padding: 14px 0;
     position: relative;
+}
+[data-theme="dark"] .ah-reel-wrapper {
+    background-color: #1A1D24;
+    border-color: #2D323C;
 }
 
 .ah-reel-track {
@@ -1454,7 +1459,7 @@ html, body {
     background-color: var(--brand-navy);
 }
 [data-theme="dark"] .ah-switch input:checked + .ah-switch-slider {
-    background-color: #2EA043;
+    background-color: var(--accent);
 }
 .ah-switch input:checked + .ah-switch-slider::before {
     transform: translateX(20px);
@@ -1672,9 +1677,7 @@ html, body {
 }
 [data-theme="dark"] .ah-lib-chip.active,
 [data-theme="dark"] .ah-lib-chip.active:hover {
-    background: #F4F4F5;
-    border-color: #F4F4F5;
-    color: #121214;
+    color: #0F172A;
 }
 .ah-lib-controls {
     display: grid;
