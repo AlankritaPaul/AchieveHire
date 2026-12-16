@@ -992,7 +992,21 @@
                         ? `<button id="btn-top-uid" class="ah-verified-pill" title="View your Profile (${escapeHtml(uid)})">ID: ${escapeHtml(uid)}</button>`
                         : `<button id="btn-top-signin" class="ah-btn primary" title="Sign in or Generate Unique User ID">Sign In</button>`
                     }
-                    <button id="btn-top-theme" class="ah-btn" title="Switch to ${isDark ? 'Light' : 'Dark'} Mode" aria-label="Toggle theme">${isDark ? 'Light' : 'Dark'}</button>
+                    <button type="button" id="btn-top-theme" role="switch" aria-checked="${isDark ? 'true' : 'false'}"
+                            class="ah-theme-switch ${isDark ? 'is-dark' : ''}"
+                            title="Switch to ${isDark ? 'Light' : 'Dark'} Mode"
+                            aria-label="Toggle theme (${isDark ? 'Dark' : 'Light'} Mode active)">
+                        <span class="ah-theme-switch-icons" aria-hidden="true">
+                            <svg class="ah-sw-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                            <svg class="ah-sw-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        </span>
+                        <span class="ah-theme-switch-thumb" aria-hidden="true">
+                            ${isDark
+                                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+                                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>'
+                            }
+                        </span>
+                    </button>
                 </div>
             `;
 

@@ -157,6 +157,90 @@ html, body {
     flex-shrink: 0;
 }
 
+/* Tactile Pill Switch for Light / Dark Theme */
+.ah-theme-switch {
+    position: relative;
+    width: 58px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: #E2E8F0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.22s ease, border-color 0.22s ease;
+    flex-shrink: 0;
+    outline: none;
+}
+.ah-theme-switch:hover {
+    border-color: var(--text-muted);
+}
+.ah-theme-switch:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+}
+.ah-theme-switch.is-dark {
+    background-color: #27272C;
+    border-color: #3F3F46;
+}
+.ah-theme-switch-icons {
+    width: 100%;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+.ah-theme-switch-icons svg {
+    width: 13px;
+    height: 13px;
+    color: #64748B;
+    opacity: 0.72;
+}
+.ah-theme-switch.is-dark .ah-theme-switch-icons svg {
+    color: #A1A1AA;
+    opacity: 0.65;
+}
+.ah-theme-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    color: #B45309;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.22s ease;
+    pointer-events: none;
+}
+.ah-theme-switch-thumb svg {
+    width: 14px;
+    height: 14px;
+}
+.ah-theme-switch.is-dark .ah-theme-switch-thumb {
+    transform: translateX(28px);
+    background-color: #F4F4F5;
+    color: #18181B;
+}
+@media (max-width: 680px) {
+    .ah-theme-switch {
+        width: 52px;
+        height: 28px;
+    }
+    .ah-theme-switch-thumb {
+        width: 22px;
+        height: 22px;
+    }
+    .ah-theme-switch.is-dark .ah-theme-switch-thumb {
+        transform: translateX(24px);
+    }
+}
+
 .ah-brand-mark {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-weight: 800;
