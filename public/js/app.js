@@ -324,6 +324,10 @@
             } else {
                 root.removeAttribute('data-theme');
             }
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', theme === 'dark' ? '#121214' : '#F3F6FA');
+            }
         }
 
         toggleTheme() {
@@ -350,17 +354,21 @@
             if (!ctx) return;
 
             this._resizeSkyCanvas();
-            const startTime = performance.now();
+            let lastTime = performance.now();
 
+            // Natural spacing (7 clouds — balanced across sky, not crowded) with crisp gentle breeze speeds
             const clouds = [
-                { x: 0.08, y: 0.12, w: 120, speed: 0.00010 },
-                { x: 0.40, y: 0.10, w: 150, speed: 0.00008 },
-                { x: 0.72, y: 0.16, w: 130, speed: 0.00011 },
-                { x: 0.86, y: 0.32, w: 105, speed: 0.00009 }
+                { x: 0.06, y: 0.11, w: 125, speedPerSec: 0.018 },
+                { x: 0.34, y: 0.08, w: 150, speedPerSec: 0.015 },
+                { x: 0.62, y: 0.15, w: 132, speedPerSec: 0.021 },
+                { x: 0.88, y: 0.24, w: 105, speedPerSec: 0.017 },
+                { x: 0.19, y: 0.34, w: 112, speedPerSec: 0.023 },
+                { x: 0.50, y: 0.44, w: 96,  speedPerSec: 0.016 },
+                { x: 0.78, y: 0.58, w: 118, speedPerSec: 0.019 }
             ];
 
             const drawCloud = (cx, cy, w, isLight) => {
-                ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(30, 41, 59, 0.35)';
+                ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.80)' : 'rgba(255, 255, 255, 0.055)';
                 ctx.beginPath();
                 ctx.arc(cx, cy, w * 0.22, 0, Math.PI * 2);
                 ctx.arc(cx + w * 0.24, cy - w * 0.08, w * 0.28, 0, Math.PI * 2);
@@ -378,32 +386,33 @@
                     this.animFrameId = null;
                     return;
                 }
-                const elapsed = ((now || performance.now()) - startTime) / 1000;
-                const progress = (elapsed % 11.0) / 11.0;
+                const current = now || performance.now();
+                const dt = Math.min(0.1, Math.max(0.001, (current - lastTime) / 1000));
+                lastTime = current;
                 const W = canvas.width;
                 const H = canvas.height;
                 const isLight = window.state.getTheme() !== 'dark';
 
                 ctx.clearRect(0, 0, W, H);
 
-                // Full-page open sky gradient
+                // Full-page sky (bright open sky in Light, real neutral charcoal night sky in Dark)
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
                 if (isLight) {
                     skyGrad.addColorStop(0, '#DCEBFA');
                     skyGrad.addColorStop(0.55, '#EEF5FC');
                     skyGrad.addColorStop(1, '#F8FAFC');
                 } else {
-                    skyGrad.addColorStop(0, '#0B1220');
-                    skyGrad.addColorStop(0.6, '#0F172A');
-                    skyGrad.addColorStop(1, '#0D1117');
+                    skyGrad.addColorStop(0, '#161618');
+                    skyGrad.addColorStop(0.55, '#121214');
+                    skyGrad.addColorStop(1, '#0E0E10');
                 }
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, W, H);
 
                 // Full-width drifting sky clouds
                 clouds.forEach((c) => {
-                    c.x += c.speed;
-                    if (c.x > 1.12) c.x = -0.15;
+                    c.x += c.speedPerSec * dt;
+                    if (c.x > 1.15) c.x = -0.18;
                     drawCloud(c.x * W, c.y * H, c.w, isLight);
                 });
 

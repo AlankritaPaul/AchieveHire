@@ -177,43 +177,43 @@ THEMES = {
     },
     "dark": {
         "label": "Toggle Theme",
-        "bg": "#0D0F1A",
-        "surface": "#141827",
-        "surface2": "#1C2035",
-        "border": "#2D3450",
-        "text_primary": "#FFFFFF",          # Pure White for all primary text, form titles, labels
-        "text_secondary": "#FFFFFF",        # Pure White for all options, tabs, radio buttons
-        "text_muted": "#F3F4F6",            # Bright Off-White for muted instructions
-        "accent": "#818CF8",
-        "accent_hover": "#A5B4FC",
-        "accent_soft": "#1E2347",
-        "gold": "#FCD34D",
-        "gold_soft": "#2D2710",
-        "card_shadow": "0 2px 24px rgba(0,0,0,0.45)",
-        "btn_text": "#0D0F1A",
-        "tag_bg": "#1E2347",
-        "tag_text": "#818CF8",
-        "divider": "#2D3450",
-        "qa_bg": "#141827",
-        "qa_hover": "#1C2035",
-        "qa_answer_bg": "#1A1F36",
-        "qa_border": "#2D3450",
-        "principle_border": "#3730A3",
-        "principle_title_color": "#FCD34D",
-        "principle_title_glow": "0 0 16px rgba(252, 211, 77, 0.45)",
-        "principle_sub_color": "#FDE68A",
-        "principle_text_color": "#38BDF8",
-        "principle_text_glow": "0 0 12px rgba(56, 189, 248, 0.28)",
-        "brand_ascend_color": "#A78BFA",
-        "brand_ascend_glow": "0 0 20px rgba(167, 139, 250, 0.55)",
-        "brand_career_color": "#FCD34D",
-        "brand_career_glow": "0 0 20px rgba(252, 211, 77, 0.55)",
-        "welcome_achieve_color": "#60A5FA",
-        "welcome_achieve_glow": "0 0 16px rgba(96, 165, 250, 0.50)",
-        "welcome_hire_color": "#FBBF24",
-        "welcome_hire_glow": "0 0 16px rgba(251, 191, 36, 0.55)",
-        "cursive_tagline_color": "#FDE68A",
-        "cursive_tagline_glow": "0 0 16px rgba(253, 230, 138, 0.60)",
+        "bg": "#121214",
+        "surface": "#1A1A1D",
+        "surface2": "#222226",
+        "border": "#2C2C32",
+        "text_primary": "#F4F4F5",
+        "text_secondary": "#E4E4E7",
+        "text_muted": "#A1A1AA",
+        "accent": "#C98A3E",
+        "accent_hover": "#D49A52",
+        "accent_soft": "#261E14",
+        "gold": "#C98A3E",
+        "gold_soft": "#261E14",
+        "card_shadow": "0 2px 14px rgba(0,0,0,0.42)",
+        "btn_text": "#121214",
+        "tag_bg": "#222226",
+        "tag_text": "#E4E4E7",
+        "divider": "#2C2C32",
+        "qa_bg": "#1A1A1D",
+        "qa_hover": "#222226",
+        "qa_answer_bg": "#202024",
+        "qa_border": "#2C2C32",
+        "principle_border": "#3F3F46",
+        "principle_title_color": "#F4F4F5",
+        "principle_title_glow": "none",
+        "principle_sub_color": "#A1A1AA",
+        "principle_text_color": "#E4E4E7",
+        "principle_text_glow": "none",
+        "brand_ascend_color": "#F4F4F5",
+        "brand_ascend_glow": "none",
+        "brand_career_color": "#C98A3E",
+        "brand_career_glow": "none",
+        "welcome_achieve_color": "#F4F4F5",
+        "welcome_achieve_glow": "none",
+        "welcome_hire_color": "#C98A3E",
+        "welcome_hire_glow": "none",
+        "cursive_tagline_color": "#E4E4E7",
+        "cursive_tagline_glow": "none",
     },
 }
 
@@ -226,7 +226,7 @@ def _inject_css(t: dict):
     theme_icon_uri = _get_theme_icon_data_uri()
     signin_symbol_uri = _get_signin_symbol_data_uri()
     user_verified_uri = _get_user_verified_symbol_uri()
-    is_dark = (t.get("bg") == "#0D0F1A")
+    is_dark = (t.get("bg") == "#121214")
     metal_primary = "#F1F5F9" if is_dark else "#334155"
     metal_secondary = "#CBD5E1" if is_dark else "#475569"
     metal_muted = "#94A3B8" if is_dark else "#64748B"
@@ -727,7 +727,7 @@ def _inject_css(t: dict):
     .ac-reel-wrapper {{
         max-width: 1120px;
         margin: 28px auto 8px;
-        background-color: {"#161B22" if is_dark else "#0F2942"};
+        background-color: {"#161618" if is_dark else "#0F2942"};
         border: 1px solid {t["border"]};
         border-radius: 8px;
         overflow: hidden;
@@ -1601,14 +1601,16 @@ def _animated_background(theme_key: str, theme_icon_uri: str = ""):
     resize();
     window.parent.addEventListener('resize', resize);
 
-    // Drifting background clouds (subtle, soft)
+    // Drifting background clouds (balanced count, slightly brisker gentle breeze)
     const clouds = [
-        { x: 0.04, y: 0.08, s: 1.0, speed: 0.00010 },
-        { x: 0.35, y: 0.15, s: 1.3, speed: 0.00008 },
-        { x: 0.68, y: 0.06, s: 0.85, speed: 0.00012 },
-        { x: 0.08, y: 0.48, s: 1.1, speed: 0.00009 },
-        { x: 0.75, y: 0.38, s: 1.4, speed: 0.00007 },
-        { x: 0.42, y: 0.68, s: 0.8, speed: 0.00010 },
+        { x: 0.04, y: 0.08, s: 1.0, speed: 0.00024 },
+        { x: 0.28, y: 0.14, s: 1.25, speed: 0.00020 },
+        { x: 0.54, y: 0.07, s: 0.90, speed: 0.00028 },
+        { x: 0.80, y: 0.18, s: 1.15, speed: 0.00022 },
+        { x: 0.12, y: 0.42, s: 1.05, speed: 0.00025 },
+        { x: 0.44, y: 0.52, s: 0.95, speed: 0.00021 },
+        { x: 0.72, y: 0.38, s: 1.30, speed: 0.00019 },
+        { x: 0.88, y: 0.64, s: 0.85, speed: 0.00026 },
     ];
 
     function drawCloud(cx, cy, scale) {
@@ -2003,63 +2005,46 @@ def _animated_background(theme_key: str, theme_icon_uri: str = ""):
     resize();
     window.parent.addEventListener('resize', resize);
 
-    const MAX = 90;
-    const particles = [];
+    const clouds = [
+        { x: 0.04, y: 0.08, s: 1.0, speed: 0.00024 },
+        { x: 0.28, y: 0.14, s: 1.25, speed: 0.00020 },
+        { x: 0.54, y: 0.07, s: 0.90, speed: 0.00028 },
+        { x: 0.80, y: 0.18, s: 1.15, speed: 0.00022 },
+        { x: 0.12, y: 0.42, s: 1.05, speed: 0.00025 },
+        { x: 0.44, y: 0.52, s: 0.95, speed: 0.00021 },
+        { x: 0.72, y: 0.38, s: 1.30, speed: 0.00019 },
+        { x: 0.88, y: 0.64, s: 0.85, speed: 0.00026 },
+    ];
 
-    function spawn(spreadY) {
-        return {
-            x:        Math.random() * canvas.width,
-            y:        spreadY !== undefined ? spreadY : canvas.height + 8,
-            r:        1.2 + Math.random() * 2.8,
-            vy:       0.45 + Math.random() * 1.0,
-            vx:       (Math.random() - 0.5) * 0.25,
-            hue:      200 + Math.random() * 90,
-            life:     0,
-            maxLife:  450 + Math.random() * 500,
-            maxAlpha: 0.35 + Math.random() * 0.55,
-            alpha:    0,
-        };
-    }
-
-    for (let i = 0; i < MAX; i++) {
-        const p = spawn(Math.random() * canvas.height);
-        p.life = Math.random() * p.maxLife;
-        particles.push(p);
+    function drawCloud(cx, cy, scale) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.beginPath();
+        const r = 24 * scale;
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.95, cy - r * 0.35, r * 1.15, 0, Math.PI * 2);
+        ctx.arc(cx + r * 1.85, cy, r * 0.85, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.95, cy + r * 0.22, r * 0.95, 0, Math.PI * 2);
+        ctx.fill();
     }
 
     function drawGlow() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const W = canvas.width;
+        const H = canvas.height;
+        const scale = Math.min(Math.max(W / 1280, 0.75), 1.20);
+        ctx.clearRect(0, 0, W, H);
 
-        while (particles.length < MAX) { particles.push(spawn()); }
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#161618');
+        bgGrad.addColorStop(0.55, '#121214');
+        bgGrad.addColorStop(1, '#0E0E10');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
 
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.life++; p.x += p.vx; p.y -= p.vy;
-
-            const fadeIn  = p.maxLife * 0.15;
-            const fadeOut = p.maxLife * 0.85;
-            if (p.life < fadeIn) {
-                p.alpha = p.maxAlpha * (p.life / fadeIn);
-            } else if (p.life < fadeOut) {
-                p.alpha = p.maxAlpha;
-            } else {
-                p.alpha = p.maxAlpha * (1 - (p.life - fadeOut) / (p.maxLife - fadeOut));
-            }
-
-            if (p.life >= p.maxLife || p.y < -20) { particles.splice(i, 1); continue; }
-
-            const glowR = p.r * 6;
-            const glow  = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
-            glow.addColorStop(0,   `hsla(${p.hue}, 80%, 70%, ${p.alpha * 0.55})`);
-            glow.addColorStop(0.4, `hsla(${p.hue}, 75%, 65%, ${p.alpha * 0.22})`);
-            glow.addColorStop(1,   `hsla(${p.hue}, 70%, 60%, 0)`);
-            ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
-            ctx.fillStyle = glow; ctx.fill();
-
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `hsla(${p.hue}, 90%, 85%, ${Math.min(1, p.alpha * 1.6)})`;
-            ctx.fill();
-        }
+        clouds.forEach(c => {
+            c.x = (c.x + c.speed) % 1.25;
+            const drawX = (c.x > 1.1 ? c.x - 1.2 : c.x) * W;
+            drawCloud(drawX, c.y * H, c.s * scale);
+        });
         window.parent._ac_anim_req = requestAnimationFrame(drawGlow);
     }
     window.parent._ac_anim_req = requestAnimationFrame(drawGlow);
